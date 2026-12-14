@@ -40,7 +40,7 @@ eval(script + `
   app.OVERDUE = LOAN_OVERDUE_EXP_PENALTY;
   app.REASONS = NEWS_REASONS;
   app.rescale = rescaleStockPrices; app.refundAll = refundAllStocksOnce; app.PER_SHARE = STOCK_REFUND_PER_SHARE; app.SCALE = STOCK_PRICE_SCALE_VERSION;
-  app.removeMusic = removeMusicCouponOnce; app.getDb = () => db; app.clearStuck = clearStuckAiFails; app.AI_RESET = AI_FAILS_RESET_VERSION;
+  app.removeMusic = removeMusicCouponOnce; app.forgive = forgiveDebtOnce; app.getDb = () => db; app.clearStuck = clearStuckAiFails; app.AI_RESET = AI_FAILS_RESET_VERSION;
   app.taxPeriodOf = taxPeriodOf; app.taxFor = taxFor; app.taxableAssets = taxableAssets; app.taxBrackets = taxBrackets;
   app.TAX = { DAYS: TAX_PERIOD_DAYS, WIDTH: TAX_BRACKET_WIDTH, STEP: TAX_STEP_PCT, MAX: TAX_MAX_PCT };
   app.matchCount = lottoMatchCount; app.ticketNums = ticketNumbers; app.ticketBonus = ticketBonus;
@@ -1240,6 +1240,48 @@ const M = app.K.MIN, X = app.K.MAX, Q = M + 15;
         check('합성: 없는 쿠폰 이름은 무시', app.synthPlan({ '음악 우선 신청권': 5 }).count === 0);
         app.setDb({ users: {}, couponPrices: { '간식 교환권': 0 } });
         check('합성: 값이 0π 인 쿠폰만 넣으면 성공할 수 없어 막음', !!app.synthPlan({ '간식 교환권': 3 }).error);
+    }
+
+    /* ── 빚 탕감 (한 번만) ── */
+    {
+        const NOW = Date.now(), DAY = 24 * 3600 * 1000;
+        const st = (pi, extra = {}) => ({ name: 'x', role: 'student', password: '1', pi, exp: 100, inventory: [], lottoTickets: [], stocks: {}, notices: [], ...extra });
+        const loan = (id, studentId, dueOffset, extra = {}) => ({ id, studentId, principal: 20, paid: 5, startAt: NOW - 20 * DAY, dueAt: NOW + dueOffset * DAY, penaltiesApplied: 1, status: 'active', ...extra });
+        const data = {
+            users: {
+                admin: { name: '관리자', role: 'admin', pi: -5 },
+                '1': st(-30),                 // 마이너스 + 대출 (기한 안)
+                '2': st(40),                  // 연체 중 + 파이 플러스
+                '3': st(-8),                  // 마이너스 + 대출 없음
+                '4': st(15),                  // 대출 기한 안, 플러스 → 그대로
+                '5': st(0),                   // 0π, 대출 없음 → 그대로
+                '6': st(-3)                   // 연체 + 마이너스
+            },
+            bank: { loans: [loan('a', '1', 5), loan('b', '2', -3), loan('c', '4', 4), loan('d', '6', -10), loan('e', '2', 3, { status: 'repaid', paid: 20 })], savings: [], logs: [] },
+            usageRequests: []
+        };
+        app.setDb(data);
+        check('빚 탕감: 처음엔 적용됨', app.forgive(data, NOW) === true);
+        const L = id => data.bank.loans.find(l => l.id === id);
+        check('빚 탕감: 연체 중인 대출은 없어짐 (파이가 플러스여도)', L('b').status === 'canceled' && L('b').forgiven === true && data.users['2'].pi === 40);
+        check('빚 탕감: 파이가 마이너스인 학생의 (기한 안) 대출도 없어짐', L('a').status === 'canceled');
+        check('빚 탕감: 연체 + 마이너스는 둘 다', L('d').status === 'canceled' && data.users['6'].pi === 0);
+        check('빚 탕감: 마이너스 파이는 0π 로', data.users['1'].pi === 0 && data.users['3'].pi === 0);
+        check('빚 탕감: 플러스인 학생의 파이는 그대로', data.users['2'].pi === 40 && data.users['4'].pi === 15 && data.users['5'].pi === 0);
+        check('빚 탕감: 기한 안에 있는 플러스 학생의 대출은 그대로', L('c').status === 'active');
+        check('빚 탕감: 이미 갚은 대출은 건드리지 않음', L('e').status === 'repaid');
+        check('빚 탕감: 관리자 계정은 건드리지 않음', data.users.admin.pi === -5);
+        check('빚 탕감: 경험치는 그대로', Object.values(data.users).filter(u => u.role === 'student').every(u => u.exp === 100));
+        check('빚 탕감: 알림은 해당 학생에게만', data.users['1'].notices.length === 1 && data.users['2'].notices.length === 1 && data.users['4'].notices.length === 0 && data.users['5'].notices.length === 0);
+        check('빚 탕감: 마이너스 금액이 알림에 적힘', /30π/.test(data.users['1'].notices[0].x) && data.users['1'].notices[0].a === 30);
+        check('빚 탕감: 은행 알림은 한 줄만', data.bank.logs.length === 1 && /4명/.test(data.bank.logs[0].text));
+        const before = JSON.stringify(data);
+        check('빚 탕감: 두 번째는 아무것도 하지 않음 (나중에 생긴 빚은 건드리지 않음)', app.forgive(data, NOW + 99 * DAY) === false && JSON.stringify(data) === before);
+
+        // 대출 기록이 없거나 이상한 자료에도 멈추지 않음
+        const odd = { users: { '1': st(-4) }, bank: { logs: [] } };
+        app.setDb(odd);
+        check('빚 탕감: 은행 기록이 없어도 멈추지 않음', app.forgive(odd, NOW) === true && odd.users['1'].pi === 0);
     }
 
     // 터무니없는 값이 저장돼 있어도 버텨야 함

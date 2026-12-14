@@ -1584,7 +1584,7 @@
     // 저장할 때마다 '누가·언제·어떤 버전으로' 저장했는지 남김.
     // 되돌린 내용이 또 사라졌을 때, 예전 코드를 쓰는 기기가 덮어썼는지 바로 알 수 있음
     // (예전 코드는 이 값을 남기지 않으므로, lastSave 가 없거나 시각이 뒤로 가면 예전 기기가 범인)
-    const APP_VERSION = '2026-11-07-synthesis';
+    const APP_VERSION = '2026-12-14-debt-relief';
     // 서버가 이 번호로 예전 화면을 가려낸다. functions/api/data.js 의 MIN_CLIENT_BUILD 와 맞춰야 함
     const APP_BUILD = 34;
 
@@ -2017,6 +2017,7 @@
             if (refundAllStocksOnce(db)) changed = true;
             if (applyTheftRestitutionOnce(db)) changed = true;
             if (removeMusicCouponOnce(db)) changed = true;
+            if (forgiveDebtOnce(db)) changed = true;
             if (migrateStockTicks(db.stocks)) changed = true;
             if (migrateStockTickSize(db.stocks)) changed = true;
             if (resetStockHistoryOnce(db.stocks)) changed = true;
@@ -4571,6 +4572,52 @@
             user.pi = (user.pi || 0) + refund;
             notifyStudent(id, { k: 'grant', a: refund, x: `주식 ${shares}주 환불 (1주 ${perShare}π)` });
         });
+        return true;
+    }
+
+    /* 한 번만 하는 빚 탕감 (선생님 요청).
+       - 대출이 연체 중인 학생, 그리고 파이가 마이너스인 학생의 대출을 없앤다 (갚으라고 하지 않고 없던 일로 한다)
+       - 파이가 마이너스인 학생은 0π 로 올린다. 플러스인 학생의 파이는 건드리지 않는다
+       - 이미 깎인 경험치·등급은 되돌리지 않는다
+       - 학생마다 알림은 남기고, 은행 알림은 한 줄만 남긴다 (알림이 한꺼번에 밀려나지 않게) */
+    const DEBT_RELIEF_VERSION = 1;
+    function forgiveDebtOnce(data, now = Date.now()) {
+        if (data.debtRelief === DEBT_RELIEF_VERSION) return false;
+        data.debtRelief = DEBT_RELIEF_VERSION;
+        const users = data.users || {};
+        const loans = (data.bank && data.bank.loans) || [];
+        const relieved = {};   // 학생 번호 → { loans, zeroed }
+        const mark = id => relieved[id] || (relieved[id] = { loans: 0, zeroed: 0 });
+        const isStudent = id => users[id] && users[id].role === 'student';
+
+        const negative = Object.keys(users).filter(id => isStudent(id) && (users[id].pi || 0) < 0);
+        loans.forEach(loan => {
+            if (!loan || loan.status !== 'active' || !isStudent(loan.studentId)) return;
+            const overdue = now > loan.dueAt;
+            if (!overdue && !negative.includes(loan.studentId)) return;
+            loan.status = 'canceled';
+            loan.closedAt = now;
+            loan.forgiven = true;
+            mark(loan.studentId).loans += 1;
+        });
+        negative.forEach(id => {
+            mark(id).zeroed = -users[id].pi;
+            users[id].pi = 0;
+        });
+
+        const ids = Object.keys(relieved);
+        ids.forEach(id => {
+            const r = relieved[id];
+            const parts = [];
+            if (r.loans) parts.push('대출이 없어졌어요');
+            if (r.zeroed) parts.push(`마이너스 ${r.zeroed}π 가 0π 가 됐어요`);
+            notifyStudent(id, { k: 'bank', a: r.zeroed, x: parts.join(' · ') });
+        });
+        if (ids.length > 0) {
+            const loanCount = ids.reduce((s, id) => s + relieved[id].loans, 0);
+            const zeroed = ids.filter(id => relieved[id].zeroed).length;
+            addBankLog('loan', `🕊️ 빚 탕감: 연체 중이거나 파이가 마이너스인 학생 ${ids.length}명 · 대출 ${loanCount}건 없앰 · ${zeroed}명 0π 로 올림`, ids);
+        }
         return true;
     }
 

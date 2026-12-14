@@ -109,6 +109,8 @@ function freshServer(price = PRICE(), pi = 100) {
     });
     return {
         rev: 5,
+        // 한 번뿐인 정리들(빚 탕감·도용 복구·음악권)은 이미 끝난 것으로 둔다. 그 검사는 economy 쪽에 있음
+        debtRelief: 1, theftRestitution: 3, musicCouponRemoved: 1,
         users: {
             admin: { name: '관리자', role: 'admin', password: '00', pi: 0, exp: 0, inventory: [], lottoTickets: [], stocks: {} },
             '7': { name: '7번 학생', role: 'student', password: '7', pi, exp: 0, inventory: [], lottoTickets: [], stocks: {} },
