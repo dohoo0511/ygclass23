@@ -21,11 +21,15 @@ fs.copyFileSync(SRC, tmp);
 
 let geminiCalls = [];
 let geminiFails = null;      // { status, body } 로 두면 그 응답을 돌려줌
+let failTimes = Infinity;    // geminiFails 를 몇 번까지 돌려줄지 (그 뒤로는 정상 응답)
+let geminiUrls = [];
 
 global.fetch = async (url, opts = {}) => {
     const body = JSON.parse(opts.body);
     geminiCalls.push(body);
-    if (geminiFails) {
+    geminiUrls.push(String(url));
+    if (geminiFails && failTimes > 0) {
+        failTimes--;
         return { ok: false, status: geminiFails.status, json: async () => geminiFails.body, text: async () => '' };
     }
     // 요청에 들어 있는 id 를 뽑아서 그 개수만큼 기사를 써 준다
@@ -68,7 +72,10 @@ const contract = (id) => ({
 });
 
 (async () => {
-    const { onRequest } = await import('file://' + tmp);
+    const mod = await import('file://' + tmp);
+    const { onRequest } = mod;
+    const waits = [];
+    mod.__setSleepForTest(async ms => { waits.push(ms); });   // 테스트에서는 기다리지 않는다
     const call = async (body, env = ENV, method = 'POST') => {
         const res = await onRequest({ request: req(body, method), env });
         return { status: res.status, body: await res.json() };
@@ -119,9 +126,32 @@ const contract = (id) => ({
     check('GET 은 405', r.status === 405);
 
     geminiFails = { status: 429, body: { error: { message: 'quota' } } };
+    geminiCalls = [];
     r = await call({ items: [single('n16')] });
     check('Gemini 가 실패하면 그대로 알려줌', r.status >= 400 && typeof r.body.error === 'string');
+    check('사용량 한도(429)는 다시 시도하지 않음', geminiCalls.length === 1);
     geminiFails = null;
+
+    /* ── Gemini 가 잠깐 바쁠 때(503): 기다렸다 다시 시도 ── */
+    const busy = { status: 503, body: { error: { message: 'This model is currently experiencing high demand.' } } };
+    geminiFails = busy; failTimes = 2; geminiCalls = []; waits.length = 0;
+    r = await call({ items: [single('n20'), single('n21')] });
+    check('503 이 두 번 나도 세 번째에 기사를 받음', r.status === 200 && arts(r).length === 2);
+    check('다시 시도하기 전에 기다림 (1.5초 → 4초)', waits.join(',') === '1500,4000' && geminiCalls.length === 3);
+
+    geminiFails = busy; failTimes = Infinity; geminiCalls = []; waits.length = 0;
+    r = await call({ items: [single('n22')] });
+    check('계속 503 이면 세 번 시도하고 알려줌', r.status === 502 && geminiCalls.length === 3 && /몰려/.test(r.body.error));
+
+    geminiFails = { status: 400, body: { error: { message: 'bad key' } } }; failTimes = Infinity; geminiCalls = [];
+    r = await call({ items: [single('n23')] });
+    check('키·요청 오류(400)는 다시 시도하지 않음', r.status === 502 && geminiCalls.length === 1);
+
+    // 다른 모델을 적어 두면, 같은 모델로 세 번 실패한 뒤 그 모델로 넘어간다
+    geminiFails = busy; failTimes = 3; geminiCalls = []; geminiUrls = [];
+    r = await call({ items: [single('n24')] }, { ...ENV, GEMINI_FALLBACK_MODEL: 'backup-model' });
+    check('예비 모델로 넘어가서 기사를 받음', r.status === 200 && arts(r).length === 1 && /backup-model/.test(geminiUrls[geminiUrls.length - 1]) && geminiUrls.length === 4);
+    geminiFails = null; failTimes = Infinity;
 
     console.log('\n' + results.map(([n, ok]) => `  ${ok ? '통과' : '실패'}  ${n}`).join('\n'));
     const failed = results.filter(x => !x[1]).length;

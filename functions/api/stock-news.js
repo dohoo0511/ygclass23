@@ -4,7 +4,14 @@
 // 저장소(JSONBin) 요청 횟수를 아끼기 위해 이 함수는 저장소를 읽지 않고, 화면이 보낸 사건 정보만 사용함
 
 const MODEL = "gemini-3.5-flash-lite";
-const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
+const geminiUrl = (model) => `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+
+// Gemini 가 "지금 사람이 몰려요(503)" 처럼 잠깐 바쁠 때는 조금 기다렸다 다시 부탁한다.
+// 그래도 안 되면 환경 변수 GEMINI_FALLBACK_MODEL 에 적힌 다른 모델로 한 번 더 시도한다 (적지 않으면 건너뜀).
+// 키나 요청이 잘못된 경우(400·403)와 사용량 한도(429)는 기다려도 같으므로 다시 시도하지 않는다.
+const RETRY_STATUSES = [500, 502, 503, 504];
+const RETRY_DELAYS_MS = [1500, 4000];
+let sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const MAX_ITEMS = 8;
 
 const COMPANIES = {
@@ -130,11 +137,15 @@ function describeItem(item) {
 function geminiErrorMessage(status, data) {
   const detail = data && data.error && data.error.message ? ` - ${data.error.message}` : "";
   if (status === 429) return "Gemini 무료 사용량 한도를 넘었어요. 잠시 후 다시 시도돼요.";
+  if (status === 503) return "Gemini 에 사람이 몰려 여러 번 다시 시도했지만 실패했어요. 몇 분 뒤 화면이 알아서 다시 요청해요.";
   if (status === 400 || status === 403) return `Gemini API 키나 요청 설정을 확인해주세요 (${status})${detail}`;
   return `Gemini 요청 실패 (${status})${detail}`;
 }
 
 // Cloudflare Pages 함수: context.request로 요청을, context.env로 환경 변수를 받음
+// 테스트에서 기다리는 시간을 없애기 위해 바꿀 수 있게 둔다
+export function __setSleepForTest(fn) { sleep = fn; }
+
 export async function onRequest({ request, env }) {
   if (request.method !== "POST") return json({ error: "POST 요청만 받을 수 있어요." }, 405);
   const apiKey = env && env.GEMINI_API_KEY;
@@ -161,14 +172,15 @@ export async function onRequest({ request, env }) {
     .filter((title) => typeof title === "string" && title.length <= 80)
     .slice(0, 8);
 
-  const first = await writeArticles(apiKey, items, recent);
+  const models = [MODEL, ...(env.GEMINI_FALLBACK_MODEL ? [String(env.GEMINI_FALLBACK_MODEL)] : [])];
+  const first = await writeArticles(apiKey, items, recent, models);
   if (first.error) return json({ error: first.error }, first.status);
 
   // 빠진 기사가 있으면 그것만 한 번 더 부탁함 (다시 실패하면 받은 기사만 돌려주고, 나머지는 화면이 나중에 다시 요청)
   const articles = [...first.articles];
   const missing = items.filter((item) => !articles.some((a) => a.id === item.id));
   if (missing.length > 0) {
-    const second = await writeArticles(apiKey, missing, [...articles.map((a) => a.title), ...recent].slice(0, 8));
+    const second = await writeArticles(apiKey, missing, [...articles.map((a) => a.title), ...recent].slice(0, 8), models);
     if (!second.error) articles.push(...second.articles);
   }
   if (articles.length === 0) return json({ error: "Gemini 응답에 쓸 수 있는 기사가 없어요." }, 502);
@@ -177,7 +189,7 @@ export async function onRequest({ request, env }) {
 }
 
 // Gemini에 한 번 요청해서 { articles } 또는 { error, status }를 돌려줌
-async function writeArticles(apiKey, items, recent) {
+async function writeArticles(apiKey, items, recent, models = [MODEL]) {
   const ids = items.map((item) => item.id);
   const prompt = [
     `다음 ${items.length}개 사건으로 기사를 하나씩, 빠짐없이 모두 ${items.length}개 써줘.`,
@@ -186,25 +198,35 @@ async function writeArticles(apiKey, items, recent) {
     ...(recent.length ? ["", "최근 기사 제목 (겹치지 않게 쓸 것):", ...recent.map((title) => `- ${title}`)] : []),
   ].join("\n");
 
-  let geminiResponse;
-  try {
-    geminiResponse = await fetch(GEMINI_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        generationConfig: { responseMimeType: "application/json", responseSchema: responseSchemaFor(ids) },
-      }),
-    });
-  } catch (error) {
-    return { error: `Gemini 서버에 연결하지 못했어요: ${error.message}`, status: 502 };
-  }
+  const body = JSON.stringify({
+    systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+    contents: [{ role: "user", parts: [{ text: prompt }] }],
+    generationConfig: { responseMimeType: "application/json", responseSchema: responseSchemaFor(ids) },
+  });
 
-  const data = await geminiResponse.json().catch(() => null);
-  if (!geminiResponse.ok) {
-    return { error: geminiErrorMessage(geminiResponse.status, data), status: geminiResponse.status === 429 ? 429 : 502 };
+  // 바쁠 때(503 등)는 기다렸다 같은 모델로 다시, 그래도 안 되면 다음 모델로
+  let geminiResponse = null, data = null, lastError = null;
+  attempts: for (const model of models) {
+    for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt++) {
+      if (attempt > 0) await sleep(RETRY_DELAYS_MS[attempt - 1]);
+      try {
+        geminiResponse = await fetch(geminiUrl(model), {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+          body,
+        });
+      } catch (error) {
+        lastError = { error: `Gemini 서버에 연결하지 못했어요: ${error.message}`, status: 502 };
+        geminiResponse = null;
+        continue;
+      }
+      data = await geminiResponse.json().catch(() => null);
+      if (geminiResponse.ok) break attempts;
+      lastError = { error: geminiErrorMessage(geminiResponse.status, data), status: geminiResponse.status === 429 ? 429 : 502 };
+      if (!RETRY_STATUSES.includes(geminiResponse.status)) return lastError;
+    }
   }
+  if (!geminiResponse || !geminiResponse.ok) return lastError;
 
   const parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
   const text = parts.filter((part) => !part.thought && typeof part.text === "string").map((part) => part.text).join("");
