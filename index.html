@@ -11,35 +11,35 @@
         * { box-sizing: border-box; }
         body {
             font-family: inherit;
-            background: linear-gradient(160deg, #F7F8FA 0%, #E5E7EB 100%);
+            background: linear-gradient(160deg, #FFF8F0 0%, #FFE0B2 100%);
             background-attachment: fixed;
-            margin: 0; padding: 20px; color: #111827;
+            margin: 0; padding: 20px; color: #4E342E;
         }
-        .container { max-width: 800px; margin: 0 auto; background: #FFFFFF; padding: 26px; border-radius: 28px; box-shadow: 0 12px 28px rgba(17,24,39,.08); border: 1px solid #E5E7EB; }
-        h1, h2, h3 { font-family: inherit; color: #4F46E5; margin-top: 0; letter-spacing: .5px; }
-        h4 { font-family: inherit; color: #4F46E5; letter-spacing: .3px; }
+        .container { max-width: 800px; margin: 0 auto; background: #FFFFFF; padding: 26px; border-radius: 28px; box-shadow: 0 12px 28px rgba(17,24,39,.08); border: 1px solid #FFE0B2; }
+        h1, h2, h3 { font-family: inherit; color: #F57C00; margin-top: 0; letter-spacing: .5px; }
+        h4 { font-family: inherit; color: #F57C00; letter-spacing: .3px; }
 
         button {
-            background: linear-gradient(135deg, #4F46E5 0%, #4F46E5 100%);
+            background: linear-gradient(135deg, #F57C00 0%, #F57C00 100%);
             color: white; border: none; padding: 10px 18px; cursor: pointer; border-radius: 14px; margin: 5px 0; font-weight: bold;
             box-shadow: 0 3px 8px rgba(17,24,39,.08); font-family: inherit;
             transition: background-color .15s ease, transform .12s ease, box-shadow .12s ease;
         }
-        button:hover { background: linear-gradient(135deg, #4F46E5 0%, #4F46E5 100%); transform: translateY(-2px); box-shadow: 0 6px 14px rgba(17,24,39,.08); }
+        button:hover { background: linear-gradient(135deg, #F57C00 0%, #F57C00 100%); transform: translateY(-2px); box-shadow: 0 6px 14px rgba(17,24,39,.08); }
         button:active { transform: translateY(0); box-shadow: 0 2px 4px rgba(17,24,39,.08); }
         button:disabled { opacity: .6; cursor: not-allowed; transform: none; }
         button.admin-btn { background: linear-gradient(135deg, #FF7043 0%, #F4511E 100%); box-shadow: 0 3px 8px rgba(244, 81, 30, 0.3); }
         button.admin-btn:hover { background: linear-gradient(135deg, #FF8A65 0%, #E64A19 100%); box-shadow: 0 6px 14px rgba(244, 81, 30, 0.35); }
-        button.small-btn { padding: 6px 14px; font-size: 13px; margin-right: 5px; background: #4F46E5; color: #374151; border-radius: 10px; box-shadow: 0 2px 5px rgba(255, 183, 77, 0.4); }
-        button.small-btn:hover { background: #4F46E5; }
+        button.small-btn { padding: 6px 14px; font-size: 13px; margin-right: 5px; background: #F57C00; color: #6D4C41; border-radius: 10px; box-shadow: 0 2px 5px rgba(255, 183, 77, 0.4); }
+        button.small-btn:hover { background: #F57C00; }
         button.danger-btn { padding: 6px 12px; font-size: 13px; border-radius: 10px; background: linear-gradient(135deg, #EF5350, #E53935); box-shadow: 0 3px 8px rgba(229, 57, 53, .3); }
         button.danger-btn:hover { background: linear-gradient(135deg, #E57373, #D32F2F); box-shadow: 0 6px 14px rgba(229, 57, 53, .35); }
 
         input, select, textarea {
-            padding: 10px 12px; margin: 8px 0; border: 1px solid #E5E7EB; border-radius: 12px; box-sizing: border-box;
-            background-color: #F7F8FA; font-family: inherit; font-size: 14px; transition: border-color .15s ease, box-shadow .15s ease;
+            padding: 10px 12px; margin: 8px 0; border: 1px solid #FFE0B2; border-radius: 12px; box-sizing: border-box;
+            background-color: #FFF8F0; font-family: inherit; font-size: 14px; transition: border-color .15s ease, box-shadow .15s ease;
         }
-        input:focus, select:focus, textarea:focus { outline: none; border-color: #4F46E5; box-shadow: 0 0 0 3px rgba(17,24,39,.08); }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: #F57C00; box-shadow: 0 0 0 3px rgba(17,24,39,.08); }
 
         /* 화면 숨김 및 표시 제어 */
         .page { display: none; }
@@ -52,18 +52,18 @@
 
         /* 테이블 스타일 */
         table { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 10px; text-align: center; background: white; border-radius: 16px; overflow: hidden; }
-        th, td { border: 1px solid #E5E7EB; padding: 12px; }
-        th { background: linear-gradient(180deg, #E5E7EB 0%, #E5E7EB 100%); font-weight: bold; color: #374151; }
-        tr:hover td { background-color: #F7F8FA; }
+        th, td { border: 1px solid #FFE0B2; padding: 12px; }
+        th { background: linear-gradient(180deg, #FFE0B2 0%, #FFE0B2 100%); font-weight: bold; color: #6D4C41; }
+        tr:hover td { background-color: #FFF8F0; }
         .table-scroll { overflow-x: auto; }
-        .table-container { max-height: 460px; overflow: auto; border: 1px solid #E5E7EB; border-radius: 16px; margin-top: 10px; }
-        .table-container thead th { position: sticky; top: 0; z-index: 1; background: #E5E7EB; }
+        .table-container { max-height: 460px; overflow: auto; border: 1px solid #FFE0B2; border-radius: 16px; margin-top: 10px; }
+        .table-container thead th { position: sticky; top: 0; z-index: 1; background: #FFE0B2; }
         .table-container table { border-radius: 0; margin-top: 0; }
         .clickable-row { cursor: pointer; }
 
         .header {
             display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center;
-            background: linear-gradient(135deg, #4F46E5 0%, #4F46E5 60%, #4F46E5 100%);
+            background: linear-gradient(135deg, #F57C00 0%, #F57C00 60%, #F57C00 100%);
             padding: 16px 22px; border-radius: 20px; margin-bottom: 24px;
             box-shadow: 0 6px 16px rgba(17,24,39,.08);
         }
@@ -72,8 +72,8 @@
 
         .login-form {
             display: flex; flex-direction: column; width: 100%; max-width: 300px;
-            background: #F7F8FA; padding: 28px 24px; border-radius: 22px;
-            box-shadow: 0 8px 20px rgba(17,24,39,.08); border: 1px solid #E5E7EB;
+            background: #FFF8F0; padding: 28px 24px; border-radius: 22px;
+            box-shadow: 0 8px 20px rgba(17,24,39,.08); border: 1px solid #FFE0B2;
         }
         .login-form input { font-size: 16px; text-align: center; }
         .login-form button { font-size: 16px; padding: 12px; margin-top: 10px; border-radius: 16px; }
@@ -81,13 +81,13 @@
         /* 학생 다중 선택 그리드 스타일 */
         .student-grid {
             display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 8px; max-height: 190px; overflow-y: auto;
-            border: 1px solid #E5E7EB; padding: 10px; border-radius: 16px; background-color: #F7F8FA; margin-bottom: 10px;
+            border: 1px solid #FFE0B2; padding: 10px; border-radius: 16px; background-color: #FFF8F0; margin-bottom: 10px;
             box-shadow: inset 0 2px 6px rgba(17,24,39,.08);
         }
         .student-grid label { display: flex; align-items: center; cursor: pointer; font-size: 14px; }
-        .student-grid input[type="checkbox"] { margin: 0 5px 0 0; width: 16px; height: 16px; cursor: pointer; accent-color: #4F46E5; }
+        .student-grid input[type="checkbox"] { margin: 0 5px 0 0; width: 16px; height: 16px; cursor: pointer; accent-color: #F57C00; }
 
-        hr { border: none; border-top: 2px dashed #E5E7EB; opacity: .7; }
+        hr { border: none; border-top: 2px dashed #FFE0B2; opacity: .7; }
 
         /* 메인 메뉴 */
         .access-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 16px; border-radius: 12px; background: #fff; border: 2px solid #cfd8dc; }
@@ -99,10 +99,10 @@
         .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; margin-top: 16px; }
         .menu-card {
             position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-            min-height: 112px; margin: 0; background: #F7F8FA; color: #374151; border: 2px solid #E5E7EB; border-radius: 20px;
+            min-height: 112px; margin: 0; background: #FFF8F0; color: #6D4C41; border: 2px solid #FFE0B2; border-radius: 20px;
             font-family: inherit; font-size: 17px; font-weight: normal; box-shadow: 0 4px 10px rgba(17,24,39,.08);
         }
-        .menu-card:hover { background: #F7F8FA; border-color: #4F46E5; box-shadow: 0 8px 16px rgba(17,24,39,.08); }
+        .menu-card:hover { background: #FFF8F0; border-color: #F57C00; box-shadow: 0 8px 16px rgba(17,24,39,.08); }
         .menu-emoji { font-size: 34px; line-height: 1; }
         .menu-card[hidden] { display: none; }
         .badge-count {
@@ -112,8 +112,8 @@
         .badge-count:empty { display: none !important; }
 
         .section-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; }
-        button.back-btn { background: #F7F8FA; color: #4F46E5; border: 1px solid #E5E7EB; box-shadow: none; padding: 8px 14px; margin: 0; }
-        button.back-btn:hover { background: #E5E7EB; box-shadow: none; }
+        button.back-btn { background: #FFF8F0; color: #F57C00; border: 1px solid #FFE0B2; box-shadow: none; padding: 8px 14px; margin: 0; }
+        button.back-btn:hover { background: #FFE0B2; box-shadow: none; }
 
         /* 회원 등급 */
         .grade-badge {
@@ -122,34 +122,34 @@
         }
         .grade-badge.grade-bronze { background: linear-gradient(135deg, #C68B59, #8D5524); color: #fff; }
         .grade-badge.grade-silver { background: linear-gradient(135deg, #ECEFF1, #90A4AE); color: #37474F; }
-        .grade-badge.grade-gold { background: linear-gradient(135deg, #FFE082, #FFB300); color: #374151; }
+        .grade-badge.grade-gold { background: linear-gradient(135deg, #FFE082, #FFB300); color: #6D4C41; }
         .grade-badge.grade-diamond { background: linear-gradient(135deg, #80D8FF, #2979FF); color: #fff; }
         .grade-badge.grade-emerald { background: linear-gradient(135deg, #69F0AE, #00A152); color: #fff; }
         .grade-badge.grade-ruby { background: linear-gradient(135deg, #FF5252, #B71C1C); color: #fff; }
-        .grade-card { background: linear-gradient(135deg, #F7F8FA, #E5E7EB); border-radius: 20px; padding: 16px 18px; box-shadow: 0 4px 12px rgba(17,24,39,.08); }
+        .grade-card { background: linear-gradient(135deg, #FFF8F0, #FFE0B2); border-radius: 20px; padding: 16px 18px; box-shadow: 0 4px 12px rgba(17,24,39,.08); }
         .grade-card-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font-size: 15px; }
         .exp-bar { height: 12px; background: #fff; border-radius: 999px; overflow: hidden; margin: 10px 0 8px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, .08); }
-        .exp-fill { height: 100%; background: linear-gradient(90deg, #4F46E5, #FF7043); border-radius: 999px; transition: width .4s ease; }
-        .grade-card-info { font-size: 13px; color: #374151; line-height: 1.6; }
-        .my-grade-row td { background: #F7F8FA; font-weight: bold; }
+        .exp-fill { height: 100%; background: linear-gradient(90deg, #F57C00, #FF7043); border-radius: 999px; transition: width .4s ease; }
+        .grade-card-info { font-size: 13px; color: #6D4C41; line-height: 1.6; }
+        .my-grade-row td { background: #FFF8F0; font-weight: bold; }
 
         /* 카드 / 기록 */
-        .card { background: #F7F8FA; border: 1px solid #E5E7EB; border-radius: 18px; padding: 16px; margin-bottom: 14px; }
+        .card { background: #FFF8F0; border: 1px solid #FFE0B2; border-radius: 18px; padding: 16px; margin-bottom: 14px; }
         .card h4 { margin: 0 0 10px; font-size: 1.05em; }
         .card-danger, .record-danger { border-color: #EF9A9A !important; background: #FFEBEE !important; }
-        .record { background: #fff; border: 1px solid #E5E7EB; border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
+        .record { background: #fff; border: 1px solid #FFE0B2; border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
         .record-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; font-weight: bold; }
         .record-head .status { margin-left: auto; font-size: 13px; }
-        .kv { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 5px 0; font-size: 14px; border-bottom: 1px dashed #E5E7EB; }
+        .kv { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 5px 0; font-size: 14px; border-bottom: 1px dashed #FFE0B2; }
         .kv:last-child { border-bottom: none; }
-        .kv .big { font-size: 1.2em; color: #4F46E5; }
+        .kv .big { font-size: 1.2em; color: #F57C00; }
         .kv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 4px 12px; font-size: 13px; margin-bottom: 6px; }
         .form-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
         .form-row input, .form-row select, .form-row button { margin: 0; }
         .form-row input[type="number"] { width: 110px; }
-        .rule-list { margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: #374151; line-height: 1.7; }
-        .muted { color: #6B7280; font-size: 13px; }
-        .preview { margin-top: 8px; font-size: 14px; color: #4F46E5; }
+        .rule-list { margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: #6D4C41; line-height: 1.7; }
+        .muted { color: #8D6E63; font-size: 13px; }
+        .preview { margin-top: 8px; font-size: 14px; color: #F57C00; }
         .warn-box { margin-top: 10px; background: #FFEBEE; color: #C62828; border: 1px solid #EF9A9A; border-radius: 12px; padding: 10px 12px; font-size: 14px; font-weight: bold; }
         .benefit-box { background: #E8F5E9; color: #2E7D32; border: 1px solid #A5D6A7; border-radius: 12px; padding: 10px 12px; font-size: 14px; margin-bottom: 8px; }
         .old-price { color: #BDBDBD; }
@@ -157,16 +157,16 @@
 
         /* 탭 */
         .tab-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-        button.tab-btn { background: #F7F8FA; color: #6B7280; border: 1px solid #E5E7EB; box-shadow: none; margin: 0; }
-        button.tab-btn:hover { background: #E5E7EB; box-shadow: none; }
-        button.tab-btn.active { background: linear-gradient(135deg, #4F46E5, #4F46E5); color: #fff; border-color: transparent; }
+        button.tab-btn { background: #FFF8F0; color: #8D6E63; border: 1px solid #FFE0B2; box-shadow: none; margin: 0; }
+        button.tab-btn:hover { background: #FFE0B2; box-shadow: none; }
+        button.tab-btn.active { background: linear-gradient(135deg, #F57C00, #F57C00); color: #fff; border-color: transparent; }
         .tab-btn .badge-count, .filter-btn .badge-count { position: static; display: inline-block; margin-left: 4px; height: 18px; line-height: 18px; min-width: 18px; font-size: 11px; }
 
         /* 파이 지급 사유 */
         .reason-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; margin-bottom: 12px; }
         button.reason-btn {
             display: flex; justify-content: space-between; align-items: center; gap: 6px; margin: 0;
-            background: #fff; color: #111827; border: 2px solid #C8E6C9; box-shadow: none; font-weight: normal; text-align: left;
+            background: #fff; color: #4E342E; border: 2px solid #C8E6C9; box-shadow: none; font-weight: normal; text-align: left;
         }
         button.reason-btn b { color: #2E7D32; }
         button.reason-btn:hover { background: #F1F8E9; box-shadow: none; }
@@ -175,34 +175,34 @@
         button.reason-btn.minus:hover { background: #FFEBEE; }
         button.reason-btn.selected { background: #E8F5E9; border-color: #43A047; box-shadow: 0 0 0 3px rgba(67, 160, 71, .2); }
         button.reason-btn.minus.selected { background: #FFEBEE; border-color: #E53935; box-shadow: 0 0 0 3px rgba(229, 57, 53, .2); }
-        .grant-panel { border: 2px dashed #4F46E5; border-radius: 18px; padding: 16px; background: #F7F8FA; margin-top: 10px; }
+        .grant-panel { border: 2px dashed #F57C00; border-radius: 18px; padding: 16px; background: #FFF8F0; margin-top: 10px; }
         .plus-text { color: #2E7D32; font-weight: bold; }
         .minus-text { color: #C62828; font-weight: bold; }
 
         /* 알림 / 거래 내역 */
-        .log-item { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 9px 12px; border-radius: 12px; background: #fff; border: 1px solid #E5E7EB; margin-bottom: 6px; font-size: 14px; }
-        .log-item.unread { background: #F7F8FA; border-color: #4F46E5; }
+        .log-item { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 9px 12px; border-radius: 12px; background: #fff; border: 1px solid #FFE0B2; margin-bottom: 6px; font-size: 14px; }
+        .log-item.unread { background: #FFF8F0; border-color: #F57C00; }
         button.notice-banner {
             display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; margin: 10px 0 0;
-            background: #fff; color: #111827; border: 2px solid #4F46E5; box-shadow: none; text-align: left; font-weight: normal;
+            background: #fff; color: #4E342E; border: 2px solid #F57C00; box-shadow: none; text-align: left; font-weight: normal;
         }
-        button.notice-banner:hover { background: #F7F8FA; box-shadow: none; }
-        .notice-banner b { color: #4F46E5; white-space: nowrap; }
+        button.notice-banner:hover { background: #FFF8F0; box-shadow: none; }
+        .notice-banner b { color: #F57C00; white-space: nowrap; }
         .log-text { flex: 1 1 220px; }
-        .log-time { color: #6B7280; font-size: 12px; }
-        .log-type { font-size: 11px; padding: 2px 8px; border-radius: 999px; color: #fff; background: #6B7280; white-space: nowrap; }
-        .log-type.type-loan { background: #4F46E5; }
+        .log-time { color: #8D6E63; font-size: 12px; }
+        .log-type { font-size: 11px; padding: 2px 8px; border-radius: 999px; color: #fff; background: #8D6E63; white-space: nowrap; }
+        .log-type.type-loan { background: #F57C00; }
         .log-type.type-savings { background: #EC407A; }
         .log-type.type-transfer { background: #1E88E5; }
         .log-type.type-grade { background: #43A047; }
-        button.filter-btn { background: #fff; color: #374151; border: 1px solid #E5E7EB; box-shadow: none; padding: 6px 12px; font-size: 13px; margin: 0; }
-        button.filter-btn:hover { background: #F7F8FA; box-shadow: none; }
-        button.filter-btn.active { background: #374151; color: #fff; border-color: #374151; }
+        button.filter-btn { background: #fff; color: #6D4C41; border: 1px solid #FFE0B2; box-shadow: none; padding: 6px 12px; font-size: 13px; margin: 0; }
+        button.filter-btn:hover { background: #FFF8F0; box-shadow: none; }
+        button.filter-btn.active { background: #6D4C41; color: #fff; border-color: #6D4C41; }
 
         /* 랜덤상자 연출 */
         .random-box-stage {
             position: relative; text-align: center; padding: 22px 10px; margin: 10px 0;
-            background: linear-gradient(135deg, #F7F8FA 0%, #E5E7EB 100%); border-radius: 20px;
+            background: linear-gradient(135deg, #FFF8F0 0%, #FFE0B2 100%); border-radius: 20px;
             box-shadow: inset 0 2px 8px rgba(17,24,39,.08); overflow: hidden; min-height: 100px;
         }
         .random-box-icon { font-size: 48px; display: inline-block; }
@@ -218,7 +218,7 @@
             60% { transform: scale(1.25) rotate(5deg); opacity: 1; }
             100% { transform: scale(1) rotate(0deg); }
         }
-        .random-box-reel { margin-top: 8px; font-family: inherit; font-size: 15px; color: #6B7280; min-height: 20px; letter-spacing: .5px; }
+        .random-box-reel { margin-top: 8px; font-family: inherit; font-size: 15px; color: #8D6E63; min-height: 20px; letter-spacing: .5px; }
         .random-box-result { margin-top: 10px; font-family: inherit; font-size: 1.35em; font-weight: bold; opacity: 0; }
         .random-box-result.show { animation: rb-result-in .55s cubic-bezier(.34,1.56,.64,1) forwards; }
         @keyframes rb-result-in {
@@ -226,10 +226,10 @@
             100% { opacity: 1; transform: scale(1) translateY(0); }
         }
         .random-box-result.tier-none { color: #9e9e9e; }
-        .random-box-result.tier-common { color: #4F46E5; }
+        .random-box-result.tier-common { color: #F57C00; }
         .random-box-result.tier-rare { color: #6A1B9A; text-shadow: 0 0 10px rgba(106,27,154,.35); }
         .random-box-result.tier-legendary {
-            color: #4F46E5;
+            color: #F57C00;
             background: linear-gradient(90deg, #FFD54F, #FF6D00, #FFD54F);
             background-size: 200% auto; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
             animation: rb-result-in .55s cubic-bezier(.34,1.56,.64,1) forwards, rb-shine 1s linear infinite .55s;
@@ -268,23 +268,23 @@
         }
         .rb-slot.revealed .rb-slot-text { animation: rb-result-in .4s cubic-bezier(.34,1.56,.64,1) forwards; }
         .rb-slot.tier-none .rb-slot-text { color: #9e9e9e; }
-        .rb-slot.tier-common .rb-slot-text { color: #4F46E5; }
+        .rb-slot.tier-common .rb-slot-text { color: #F57C00; }
         .rb-slot.tier-rare { background: #F3E5F5; box-shadow: 0 0 10px rgba(106,27,154,.35); }
         .rb-slot.tier-rare .rb-slot-text { color: #6A1B9A; }
         .rb-slot.tier-legendary { background: linear-gradient(135deg, #FFF8E1, #FFE082); box-shadow: 0 0 14px rgba(255,109,0,.55); }
-        .rb-slot.tier-legendary .rb-slot-text { color: #4F46E5; }
+        .rb-slot.tier-legendary .rb-slot-text { color: #F57C00; }
         .rb-slot.tier-hidden { background: linear-gradient(135deg, #EDE7F6, #FCE4EC, #E0F7FA); box-shadow: 0 0 18px rgba(224,64,251,.6); }
         .rb-slot.tier-hidden .rb-slot-text { color: #7C4DFF; }
-        .random-box-summary { margin-top: 10px; font-family: inherit; font-size: 15px; color: #374151; min-height: 20px; }
+        .random-box-summary { margin-top: 10px; font-family: inherit; font-size: 15px; color: #6D4C41; min-height: 20px; }
         .random-box-prob-table { width: 100%; margin-top: 4px; font-size: 13px; }
         /* 쿠폰 합성 */
         .synth-card { margin-top: 22px; padding: 16px; background: #F3E5F5; border-radius: 20px; }
         .synth-card h3 { margin-top: 0; }
-        .synth-rules { font-size: 13px; color: #374151; margin: 0 0 10px; padding-left: 18px; }
+        .synth-rules { font-size: 13px; color: #6D4C41; margin: 0 0 10px; padding-left: 18px; }
         .synth-row { display: flex; align-items: center; gap: 8px; padding: 8px 4px; border-bottom: 1px solid #E1BEE7; }
         .synth-row:last-child { border-bottom: none; }
         .synth-name { flex: 1; font-size: 14px; }
-        .synth-name small { color: #6B7280; }
+        .synth-name small { color: #8D6E63; }
         .synth-qty { min-width: 26px; text-align: center; font-weight: bold; font-size: 16px; }
         .synth-row button { width: 34px; height: 34px; padding: 0; margin: 0; border-radius: 10px; font-size: 18px; line-height: 1; }
         .synth-row.off { opacity: .45; }
@@ -298,19 +298,19 @@
         .synth-result { font-family: inherit; font-size: 1.15em; margin-top: 6px; opacity: 0; }
         .synth-result.show { animation: rb-result-in .5s cubic-bezier(.34,1.56,.64,1) forwards; }
         .synth-result.success { color: #6A1B9A; }
-        .synth-result.lower { color: #4F46E5; }
+        .synth-result.lower { color: #F57C00; }
         .synth-result.lost { color: #9e9e9e; }
         .random-box-prob-table td, .random-box-prob-table th { padding: 8px; }
 
         /* 공지사항 */
         .notice-board {
             width: 100%; max-width: 300px; margin-bottom: 20px;
-            background: linear-gradient(135deg, #F7F8FA 0%, #E5E7EB 100%);
+            background: linear-gradient(135deg, #FFF8F0 0%, #FFE0B2 100%);
             padding: 18px 20px; border-radius: 20px;
-            box-shadow: 0 4px 12px rgba(17,24,39,.08); border: 1px solid #E5E7EB;
+            box-shadow: 0 4px 12px rgba(17,24,39,.08); border: 1px solid #FFE0B2;
         }
         .notice-board h3 { font-size: 1.05em; }
-        .notice-board p { font-size: 14px; color: #374151; line-height: 1.5; }
+        .notice-board p { font-size: 14px; color: #6D4C41; line-height: 1.5; }
 
         /* 학생 상세 정보 모달 */
         .modal-overlay {
@@ -326,29 +326,29 @@
         }
         .detail-row {
             display: flex; justify-content: space-between; align-items: center; gap: 8px;
-            background: #F7F8FA; padding: 10px 14px; border-radius: 12px; margin-bottom: 8px;
-            border: 1px solid #E5E7EB; font-size: 14px;
+            background: #FFF8F0; padding: 10px 14px; border-radius: 12px; margin-bottom: 8px;
+            border: 1px solid #FFE0B2; font-size: 14px;
         }
 
         /* 주식 */
         .stock-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
-        .stat { background: #F7F8FA; border: 1px solid #E5E7EB; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
-        .stat-value { font-size: 1.5em; color: #111827; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+        .stat { background: #FFF8F0; border: 1px solid #FFE0B2; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
+        .stat-value { font-size: 1.5em; color: #4E342E; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
         .stock-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 14px 0 10px; }
-        .toolbar-divider { width: 1px; height: 22px; background: #E5E7EB; margin: 0 4px; }
+        .toolbar-divider { width: 1px; height: 22px; background: #FFE0B2; margin: 0 4px; }
         .stock-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
-        .stock-card { background: #fff; border: 1px solid #E5E7EB; border-radius: 18px; padding: 14px; box-shadow: 0 3px 10px rgba(17,24,39,.08); min-width: 0; }
+        .stock-card { background: #fff; border: 1px solid #FFE0B2; border-radius: 18px; padding: 14px; box-shadow: 0 3px 10px rgba(17,24,39,.08); min-width: 0; }
         .stock-card-head { display: flex; align-items: center; gap: 8px; font-size: 15px; }
         .series-key { display: inline-block; width: 12px; height: 12px; border-radius: 4px; flex-shrink: 0; vertical-align: middle; }
         .stock-price-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 8px; margin: 6px 0 4px; }
-        .stock-price { font-size: 1.9em; font-weight: bold; color: #111827; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+        .stock-price { font-size: 1.9em; font-weight: bold; color: #4E342E; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
         .delta { font-size: 13px; font-weight: bold; white-space: nowrap; }
         .delta.up, .up-text { color: #C62828; }
         .delta.down, .down-text { color: #1565C0; }
         .delta.flat { color: #898781; }
         .stock-chart { position: relative; margin: 4px 0; }
         .stock-chart svg { display: block; overflow: visible; }
-        .stock-chart svg:focus { outline: 2px solid #4F46E5; outline-offset: 2px; border-radius: 8px; }
+        .stock-chart svg:focus { outline: 2px solid #F57C00; outline-offset: 2px; border-radius: 8px; }
         .chart-tick { font-size: 11px; fill: #898781; font-variant-numeric: tabular-nums; }
         .chart-empty { font-size: 12px; fill: #898781; }
         .chart-tip {
@@ -357,7 +357,7 @@
         }
         .chart-tip b { color: #0b0b0b; font-size: 14px; }
         .chart-tip[hidden] { display: none; }
-        .stock-hold { font-size: 13px; color: #374151; margin: 6px 0 2px; line-height: 1.6; }
+        .stock-hold { font-size: 13px; color: #6D4C41; margin: 6px 0 2px; line-height: 1.6; }
         .flow-row { flex-direction: column; align-items: flex-start; gap: 2px; }
         .flow-row > span:first-child { font-weight: bold; }
         .trade-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
@@ -368,24 +368,24 @@
         .trade-quote { margin-top: 4px; }
         .num { font-variant-numeric: tabular-nums; }
         .stock-table td { vertical-align: middle; }
-        .contract-chip { display: inline-block; background: #F7F8FA; border: 1px solid #E5E7EB; border-radius: 999px; padding: 6px 12px; margin: 0 6px 6px 0; font-size: 14px; }
-        .news-item { background: #fff; border: 1px solid #E5E7EB; border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; }
+        .contract-chip { display: inline-block; background: #FFF8F0; border: 1px solid #FFE0B2; border-radius: 999px; padding: 6px 12px; margin: 0 6px 6px 0; font-size: 14px; }
+        .news-item { background: #fff; border: 1px solid #FFE0B2; border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; }
         .news-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 4px; }
         .news-tag { font-size: 12px; font-weight: bold; padding: 2px 8px; border-radius: 999px; }
         .news-tag.up { background: #FFEBEE; color: #C62828; }
         .news-tag.down { background: #E3F2FD; color: #1565C0; }
-        .news-tag.neutral { background: #F7F8FA; color: #4F46E5; }
+        .news-tag.neutral { background: #FFF8F0; color: #F57C00; }
         .ai-badge { font-size: 11px; color: #6A1B9A; background: #F3E5F5; padding: 2px 8px; border-radius: 999px; }
         .news-title { font-weight: bold; font-size: 15px; margin-bottom: 2px; }
-        .news-body { font-size: 14px; color: #374151; line-height: 1.55; }
-        .news-impact { font-size: 12px; color: #6B7280; margin-top: 6px; }
+        .news-body { font-size: 14px; color: #6D4C41; line-height: 1.55; }
+        .news-impact { font-size: 12px; color: #8D6E63; margin-top: 6px; }
         .tab-count { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 4px; border-radius: 999px; background: rgba(0, 0, 0, .08); font-size: 11px; line-height: 18px; text-align: center; }
         button.card-headline {
             display: block; width: 100%; margin: 2px 0 4px; padding: 6px 10px; text-align: left; font-size: 13px; font-weight: normal;
-            background: #F7F8FA; color: #374151; border: 1px solid #E5E7EB; border-radius: 10px; box-shadow: none;
+            background: #FFF8F0; color: #6D4C41; border: 1px solid #FFE0B2; border-radius: 10px; box-shadow: none;
             white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         }
-        button.card-headline:hover { background: #F7F8FA; box-shadow: none; transform: none; }
+        button.card-headline:hover { background: #FFF8F0; box-shadow: none; transform: none; }
         .log-type.type-stock-buy { background: #C62828; }
         .log-type.type-stock-sell { background: #1565C0; }
         .log-type.type-stock-div { background: #2E7D32; }
@@ -400,8 +400,8 @@
 
 
         /* ===================== 깔끔한 테마 (위의 기본 모양을 덮어씀) ===================== */
-        :root { --text: #111827; --sub: #6B7280; --line: #E5E7EB; --accent: #4F46E5; --soft: #EEF2FF; }
-        body { font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif; background: #F3F4F6; color: var(--text); padding: 16px; line-height: 1.55; }
+        :root { --text: #4E342E; --sub: #8D6E63; --line: #FFE0B2; --accent: #F57C00; --soft: #FFF1DC; }
+        body { font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif; background: #FFF3E4; color: var(--text); padding: 16px; line-height: 1.55; }
         .container { max-width: 720px; background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 1px 3px rgba(17,24,39,.06); padding: 24px; }
         h1, h2, h3, h4 { color: var(--text); font-weight: 700; letter-spacing: -.01em; }
         h2 { font-size: 20px; } h3 { font-size: 17px; } h4 { font-size: 15px; }
@@ -420,7 +420,7 @@
         button:hover, button:active { transform: none; box-shadow: none; filter: brightness(.95); }
         button { background: var(--accent); color: #fff; padding: 9px 16px; }
         button.admin-btn { background: var(--accent); }
-        button.small-btn, button.back-btn, button.tab-btn, button.filter-btn, button.card-headline { background: #fff; color: #374151; border-color: #D1D5DB; }
+        button.small-btn, button.back-btn, button.tab-btn, button.filter-btn, button.card-headline { background: #fff; color: #6D4C41; border-color: #FFD3A1; }
         button.small-btn { padding: 6px 12px; font-size: 13px; }
         button.back-btn { border-color: transparent; color: var(--sub); padding: 6px 4px; }
         button.tab-btn.active, button.filter-btn.active { background: var(--text); border-color: var(--text); color: #fff; }
@@ -430,36 +430,36 @@
         button.reason-btn.selected { background: #ECFDF5; border-color: #10B981; }
         button.reason-btn.minus.selected { background: #FEF2F2; border-color: #EF4444; }
         button.notice-banner { background: var(--soft); color: var(--text); }
-        #logoutBtn { background: #fff !important; color: var(--sub) !important; border: 1px solid #D1D5DB !important; box-shadow: none !important; padding: 6px 12px; font-size: 13px; }
+        #logoutBtn { background: #fff !important; color: var(--sub) !important; border: 1px solid #FFD3A1 !important; box-shadow: none !important; padding: 6px 12px; font-size: 13px; }
         button:disabled { opacity: .45; filter: none; }
         button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-        input, select, textarea { font-family: inherit; border: 1px solid #D1D5DB; border-radius: 10px; background: #fff; color: var(--text); box-shadow: none; }
-        input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79,70,229,.15); }
+        input, select, textarea { font-family: inherit; border: 1px solid #FFD3A1; border-radius: 10px; background: #fff; color: var(--text); box-shadow: none; }
+        input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(230,81,0,.15); }
         hr { border-top: 1px solid var(--line); opacity: 1; }
 
         .menu-grid { grid-template-columns: repeat(4, 1fr); gap: 10px; }
         .menu-card { min-height: 96px; margin: 0; gap: 10px; background: #fff; color: var(--text); border: 1px solid var(--line); border-radius: 14px; box-shadow: none; font-family: inherit; font-size: 14px; font-weight: 500; }
-        .menu-card:hover { background: #F9FAFB; border-color: #C7D2FE; box-shadow: none; transform: none; filter: none; }
+        .menu-card:hover { background: #FFFAF3; border-color: #FFCC80; box-shadow: none; transform: none; filter: none; }
         .menu-icon { width: 42px; height: 42px; border-radius: 12px; background: var(--soft); color: var(--accent); display: grid; place-items: center; }
         .menu-icon svg { width: 24px; height: 24px; }
         .badge-count { background: #EF4444; }
 
         .card, .stat, .record, .news-item, .stock-card, .notice-board, .login-form, .grade-card, .grant-panel, .synth-card, .detail-row { background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: none; }
-        .grade-card, .notice-board { background: #F9FAFB; }
+        .grade-card, .notice-board { background: #FFFAF3; }
         .grant-panel { border-style: solid; }
         .login-form { padding: 24px; }
-        .grade-badge { background: #F3F4F6; color: #374151; font-weight: 700; }
+        .grade-badge { background: #FFF3E4; color: #6D4C41; font-weight: 700; }
         .grade-badge.grade-bronze { background: #F5E9DF; color: #8B5A2B; } .grade-badge.grade-silver { background: #EEF1F4; color: #475569; }
         .grade-badge.grade-gold { background: #FEF3C7; color: #92400E; } .grade-badge.grade-diamond { background: #DBEAFE; color: #1D4ED8; }
         .grade-badge.grade-emerald { background: #D1FAE5; color: #047857; } .grade-badge.grade-ruby { background: #FEE2E2; color: #B91C1C; }
         .exp-bar { height: 8px; background: var(--line); box-shadow: none; }
         .exp-fill { background: var(--accent); }
-        .random-box-stage { background: #F9FAFB; border: 1px solid var(--line); border-radius: 14px; box-shadow: none; }
+        .random-box-stage { background: #FFFAF3; border: 1px solid var(--line); border-radius: 14px; box-shadow: none; }
         .rb-slot, .synth-stage, .synth-preview { border: 1px solid var(--line); background: #fff; }
         .synth-preview .chance { color: var(--accent); }
         table { border: 1px solid var(--line); border-radius: 10px; font-size: 14px; }
         th, td { border: none; border-bottom: 1px solid var(--line); padding: 10px; }
-        th, .table-container thead th { background: #F9FAFB; color: var(--sub); font-weight: 500; }
+        th, .table-container thead th { background: #FFFAF3; color: var(--sub); font-weight: 500; }
         tr:last-child td { border-bottom: none; }
         .table-container { border: 1px solid var(--line); border-radius: 10px; }
         .table-container table { border: none; }
@@ -468,7 +468,7 @@
         .access-bar { border-width: 1px; border-radius: 14px; }
         .access-bar.open { border-color: #A7F3D0; background: #ECFDF5; }
         .access-bar.locked { border-color: #FECACA; background: #FEF2F2; }
-        #accessToggleBtn { background: #fff !important; color: var(--text); border-color: #D1D5DB; }
+        #accessToggleBtn { background: #fff !important; color: var(--text); border-color: #FFD3A1; }
         #forcePwModal { z-index: 200; }
         @media (max-width: 520px) {
             body { padding: 0; background: #fff; }
@@ -477,14 +477,14 @@
         }
 
         /* ===================== 화려한 효과 (유리 카드 · 오로라 배경 · 움직임) ===================== */
-        :root { --grad: linear-gradient(120deg, #6366F1 0%, #A855F7 48%, #EC4899 100%); }
-        body { background: #EEF0FF; min-height: 100vh; }
+        :root { --grad: linear-gradient(120deg, #FFA726 0%, #FF7A1A 48%, #FF5A36 100%); }
+        body { background: #FFF3E4; min-height: 100vh; }
         body::before, body::after { content: ''; position: fixed; z-index: -1; inset: -20%; pointer-events: none; }
         body::before {
-            background: radial-gradient(38% 38% at 20% 25%, rgba(99,102,241,.55), transparent 70%),
-                        radial-gradient(35% 35% at 82% 18%, rgba(236,72,153,.45), transparent 70%),
-                        radial-gradient(40% 40% at 72% 80%, rgba(34,211,238,.45), transparent 70%),
-                        radial-gradient(34% 34% at 18% 82%, rgba(251,191,36,.4), transparent 70%);
+            background: radial-gradient(38% 38% at 20% 25%, rgba(245,124,0,.55), transparent 70%),
+                        radial-gradient(35% 35% at 82% 18%, rgba(255,90,54,.45), transparent 70%),
+                        radial-gradient(40% 40% at 72% 80%, rgba(255,167,38,.45), transparent 70%),
+                        radial-gradient(34% 34% at 18% 82%, rgba(255,213,79,.4), transparent 70%);
             animation: aurora 16s ease-in-out infinite alternate;
         }
         body::after {
@@ -495,11 +495,11 @@
         @keyframes twinkle { from { opacity: .25; } to { opacity: .85; } }
 
         .container { background: rgba(255,255,255,.72); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
-            border: 1px solid rgba(255,255,255,.85); border-radius: 24px; box-shadow: 0 24px 60px rgba(79,70,229,.22); }
+            border: 1px solid rgba(255,255,255,.85); border-radius: 24px; box-shadow: 0 24px 60px rgba(230,81,0,.22); }
 
         /* 상단: 흐르는 그라데이션 + 반짝 지나가는 빛 */
         .header { position: relative; overflow: hidden; border: none; border-radius: 20px; padding: 16px 18px;
-            background: var(--grad); background-size: 220% 220%; animation: flow 8s ease infinite; box-shadow: 0 12px 28px rgba(139,92,246,.45); }
+            background: var(--grad); background-size: 220% 220%; animation: flow 8s ease infinite; box-shadow: 0 12px 28px rgba(239,108,0,.45); }
         .header, .header h2, .header span { color: #fff; }
         .header::after { content: ''; position: absolute; top: -60%; bottom: -60%; width: 34%; left: -50%; transform: rotate(18deg);
             background: linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent); animation: sweep 4.5s ease-in-out infinite; pointer-events: none; }
@@ -517,10 +517,10 @@
 
         /* 버튼: 그라데이션 · 빛 · 누를 때 물결 */
         button { position: relative; overflow: hidden; }
-        button, button.admin-btn, button.tab-btn.active, button.filter-btn.active { background: var(--grad); background-size: 180% 100%; color: #fff; border-color: transparent; box-shadow: 0 6px 16px rgba(139,92,246,.35); transition: transform .15s ease, box-shadow .2s ease, background-position .4s ease; }
-        button:hover { background-position: 100% 0; transform: translateY(-2px); box-shadow: 0 10px 22px rgba(139,92,246,.45); filter: none; }
+        button, button.admin-btn, button.tab-btn.active, button.filter-btn.active { background: var(--grad); background-size: 180% 100%; color: #fff; border-color: transparent; box-shadow: 0 6px 16px rgba(239,108,0,.35); transition: transform .15s ease, box-shadow .2s ease, background-position .4s ease; }
+        button:hover { background-position: 100% 0; transform: translateY(-2px); box-shadow: 0 10px 22px rgba(239,108,0,.45); filter: none; }
         button:active { transform: scale(.96); }
-        button.small-btn, button.back-btn, button.tab-btn, button.filter-btn, button.card-headline, button.reason-btn, button.notice-banner { background: rgba(255,255,255,.8); color: #374151; box-shadow: 0 2px 8px rgba(99,102,241,.12); border-color: rgba(199,210,254,.9); }
+        button.small-btn, button.back-btn, button.tab-btn, button.filter-btn, button.card-headline, button.reason-btn, button.notice-banner { background: rgba(255,255,255,.8); color: #6D4C41; box-shadow: 0 2px 8px rgba(245,124,0,.12); border-color: rgba(255,204,128,.9); }
         button.back-btn { border-color: transparent; box-shadow: none; }
         button.sell-btn { background: linear-gradient(120deg, #06B6D4, #3B82F6); color: #fff; }
         button.danger-btn { background: #fff; color: #DC2626; box-shadow: none; }
@@ -528,21 +528,21 @@
         button:disabled { transform: none; box-shadow: none; }
         .ripple { position: absolute; border-radius: 50%; background: rgba(255,255,255,.65); transform: scale(0); animation: ripple .6s ease-out forwards; pointer-events: none; mix-blend-mode: soft-light; }
         @keyframes ripple { to { transform: scale(3); opacity: 0; } }
-        input:focus, select:focus, textarea:focus { border-color: #A855F7; box-shadow: 0 0 0 4px rgba(168,85,247,.2), 0 0 18px rgba(168,85,247,.25); }
+        input:focus, select:focus, textarea:focus { border-color: #FF7A1A; box-shadow: 0 0 0 4px rgba(255,138,0,.2), 0 0 18px rgba(255,138,0,.25); }
 
         /* 메뉴 타일: 색깔 아이콘, 차례로 등장, 떠오르기 */
-        .menu-card { overflow: hidden; background: rgba(255,255,255,.85); border-color: rgba(255,255,255,.9); border-radius: 20px; min-height: 108px; box-shadow: 0 8px 20px rgba(99,102,241,.14); animation: pop-in .45s cubic-bezier(.34,1.56,.64,1) backwards; transition: translate .2s ease, box-shadow .2s ease; }
-        .menu-card:hover { background: #fff; translate: 0 -5px; box-shadow: 0 18px 32px rgba(99,102,241,.28); }
+        .menu-card { overflow: hidden; background: rgba(255,255,255,.85); border-color: rgba(255,255,255,.9); border-radius: 20px; min-height: 108px; box-shadow: 0 8px 20px rgba(245,124,0,.14); animation: pop-in .45s cubic-bezier(.34,1.56,.64,1) backwards; transition: translate .2s ease, box-shadow .2s ease; }
+        .menu-card:hover { background: #fff; translate: 0 -5px; box-shadow: 0 18px 32px rgba(245,124,0,.28); }
         .menu-card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.9) 50%, transparent 65%); translate: -130% 0; transition: translate .55s ease; pointer-events: none; }
         .menu-card:hover::after { translate: 130% 0; }
         .menu-icon { width: 52px; height: 52px; border-radius: 17px; color: #fff; background: linear-gradient(135deg, var(--c1), var(--c2)); box-shadow: 0 8px 18px color-mix(in srgb, var(--c2) 50%, transparent); }
         .menu-icon svg { width: 28px; height: 28px; filter: drop-shadow(0 2px 2px rgba(0,0,0,.2)); }
         .menu-card:hover .menu-icon { animation: wiggle .6s ease; }
-        .menu-card { --c1: #818CF8; --c2: #4F46E5; }
+        .menu-card { --c1: #FFB74D; --c2: #F57C00; }
         .menu-card:nth-child(1) { --c1: #FB7185; --c2: #E11D48; } .menu-card:nth-child(2) { --c1: #F472B6; --c2: #C026D3; animation-delay: .05s; }
         .menu-card:nth-child(3) { --c1: #FBBF24; --c2: #EA580C; animation-delay: .1s; } .menu-card:nth-child(4) { --c1: #A78BFA; --c2: #7C3AED; animation-delay: .15s; }
         .menu-card:nth-child(5) { --c1: #38BDF8; --c2: #2563EB; animation-delay: .2s; } .menu-card:nth-child(6) { --c1: #34D399; --c2: #059669; animation-delay: .25s; }
-        .menu-card:nth-child(7) { --c1: #2DD4BF; --c2: #0E7490; animation-delay: .3s; } .menu-card:nth-child(8) { --c1: #818CF8; --c2: #4338CA; animation-delay: .35s; }
+        .menu-card:nth-child(7) { --c1: #2DD4BF; --c2: #0E7490; animation-delay: .3s; } .menu-card:nth-child(8) { --c1: #FFB74D; --c2: #D84315; animation-delay: .35s; }
         .menu-card:nth-child(9) { --c1: #94A3B8; --c2: #475569; animation-delay: .4s; }
         @keyframes pop-in { from { opacity: 0; transform: translateY(18px) scale(.86); } }
         @keyframes wiggle { 25% { transform: rotate(-10deg) scale(1.1); } 60% { transform: rotate(8deg) scale(1.08); } }
@@ -554,24 +554,24 @@
         #stu-main.section.active, #adm-main.section.active { animation: none; }
         @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 
-        .card, .stat, .record, .news-item, .stock-card, .synth-card, .detail-row, .notice-board, .login-form { background: rgba(255,255,255,.82); border-color: rgba(255,255,255,.95); box-shadow: 0 8px 22px rgba(99,102,241,.13); }
+        .card, .stat, .record, .news-item, .stock-card, .synth-card, .detail-row, .notice-board, .login-form { background: rgba(255,255,255,.82); border-color: rgba(255,255,255,.95); box-shadow: 0 8px 22px rgba(245,124,0,.13); }
         .stock-card, .stat { transition: translate .2s ease, box-shadow .2s ease; }
-        .stock-card:hover, .stat:hover { translate: 0 -3px; box-shadow: 0 16px 30px rgba(99,102,241,.22); }
-        .grade-card { position: relative; overflow: hidden; background: linear-gradient(135deg, rgba(255,255,255,.95), rgba(238,232,255,.9)); border: 1px solid #fff; box-shadow: 0 10px 26px rgba(139,92,246,.2); }
+        .stock-card:hover, .stat:hover { translate: 0 -3px; box-shadow: 0 16px 30px rgba(245,124,0,.22); }
+        .grade-card { position: relative; overflow: hidden; background: linear-gradient(135deg, rgba(255,255,255,.95), rgba(255,240,218,.9)); border: 1px solid #fff; box-shadow: 0 10px 26px rgba(239,108,0,.2); }
         .exp-bar { height: 12px; }
-        .exp-fill { background: var(--grad); background-size: 200% 100%; animation: flow 3s linear infinite; box-shadow: 0 0 12px rgba(168,85,247,.7); }
-        th, .table-container thead th { background: #EEF2FF; color: #4338CA; }
+        .exp-fill { background: var(--grad); background-size: 200% 100%; animation: flow 3s linear infinite; box-shadow: 0 0 12px rgba(255,138,0,.7); }
+        th, .table-container thead th { background: #FFF1DC; color: #D84315; }
 
         /* 로그인 */
-        .login-form { position: relative; border-radius: 24px; padding: 28px 24px; box-shadow: 0 20px 45px rgba(139,92,246,.28); }
+        .login-form { position: relative; border-radius: 24px; padding: 28px 24px; box-shadow: 0 20px 45px rgba(239,108,0,.28); }
         .login-form h2 { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; font-size: 26px; }
 
         /* 랜덤상자: 뒤에서 도는 빛줄기 */
-        .random-box-stage { position: relative; isolation: isolate; overflow: hidden; background: radial-gradient(circle at 50% 40%, #FEF9C3, #EDE9FE 60%, #E0E7FF); box-shadow: inset 0 0 30px rgba(139,92,246,.22); border-color: #fff; }
+        .random-box-stage { position: relative; isolation: isolate; overflow: hidden; background: radial-gradient(circle at 50% 40%, #FEF9C3, #FFE8CC 60%, #FFD9B0); box-shadow: inset 0 0 30px rgba(239,108,0,.22); border-color: #fff; }
         .random-box-stage::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 40%; width: 520px; height: 520px; margin: -260px; border-radius: 50%;
             background: repeating-conic-gradient(rgba(255,255,255,.85) 0 9deg, transparent 9deg 24deg); -webkit-mask: radial-gradient(circle, #000 10%, transparent 62%); mask: radial-gradient(circle, #000 10%, transparent 62%); animation: spin 14s linear infinite; }
         @keyframes spin { to { transform: rotate(360deg); } }
-        .random-box-icon:not(.shaking):not(.opened) { animation: float 2.4s ease-in-out infinite; filter: drop-shadow(0 10px 12px rgba(139,92,246,.4)); }
+        .random-box-icon:not(.shaking):not(.opened) { animation: float 2.4s ease-in-out infinite; filter: drop-shadow(0 10px 12px rgba(239,108,0,.4)); }
         @keyframes float { 50% { transform: translateY(-9px) scale(1.04); } }
 
         /* 파이가 늘거나 줄 때 */
@@ -582,14 +582,73 @@
         @keyframes burst { to { transform: translate(var(--dx), var(--dy)) rotate(var(--r)); opacity: 0; } }
         @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
         @media (max-width: 520px) {
-            body { padding: 8px; background: #EEF0FF; }
-            .container { padding: 12px; border-radius: 22px; border: 1px solid rgba(255,255,255,.85); box-shadow: 0 16px 40px rgba(79,70,229,.2); background: rgba(255,255,255,.72); }
+            body { padding: 8px; background: #FFF3E4; }
+            .container { padding: 12px; border-radius: 22px; border: 1px solid rgba(255,255,255,.85); box-shadow: 0 16px 40px rgba(230,81,0,.2); background: rgba(255,255,255,.72); }
         }
+
+        /* ===================== 새 화면 구성: 지갑 카드 · 벤토 메뉴 · 아래 메뉴 ===================== */
+        body.logged-in { padding-bottom: 96px; }
+        .header { flex-direction: row; align-items: center; padding: 18px 20px 20px; }
+        .header h2 { font-size: 14px; font-weight: 500; opacity: .92; }
+        #userInfoDisplay { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 6px; }
+        #userInfoDisplay #welcomeMsg { font-size: 15px; }
+        #piDisplayArea { width: 100%; }
+        #piDisplayArea .coin-pill { background: none; border: none; box-shadow: none; padding: 0; font-size: 44px; line-height: 1.15; font-weight: 700; text-shadow: 0 3px 14px rgba(120,40,0,.35); }
+        .coin-pill.bump { transform-origin: left center; }
+
+        #piDisplayArea:not([style*="none"]) { display: block !important; }
+        body:not(.logged-in) .header h2 { width: 100%; }
+        .tabbar { bottom: 20px; }
+        /* 학생 홈: 크기가 다른 칸을 섞은 배치 */
+        #stu-main .menu-grid { grid-template-columns: repeat(6, 1fr); gap: 12px; }
+        #stu-main .menu-card { flex-direction: column; align-items: flex-start; justify-content: space-between; text-align: left; padding: 14px; min-height: 124px; }
+        .menu-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+        .menu-text b { font-size: 15px; font-weight: 700; }
+        .menu-text small { font-size: 11px; color: #8D6E63; font-weight: 400; }
+        .menu-card[data-tile="shop"] { grid-column: span 6; order: 1; flex-direction: row !important; justify-content: flex-start !important; align-items: center !important; gap: 16px; min-height: 96px !important; background: linear-gradient(120deg, #FFA726, #FF7A1A 55%, #FF5A36) !important; color: #fff; }
+        .menu-card[data-tile="shop"] small { color: rgba(255,255,255,.9); }
+        .menu-card[data-tile="shop"] b { font-size: 19px; }
+        .menu-card[data-tile="shop"] .menu-icon { background: rgba(255,255,255,.25); box-shadow: none; width: 60px; height: 60px; }
+        .menu-card[data-tile="randombox"] { grid-column: span 3; order: 2; background: linear-gradient(160deg, #FFF3C4, #FFE0B2) !important; }
+        .menu-card[data-tile="lotto"] { grid-column: span 3; order: 3; }
+        .menu-card[data-tile="bank"] { grid-column: span 3; order: 4; }
+        .menu-card[data-tile="stock"] { grid-column: span 3; order: 5; }
+        .menu-card[data-tile="notices"], .menu-card[data-tile="inventory"], .menu-card[data-tile="myinfo"] { grid-column: span 2; order: 6; align-items: center !important; justify-content: center !important; text-align: center !important; min-height: 92px !important; gap: 8px; padding: 10px 6px !important; }
+        .menu-card[data-tile="notices"] small, .menu-card[data-tile="inventory"] small, .menu-card[data-tile="myinfo"] small { display: none; }
+        .menu-card[data-tile="notices"] b, .menu-card[data-tile="inventory"] b, .menu-card[data-tile="myinfo"] b { font-size: 13px; }
+        .menu-card .menu-icon { --c1: #FFB74D; --c2: #F57C00; }
+        .menu-card[data-tile="lotto"] .menu-icon, .menu-card[data-tile="notices"] .menu-icon { --c1: #FF8A65; --c2: #E64A19; }
+        .menu-card[data-tile="bank"] .menu-icon, .menu-card[data-tile="inventory"] .menu-icon { --c1: #FFCA28; --c2: #FF8F00; }
+        .menu-card[data-tile="stock"] .menu-icon, .menu-card[data-tile="myinfo"] .menu-icon { --c1: #FF7043; --c2: #D84315; }
+        #adm-main .menu-grid { grid-template-columns: repeat(3, 1fr); }
+        #adm-main .menu-card { font-size: 13px; text-align: center; min-height: 100px; padding: 10px 4px; }
+        #adm-main .menu-card .menu-icon { --c1: #FFB74D; --c2: #F57C00; }
+
+        /* 섹션 제목 줄은 알약 모양 */
+        .section-bar { background: rgba(255,255,255,.7); border-radius: 999px; padding: 4px 8px; }
+
+        /* 아래 고정 메뉴 */
+        .tabbar { position: fixed; z-index: 90; left: 50%; bottom: 20px; transform: translateX(-50%); width: min(520px, calc(100% - 20px)); display: flex; gap: 4px; padding: 6px;
+            background: rgba(255,255,255,.96); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid #FFE0B2; border-radius: 26px; box-shadow: 0 14px 34px rgba(230,81,0,.25); }
+        .tabbar[hidden], .tabbar button[hidden] { display: none; }
+        .tabbar button, .tabbar button:hover { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 0; padding: 8px 2px 6px; border-radius: 20px; background: transparent; color: #8D6E63; box-shadow: none; font-size: 11px; transform: none; }
+        .tabbar button svg { width: 23px; height: 23px; }
+        .tabbar button.on, .tabbar button.on:hover { background: linear-gradient(135deg, #FFA726, #FF5A36); color: #fff; box-shadow: 0 6px 14px rgba(245,124,0,.4); }
+        .tabbar button.on svg { animation: wiggle .6s ease; }
+        .fx-confetti, .pi-float { z-index: 300; }
+
+        /* 로그인: 큰 주황 머리판 위에 카드가 겹쳐짐 */
+        body:not(.logged-in) .header { justify-content: center; text-align: center; padding: 34px 20px 58px; }
+        body:not(.logged-in) .header h2 { font-size: 24px; font-weight: 700; opacity: 1; margin: 0 auto; }
+        body:not(.logged-in) #loginPage.active { margin-top: -54px; position: relative; z-index: 2; }
+        body:not(.logged-in) .notice-board { order: 2; margin: 14px 0 0; }
+        body:not(.logged-in) .login-form { order: 1; background: #fff; }
     </style>
 </head>
 <body>
 
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <symbol id="i-home" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></g></symbol>
     <symbol id="i-bell" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 21h4"/></g></symbol>
     <symbol id="i-gift" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="1.5"/><rect x="3" y="7" width="18" height="4" rx="1"/><path d="M12 7v14M12 7C10 2 4 4 7.5 7M12 7c2-5 8-3 4.5 0"/></g></symbol>
     <symbol id="i-dice" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 8.5h.01M12 12h.01M15.5 15.5h.01M15.5 8.5h.01M8.5 15.5h.01"/></g></symbol>
@@ -616,7 +675,7 @@
             <span id="piDisplayArea"><strong class="coin-pill"><span id="currentPi"></span> π</strong></span>
         </div>
         <div>
-            <button id="logoutBtn" style="display:none; background: #4F46E5; box-shadow: 0 3px 8px rgba(216,67,21,0.35);" onclick="logout()">로그아웃</button>
+            <button id="logoutBtn" style="display:none; background: #F57C00; box-shadow: 0 3px 8px rgba(216,67,21,0.35);" onclick="logout()">로그아웃</button>
         </div>
     </div>
 
@@ -641,14 +700,14 @@
         <div id="stu-main" class="section active">
             <div id="myGradeCard" class="grade-card"></div>
             <div class="menu-grid">
-                <button class="menu-card" onclick="openStudentSection('notices')"><span class="menu-icon"><svg><use href="#i-bell"/></svg></span>알림<span class="badge-count" id="noticeBadge"></span></button>
-                <button class="menu-card" onclick="openStudentSection('shop')"><span class="menu-icon"><svg><use href="#i-gift"/></svg></span>쿠폰 상점</button>
-                <button class="menu-card" onclick="openStudentSection('lotto')"><span class="menu-icon"><svg><use href="#i-dice"/></svg></span>로또</button>
-                <button class="menu-card" onclick="openStudentSection('randombox')"><span class="menu-icon"><svg><use href="#i-chest"/></svg></span>랜덤상자</button>
-                <button class="menu-card" onclick="openStudentSection('bank')"><span class="menu-icon"><svg><use href="#i-bank"/></svg></span>은행</button>
-                <button class="menu-card" onclick="openStudentSection('stock')"><span class="menu-icon"><svg><use href="#i-chart"/></svg></span>주식</button>
-                <button class="menu-card" onclick="openStudentSection('inventory')"><span class="menu-icon"><svg><use href="#i-bag"/></svg></span>내 인벤토리</button>
-                <button class="menu-card" onclick="openStudentSection('myinfo')"><span class="menu-icon"><svg><use href="#i-user"/></svg></span>내 정보</button>
+                <button class="menu-card" data-tile="notices" onclick="openStudentSection('notices')"><span class="menu-icon"><svg><use href="#i-bell"/></svg></span><span class="menu-text"><b>알림</b><small>새 소식</small></span><span class="badge-count" id="noticeBadge"></span></button>
+                <button class="menu-card" data-tile="shop" onclick="openStudentSection('shop')"><span class="menu-icon"><svg><use href="#i-gift"/></svg></span><span class="menu-text"><b>쿠폰 상점</b><small>쿠폰을 사서 혜택 누리기</small></span></button>
+                <button class="menu-card" data-tile="lotto" onclick="openStudentSection('lotto')"><span class="menu-icon"><svg><use href="#i-dice"/></svg></span><span class="menu-text"><b>로또</b><small>번호를 맞혀 상금</small></span></button>
+                <button class="menu-card" data-tile="randombox" onclick="openStudentSection('randombox')"><span class="menu-icon"><svg><use href="#i-chest"/></svg></span><span class="menu-text"><b>랜덤상자</b><small>두근두근 뽑기</small></span></button>
+                <button class="menu-card" data-tile="bank" onclick="openStudentSection('bank')"><span class="menu-icon"><svg><use href="#i-bank"/></svg></span><span class="menu-text"><b>은행</b><small>대출 · 적금 · 송금</small></span></button>
+                <button class="menu-card" data-tile="stock" onclick="openStudentSection('stock')"><span class="menu-icon"><svg><use href="#i-chart"/></svg></span><span class="menu-text"><b>주식</b><small>사고팔기</small></span></button>
+                <button class="menu-card" data-tile="inventory" onclick="openStudentSection('inventory')"><span class="menu-icon"><svg><use href="#i-bag"/></svg></span><span class="menu-text"><b>내 인벤토리</b><small>내 쿠폰</small></span></button>
+                <button class="menu-card" data-tile="myinfo" onclick="openStudentSection('myinfo')"><span class="menu-icon"><svg><use href="#i-user"/></svg></span><span class="menu-text"><b>내 정보</b><small>등급 · 비밀번호</small></span></button>
             </div>
         </div>
 
@@ -684,12 +743,12 @@
             <input type="text" id="lottoNumbersInput" placeholder="예: 3, 9, 14, 20, 24" style="width: 250px;">
             <input type="number" id="lottoBonusInput" min="1" max="10" placeholder="보너스" style="width: 90px;">
             <button onclick="buyLotto()">구매하기</button>
-            <div style="margin-top: 14px; padding: 12px 14px; background: #F7F8FA; border-radius: 14px;">
+            <div style="margin-top: 14px; padding: 12px 14px; background: #FFF8F0; border-radius: 14px;">
                 <b>🎲 자동 선택</b> <span style="font-size: 14px; color: #555;">번호와 보너스를 컴퓨터가 알아서 골라 줘요.</span><br>
                 <input type="number" id="lottoAutoCount" min="1" max="15" value="1" style="width: 70px; margin-top: 8px;"> 장
                 <button onclick="buyLottoAuto()">자동으로 구매하기</button>
             </div>
-            <div id="myLottoList" style="margin-top: 15px; background: #F7F8FA; padding: 15px; border-radius: 16px; font-size: 14px; box-shadow: inset 0 2px 6px rgba(17,24,39,.08);"></div>
+            <div id="myLottoList" style="margin-top: 15px; background: #FFF8F0; padding: 15px; border-radius: 16px; font-size: 14px; box-shadow: inset 0 2px 6px rgba(17,24,39,.08);"></div>
         </div>
 
         <!-- 랜덤상자 -->
@@ -710,7 +769,7 @@
             <button id="randomBoxBtn" onclick="buyRandomBox()">랜덤상자 열기 (3 π)</button>
             <button id="randomBox5Btn" onclick="buyRandomBox5()">5개 한 번에 열기 (15 π)</button>
             <button id="randomBox10Btn" onclick="buyRandomBox10()">10개 한 번에 열기 (30 π)</button>
-            <button class="small-btn" style="background-color: #E5E7EB;" onclick="toggleRandomBoxProbs()">확률표 보기</button>
+            <button class="small-btn" style="background-color: #FFE0B2;" onclick="toggleRandomBoxProbs()">확률표 보기</button>
             <div id="randomBoxProbTable" style="display: none; margin-top: 12px;"></div>
 
             <div class="synth-card">
@@ -820,7 +879,7 @@
             <div id="myInfoContent"></div>
 
             <h3 style="margin-top: 24px;">비밀번호 변경</h3>
-            <div style="display: flex; flex-direction: column; max-width: 280px; background: #F7F8FA; padding: 15px; border-radius: 16px; box-shadow: inset 0 2px 6px rgba(17,24,39,.08);">
+            <div style="display: flex; flex-direction: column; max-width: 280px; background: #FFF8F0; padding: 15px; border-radius: 16px; box-shadow: inset 0 2px 6px rgba(17,24,39,.08);">
                 <input type="password" id="currentPwInput" placeholder="현재 비밀번호">
                 <input type="password" id="newPwInput" placeholder="새 비밀번호">
                 <input type="password" id="confirmPwInput" placeholder="새 비밀번호 확인">
@@ -917,14 +976,14 @@
                 <button class="small-btn" onclick="refreshAdminData()">새로고침</button>
             </div>
             <h3>로또 추첨 및 정산</h3>
-            <p>현재 누적 상금(Pot): <strong id="adminPot" style="color: #4F46E5; font-size: 1.2em;">0</strong> π
+            <p>현재 누적 상금(Pot): <strong id="adminPot" style="color: #F57C00; font-size: 1.2em;">0</strong> π
             <span style="font-size: 13px; color: #888;">(이월금 <span id="adminRollover">0</span> π 포함)</span></p>
             <p class="muted">기본 당첨금: 1등 <span id="adminBasePrize1"></span>π · 2등 <span id="adminBasePrize2"></span>π (상금 Pot 분배와 별도로 지급)</p>
             당첨 번호 입력:
             <input type="text" id="winningNumbersInput" placeholder="당첨 번호 5개 (쉼표로 구분)" style="width: 250px;">
             <input type="number" id="winningBonusInput" min="1" max="10" placeholder="보너스" style="width: 90px;">
-            <button class="admin-btn" style="background-color: #4F46E5;" onclick="drawLotto()">추첨 실행</button>
-            <div id="lottoResultArea" style="margin-top: 20px; padding: 15px; background-color: #F7F8FA; border-radius: 16px; box-shadow: 0 4px 12px rgba(17,24,39,.08); display: none;"></div>
+            <button class="admin-btn" style="background-color: #F57C00;" onclick="drawLotto()">추첨 실행</button>
+            <div id="lottoResultArea" style="margin-top: 20px; padding: 15px; background-color: #FFF8F0; border-radius: 16px; box-shadow: 0 4px 12px rgba(17,24,39,.08); display: none;"></div>
         </div>
 
         <!-- 은행 관리 -->
@@ -959,7 +1018,7 @@
                 <button class="back-btn" onclick="openAdminSection('main')">← 메인</button>
             </div>
             <h3>내 비밀번호 바꾸기</h3>
-            <div style="display: flex; flex-direction: column; max-width: 280px; background: #F7F8FA; padding: 15px; border-radius: 16px;">
+            <div style="display: flex; flex-direction: column; max-width: 280px; background: #FFF8F0; padding: 15px; border-radius: 16px;">
                 <input type="password" id="staffCurrentPw" placeholder="현재 비밀번호" autocomplete="current-password">
                 <input type="password" id="staffNewPw" placeholder="새 비밀번호" autocomplete="new-password">
                 <input type="password" id="staffConfirmPw" placeholder="새 비밀번호 확인" autocomplete="new-password">
@@ -968,7 +1027,7 @@
             <div id="otherPwBox" hidden>
                 <h3 style="margin-top: 24px;">다른 계정 비밀번호 바꾸기</h3>
                 <p style="font-size:14px; color:#666; margin-top:0;">도용된 학생이나 매니저 계정의 비밀번호를 새로 정해 주세요. 새 비밀번호는 그 사람에게 직접 알려 주세요.</p>
-                <div style="display: flex; flex-direction: column; max-width: 280px; background: #F7F8FA; padding: 15px; border-radius: 16px;">
+                <div style="display: flex; flex-direction: column; max-width: 280px; background: #FFF8F0; padding: 15px; border-radius: 16px;">
                     <select id="otherPwAccount"></select>
                     <input type="text" id="otherPwNew" placeholder="새 비밀번호" autocomplete="off">
                     <button onclick="setOtherPassword()" style="margin-top: 8px;">이 계정 비밀번호 바꾸기</button>
@@ -999,7 +1058,7 @@
             <div id="adminShopContent"></div>
             <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;">
                 <button class="admin-btn" onclick="saveCouponPrices()">가격 저장</button>
-                <button class="admin-btn" style="background-color:#6B7280;" onclick="resetCouponPrices()">처음 가격으로</button>
+                <button class="admin-btn" style="background-color:#8D6E63;" onclick="resetCouponPrices()">처음 가격으로</button>
             </div>
             <p style="font-size:13px; color:#888;">
                 ⚠️ 가격을 바꾸면, 학생이 이미 산 쿠폰을 환불할 때도 <b>바뀐 가격</b>으로 돌려줍니다.
@@ -1032,6 +1091,9 @@
     </div>
 
 </div>
+
+<nav id="studentTabbar" class="tabbar" hidden><button type="button" data-tab="main" onclick="openStudentSection('main')"><svg><use href="#i-home"/></svg><span>홈</span></button><button type="button" data-tab="shop" onclick="openStudentSection('shop')"><svg><use href="#i-gift"/></svg><span>상점</span></button><button type="button" data-tab="randombox" onclick="openStudentSection('randombox')"><svg><use href="#i-chest"/></svg><span>상자</span></button><button type="button" data-tab="bank" onclick="openStudentSection('bank')"><svg><use href="#i-bank"/></svg><span>은행</span></button><button type="button" data-tab="stock" onclick="openStudentSection('stock')"><svg><use href="#i-chart"/></svg><span>주식</span></button></nav>
+<nav id="adminTabbar" class="tabbar" hidden><button type="button" data-tab="main" onclick="openAdminSection('main')"><svg><use href="#i-home"/></svg><span>홈</span></button><button type="button" data-tab="grant" onclick="openAdminSection('grant')"><svg><use href="#i-coin"/></svg><span>지급</span></button><button type="button" data-tab="bank" onclick="openAdminSection('bank')"><svg><use href="#i-bank"/></svg><span>은행</span></button><button type="button" data-tab="students" onclick="openAdminSection('students')"><svg><use href="#i-people"/></svg><span>학생</span></button><button type="button" data-tab="usage" onclick="openAdminSection('usage')"><svg><use href="#i-ticket"/></svg><span>요청</span></button></nav>
 
 <!-- 처음 비밀번호를 바꾸기 전에는 화면을 쓸 수 없음 -->
 <div id="forcePwModal" class="modal-overlay">
@@ -1801,7 +1863,7 @@
     // 저장할 때마다 '누가·언제·어떤 버전으로' 저장했는지 남김.
     // 되돌린 내용이 또 사라졌을 때, 예전 코드를 쓰는 기기가 덮어썼는지 바로 알 수 있음
     // (예전 코드는 이 값을 남기지 않으므로, lastSave 가 없거나 시각이 뒤로 가면 예전 기기가 범인)
-    const APP_VERSION = '2026-12-29-fx-ui';
+    const APP_VERSION = '2026-12-29-orange-app';
     // 서버가 이 번호로 예전 화면을 가려낸다. functions/api/data.js 의 MIN_CLIENT_BUILD 와 맞춰야 함
     const APP_BUILD = 35;
 
@@ -2392,6 +2454,7 @@
         switchPage('studentPage', false);
         switchPage('adminPage', false);
         switchPage('loginPage', true);
+        syncTabbar();
     }
 
     function switchPage(pageId, show) {
@@ -2465,7 +2528,26 @@
         if (name === 'notices') markNoticesRead();
     }
 
+    // 아래 고정 메뉴: 로그인한 화면에서만 보이고, 지금 화면에 해당하는 칸이 켜진다
+    function syncTabbar() {
+        const user = currentUser && db.users[currentUser];
+        const staff = !!user && isStaff(user);
+        [['studentTabbar', !!user && !staff, currentStudentSection], ['adminTabbar', staff, currentAdminSection]].forEach(([id, show, now]) => {
+            const bar = document.getElementById(id);
+            if (!bar) return;
+            bar.hidden = !show;
+            bar.querySelectorAll('button[data-tab]').forEach(b => {
+                if (b.classList.toggle) b.classList.toggle('on', b.dataset.tab === now);
+                if (id === 'adminTabbar' && user && isManager(user)) b.hidden = !MANAGER_SECTIONS.includes(b.dataset.tab);
+                else b.hidden = false;
+            });
+        });
+        const body = document.body && document.body.classList;
+        if (body) body[user ? 'add' : 'remove']('logged-in');
+    }
+
     function renderStudentSection() {
+        syncTabbar();
         updateHeader();
         document.getElementById('noticeBadge').textContent = unreadNoticeCount(db.users[currentUser]) || '';
         STUDENT_SECTION_RENDERERS[currentStudentSection]();
@@ -3059,7 +3141,7 @@
             const failLost = pct((1 - plan.chance) * (plan.lower ? 1 - SYNTH_FAIL_LOWER : 1));
             preview.innerHTML = `넣은 쿠폰 ${plan.count}장 (값 ${plan.value}π) → 목표: <b>${esc(plan.target.name)}</b> (${couponBasePrice(plan.target)}π)<br>
                 성공 확률 <span class="chance">${pct(plan.chance)}%</span><br>
-                <span style="font-size:13px; color:#374151;">실패하면: ${failLower ? failLower + ' · ' : ''}모두 사라짐 ${failLost}%</span>`;
+                <span style="font-size:13px; color:#6D4C41;">실패하면: ${failLower ? failLower + ' · ' : ''}모두 사라짐 ${failLost}%</span>`;
         }
         document.getElementById('synthBtn').disabled = !!plan.error || plan.count === 0;
     }
@@ -3258,15 +3340,15 @@
             { match: '2개 일치', rank: '4등', reward: '간식 교환권' }
         ];
 
-        let html = `<div style="background: linear-gradient(135deg, #E5E7EB 0%, #E5E7EB 100%); border-radius:16px; padding:16px; box-shadow: 0 4px 12px rgba(17,24,39,.08);">`;
-        html += `<p style="margin:0 0 12px 0; font-size:14px;">🏆 현재 누적 상금(Pot): <b style="color:#4F46E5; font-size:1.1em;">${totalPot} π</b></p>`;
-        html += `<p style="margin:-6px 0 12px 0; font-size:13px; color:#374151;">번호 5개에 <b>보너스 번호</b>가 맞으면 맞힌 개수가 1개 더 늘어나요. (보너스는 1~${LOTTO_BONUS_MAX})</p>`;
+        let html = `<div style="background: linear-gradient(135deg, #FFE0B2 0%, #FFE0B2 100%); border-radius:16px; padding:16px; box-shadow: 0 4px 12px rgba(17,24,39,.08);">`;
+        html += `<p style="margin:0 0 12px 0; font-size:14px;">🏆 현재 누적 상금(Pot): <b style="color:#F57C00; font-size:1.1em;">${totalPot} π</b></p>`;
+        html += `<p style="margin:-6px 0 12px 0; font-size:13px; color:#6D4C41;">번호 5개에 <b>보너스 번호</b>가 맞으면 맞힌 개수가 1개 더 늘어나요. (보너스는 1~${LOTTO_BONUS_MAX})</p>`;
         html += `<div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap:10px;">`;
         cards.forEach(c => {
             html += `
                 <div style="background:#fff; border-radius:14px; padding:12px 10px; text-align:center; box-shadow: 0 2px 8px rgba(17,24,39,.08);">
-                    <div style="font-size:12px; color:#6B7280;">${c.match}</div>
-                    <div style="font-family: inherit; font-weight:bold; color:#4F46E5; margin:4px 0; font-size:1.05em;">${c.rank}</div>
+                    <div style="font-size:12px; color:#8D6E63;">${c.match}</div>
+                    <div style="font-family: inherit; font-weight:bold; color:#F57C00; margin:4px 0; font-size:1.05em;">${c.rank}</div>
                     <div style="font-size:13px;">${c.reward}</div>
                 </div>`;
         });
@@ -3296,7 +3378,7 @@
             return;
         }
         const dateStr = new Date(result.date).toLocaleDateString('ko-KR');
-        let html = `<div style="background: #F7F8FA; padding: 16px; border-radius: 16px; box-shadow: 0 4px 12px rgba(17,24,39,.08);">`;
+        let html = `<div style="background: #FFF8F0; padding: 16px; border-radius: 16px; box-shadow: 0 4px 12px rgba(17,24,39,.08);">`;
         html += `<h4 style="margin: 0 0 8px 0;">📢 지난 추첨 결과 (${dateStr})</h4>`;
         const bonusStr = typeof result.winBonus === 'number' ? ` · 보너스 <b>${result.winBonus}</b>` : '';
         html += `<p style="margin: 0 0 10px 0; font-size: 14px;">당첨 번호: <b>${result.winNums.join(', ')}</b>${bonusStr}</p>`;
@@ -3304,7 +3386,7 @@
             const isWin = t.matchCount >= 2;
             const mine = (t.numbers || []).join(', ')
                 + (typeof t.bonus === 'number' ? ` + 보너스 ${t.bonus}${t.bonusHit ? ' ✅' : ''}` : '');
-            html += `<div style="margin-bottom: 4px; font-size: 14px; ${isWin ? 'color:#4F46E5; font-weight:bold;' : 'color:#888;'}">
+            html += `<div style="margin-bottom: 4px; font-size: 14px; ${isWin ? 'color:#F57C00; font-weight:bold;' : 'color:#888;'}">
                 [${idx + 1}번] ${mine} → ${t.matchCount}개 일치 - ${esc(t.rewardText)}
             </div>`;
         });
@@ -3332,7 +3414,7 @@
                 <div class="kv"><span>보유 파이</span><b>${user.pi}π</b></div>
                 <div class="kv"><span>내 자산 (세금 기준)</span><b>${taxableAssets(currentUser)}π</b></div>
                 <div class="kv"><span>다음 세금 (${fmtDate(nextTaxAt())})</span><b>${taxFor(taxableAssets(currentUser))}π</b></div>
-                ${user.taxDue > 0 ? `<div class="kv"><span style="color:#4F46E5;">밀린 세금</span><b style="color:#4F46E5;">${user.taxDue}π</b></div>` : ''}
+                ${user.taxDue > 0 ? `<div class="kv"><span style="color:#F57C00;">밀린 세금</span><b style="color:#F57C00;">${user.taxDue}π</b></div>` : ''}
             </div>
             <h4 style="margin-bottom: 4px;">🧾 세금 안내</h4>
             <p class="muted" style="margin-top: 0;">
@@ -3963,6 +4045,7 @@
     }
 
     function renderAdminSection() {
+        syncTabbar();
         renderAdminBadges();
         ADMIN_SECTION_RENDERERS[currentAdminSection]();
     }
@@ -3999,9 +4082,9 @@
             return;
         }
         container.innerHTML = pending.map(req => `
-            <div class="detail-row" style="background:#F7F8FA;">
+            <div class="detail-row" style="background:#FFF8F0;">
                 <span><b>${esc(req.studentName)}</b>님이 <b>${esc(req.item)}</b> 쿠폰을 사용했습니다. <span class="log-time">(${new Date(req.requestedAt).toLocaleString('ko-KR')})</span></span>
-                <button class="small-btn" style="background-color:#4F46E5; color:#fff; margin:0;" onclick="completeUsageRequest('${req.id}')">완료 처리</button>
+                <button class="small-btn" style="background-color:#F57C00; color:#fff; margin:0;" onclick="completeUsageRequest('${req.id}')">완료 처리</button>
             </div>`).join('');
     }
 
@@ -4200,7 +4283,7 @@
 
         db.lotto.rolloverPot = nextRollover;
         db.lotto.currentPot = 0;
-        resultLog += `</ul><p style="margin-bottom:0; color:#4F46E5;"><strong>👉 다음 주 이월 상금: ${nextRollover} π</strong></p>`;
+        resultLog += `</ul><p style="margin-bottom:0; color:#F57C00;"><strong>👉 다음 주 이월 상금: ${nextRollover} π</strong></p>`;
 
         Object.entries(wins).forEach(([id, win]) => {
             const summary = [1, 2, 3, 4].filter(rank => win.ranks[rank]).map(rank => `${rank}등 ${win.ranks[rank]}장`).join(' · ');
@@ -4555,11 +4638,11 @@
             const u = db.users[id];
             const coupons = u.inventory.length > 0 ? u.inventory.map(esc).join('<br>') : '<span style="color: #aaa;">없음</span>';
             const lottoCount = u.lottoTickets.length > 0
-                ? `<strong style="color: #4F46E5;">${u.lottoTickets.length}장</strong>`
+                ? `<strong style="color: #F57C00;">${u.lottoTickets.length}장</strong>`
                 : '<span style="color: #aaa;">0장</span>';
             const loan = activeLoanOf(id);
             const loanCell = loan
-                ? `<b style="color: ${now > loan.dueAt ? '#C62828' : '#4F46E5'};">${loanRemaining(loan, now)}π</b>${now > loan.dueAt ? '<div class="log-time">연체</div>' : ''}`
+                ? `<b style="color: ${now > loan.dueAt ? '#C62828' : '#F57C00'};">${loanRemaining(loan, now)}π</b>${now > loan.dueAt ? '<div class="log-time">연체</div>' : ''}`
                 : '<span style="color: #aaa;">-</span>';
             const savings = activeSavingsOf(id);
             const savingsCell = savings.length > 0
@@ -4568,7 +4651,7 @@
             return `
                 <tr class="clickable-row" onclick="openStudentDetail('${id}')">
                     <td><strong>${esc(u.name)}</strong><br>${gradeBadge(u)}</td>
-                    <td style="color: #4F46E5; font-weight: bold;">${u.pi} π</td>
+                    <td style="color: #F57C00; font-weight: bold;">${u.pi} π</td>
                     <td style="font-size: 13px;">${coupons}</td>
                     <td>${lottoCount}</td>
                     <td>${loanCell}</td>
@@ -4597,7 +4680,7 @@
 
         document.getElementById('studentDetailName').innerText = `${user.name} 상세 정보`;
         document.getElementById('studentDetailSummary').innerHTML = `
-            <div class="kv"><span>보유 화폐</span><b style="color: #4F46E5;">${user.pi} π</b></div>
+            <div class="kv"><span>보유 화폐</span><b style="color: #F57C00;">${user.pi} π</b></div>
             <div class="kv"><span>회원 등급</span><span>${gradeBadge(user)} 경험치 ${user.exp}</span></div>`;
 
         document.getElementById('studentDetailCoupons').innerHTML = user.inventory.length === 0
@@ -4605,7 +4688,7 @@
             : user.inventory.map((item, idx) => `
                 <li class="detail-row">
                     ${esc(item)}
-                    <button class="small-btn" style="margin:0; background-color:#4F46E5; color:#fff;" onclick="refundCoupon(${idx})">환불</button>
+                    <button class="small-btn" style="margin:0; background-color:#F57C00; color:#fff;" onclick="refundCoupon(${idx})">환불</button>
                 </li>`).join('');
 
         document.getElementById('studentDetailLotto').innerHTML = user.lottoTickets.length === 0
@@ -4613,7 +4696,7 @@
             : user.lottoTickets.map((ticket, idx) => `
                 <li class="detail-row">
                     [${idx + 1}번] ${ticketText(ticket)}
-                    <button class="small-btn" style="margin:0; background-color:#4F46E5; color:#fff;" onclick="refundLotto(${idx})">환불</button>
+                    <button class="small-btn" style="margin:0; background-color:#F57C00; color:#fff;" onclick="refundLotto(${idx})">환불</button>
                 </li>`).join('');
 
         const loan = activeLoanOf(detailStudentId);
@@ -6578,7 +6661,7 @@
     });
 
     function confetti(x, y) {
-        const colors = ['#6366F1', '#A855F7', '#EC4899', '#FBBF24', '#34D399', '#38BDF8'];
+        const colors = ['#FFA726', '#FF7A1A', '#FF5A36', '#FBBF24', '#34D399', '#38BDF8'];
         for (let i = 0; i < 28; i++) {
             const bit = document.createElement('i');
             const angle = Math.random() * Math.PI * 2;
