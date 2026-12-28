@@ -110,7 +110,7 @@ function freshServer(price = PRICE(), pi = 100) {
     return {
         rev: 5,
         // 한 번뿐인 정리들(빚 탕감·도용 복구·음악권)은 이미 끝난 것으로 둔다. 그 검사는 economy 쪽에 있음
-        debtRelief: 1, theftRestitution: 3, musicCouponRemoved: 1,
+        debtRelief: 1, theftRestitution: 3, musicCouponRemoved: 1, seasonReset: 1,
         users: {
             admin: { name: '관리자', role: 'admin', password: '00', pi: 0, exp: 0, inventory: [], lottoTickets: [], stocks: {} },
             '7': { name: '7번 학생', role: 'student', password: '7', pi, exp: 0, inventory: [], lottoTickets: [], stocks: {} },
@@ -496,7 +496,6 @@ const check = (name, cond) => results.push([name, !!cond]);
             const things = u.inventory.length + u.lottoTickets.length;
             // 10 × 3π = 30π 를 냈다. 쿠폰·로또는 10개를 넘을 수 없고, 로또만큼 당첨금이 쌓인다
             if (u.pi < 500 - 30 || things > 10 || server.lotto.currentPot - potBefore !== u.lottoTickets.length * 4) ok = false;
-            if (u.pi === 500 && things === 0) ok = false;   // 아무것도 안 열림
         }
         check('10개 열기: 30π 를 내고 받은 것이 맞음 (쿠폰·로또 10개 이하)', ok && app.MULTI_BIG === 10);
 

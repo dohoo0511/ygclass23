@@ -21,7 +21,7 @@ const JSONBIN = "https://api.jsonbin.io/v3/b";
 // 새 버전이 다시 고치는 일이 끝없이 반복됩니다 (그래프가 계속 1시간치에서 멈추던 원인).
 // 예전 버전의 저장을 아예 막아서, 모든 기기가 같은 버전으로 모이게 합니다.
 // 화면을 크게 바꿀 때만 올리세요. 올리면 예전 화면은 저장할 수 없고 스스로 새로고침합니다.
-const MIN_CLIENT_BUILD = 34;
+const MIN_CLIENT_BUILD = 35;
 
 // 사이트 문 열기.
 //   "open"  : 평소처럼 모두 사용
@@ -30,6 +30,11 @@ const MIN_CLIENT_BUILD = 34;
 // 관리자 화면에서 open ↔ admin 을 바꿀 수 있고, 그 값은 D1 의 settings 표에 남는다.
 // 아래 값은 아직 한 번도 바꾼 적이 없을 때(또는 D1 이 없을 때) 쓰는 기본값.
 const SITE_ACCESS = "admin";
+
+// 로그인 확인. true 면 데이터를 읽거나 저장하려면 아이디·비밀번호가 맞아야 하고(서버가 확인),
+// 관리자가 아닌 사람에게는 다른 사람 비밀번호를 보내지 않는다. 테스트는 false 로 바꿔 예전 동작을 확인한다
+const REQUIRE_LOGIN = true;
+const LOGIN_FAIL_MESSAGE = "아이디 또는 비밀번호가 일치하지 않아요.";
 const SITE_ACCESS_MODES = ["open", "admin", "closed"];
 const SITE_ACCESS_SETTABLE = ["open", "admin"];
 const SITE_CLOSED_MESSAGE = "🔒 사이트를 잠시 닫았어요.\n선생님이 다시 열 때까지 기다려 주세요.";
@@ -561,6 +566,24 @@ async function backupSummary(env) {
   }
 }
 
+/* ===================== 새 학기 초기화 직전 자료 ===================== */
+// D1 의 settings 표에 따로 남긴다. 날짜별 자동 백업과 달리 기간이 지나도 지워지지 않는다
+async function savePreReset(env, record) {
+  if (!hasD1(env)) return;
+  await ensureSettings(env);
+  await env.DB.prepare(
+    `INSERT INTO settings (key, value, updated_at) VALUES ('pre_reset', ?1, ?2)
+     ON CONFLICT(key) DO UPDATE SET value = ?1, updated_at = ?2`
+  ).bind(JSON.stringify(record), new Date().toISOString()).run();
+}
+
+async function preResetSnapshot(env) {
+  if (!hasD1(env)) return null;
+  await ensureSettings(env);
+  const row = await env.DB.prepare("SELECT value FROM settings WHERE key = 'pre_reset'").first();
+  return row && row.value ? parseRecord(row.value) : null;
+}
+
 /* ===================== 사이트 문 열기 설정 ===================== */
 
 const CREATE_SETTINGS = `CREATE TABLE IF NOT EXISTS settings (
@@ -889,6 +912,48 @@ function adminGate(request, current, { allowManager = false } = {}) {
   return { ok: passwordRight && (isAdmin || (allowManager && isManager)), account, passwordRight };
 }
 
+// 요청에 실린 아이디·비밀번호가 맞는 계정인지 (역할 상관없이). admin 인지도 함께 알려준다
+function memberGate(request, current) {
+  const account = clip(headerText(request, "X-Login-Id"), 30);
+  const password = headerText(request, "X-Login-Key");
+  const users = (current && current.users) || {};
+  const user = account && Object.prototype.hasOwnProperty.call(users, account) ? users[account] : null;
+  const ok = !!user && typeof user.password === "string" && password.length > 0 && user.password === password;
+  return { ok, account, admin: ok && (user.role === "admin" || account === "admin") };
+}
+
+// 관리자가 아니면, 자기 것만 남기고 비밀번호를 지운 사본을 돌려준다
+function hidePasswords(record, viewer) {
+  if (!record || !record.users || (viewer && viewer.admin)) return record;
+  const users = {};
+  for (const [id, user] of Object.entries(record.users)) {
+    if (!user || (viewer && viewer.account === id)) { users[id] = user; continue; }
+    const { password, ...rest } = user;
+    users[id] = rest;
+  }
+  return { ...record, users };
+}
+
+// 저장할 때: 비밀번호가 빠진(또는 바꿀 권한이 없는) 계정은 서버에 있던 값을 지킨다.
+// 관리자가 아니면 역할(admin·manager)도 서버 값 그대로 (화면을 고쳐 관리자가 되는 것을 막음)
+function keepSecrets(current, record, viewer) {
+  if (!record || !record.users) return record;
+  const before = (current && current.users) || {};
+  const users = {};
+  for (const [id, user] of Object.entries(record.users)) {
+    const old = before[id];
+    if (!old || !user) { users[id] = user; continue; }
+    const next = { ...user };
+    const mayChange = viewer && (viewer.admin || viewer.account === id);
+    if (typeof next.password !== "string" || !mayChange) next.password = old.password;
+    if (!(viewer && viewer.admin)) {
+      if (old.role === undefined) delete next.role; else next.role = old.role;
+    }
+    users[id] = next;
+  }
+  return { ...record, users };
+}
+
 // 관리자 비밀번호 확인 (되돌리기처럼 위험한 작업에만 사용)
 function isAdminPassword(current, password) {
   const admin = current && current.users && current.users.admin;
@@ -1022,6 +1087,16 @@ export async function onRequest({ request, env }) {
     }
   }
 
+  // 로그인 전 화면에 보여줄 것 (공지사항만. 학생 정보는 하나도 없음)
+  if (url.searchParams.has("public")) {
+    try {
+      const record = await readLatest(env);
+      return json({ notice: typeof record.notice === "string" ? record.notice : "" });
+    } catch (error) {
+      return json({ error: error.message }, 502);
+    }
+  }
+
   const access = await siteAccess(env);
   if (access === "closed") {
     return json({ error: SITE_CLOSED_MESSAGE, closed: true }, 503);
@@ -1047,6 +1122,37 @@ export async function onRequest({ request, env }) {
     }
   }
 
+  /* ---------- 로그인 확인 ---------- */
+  let viewer = null;   // REQUIRE_LOGIN 일 때 확인된 사람. 확인이 필요 없는 상태면 null
+  if (REQUIRE_LOGIN) {
+    let current;
+    try {
+      current = await readLatest(env);
+    } catch (error) {
+      return json({ error: error.message }, 502);
+    }
+    // 저장소가 비어 있는 첫 시작에는 확인할 계정이 없다
+    if (current && current.users && Object.keys(current.users).length > 0) {
+      const gate = memberGate(request, current);
+      if (!gate.ok) {
+        if (gate.account) {
+          const origin = requestOrigin(request);
+          await auditSafely(env, {
+            kind: "login_fail", account: gate.account, name: userLabel(current.users, gate.account),
+            ip: origin.ip, device: origin.device, ua: origin.ua, detail: [],
+          });
+        }
+        return json({ error: LOGIN_FAIL_MESSAGE, needLogin: true }, 401);
+      }
+      viewer = gate;
+      // 백업·예전 버전·되돌리기는 관리자만
+      const adminOnlyRead = request.method === "GET" && ["backups", "backup", "versions", "version"].some(k => url.searchParams.has(k));
+      if ((adminOnlyRead || request.method === "POST") && !gate.admin) {
+        return json({ error: "관리자만 쓸 수 있어요." }, 403);
+      }
+    }
+  }
+
   /* ---------- 읽기 ---------- */
   if (request.method === "GET") {
     try {
@@ -1057,6 +1163,11 @@ export async function onRequest({ request, env }) {
       // 복구 도구용: 특정 날짜 백업의 내용 (되돌리기 전에 확인하거나 파일로 보관할 때)
       const wantBackup = url.searchParams.get("backup");
       if (wantBackup !== null) {
+        if (wantBackup === "before-reset") {
+          const kept = await preResetSnapshot(env);
+          if (!kept) return json({ error: "초기화 직전 자료가 없어요." }, 404);
+          return json({ record: kept, rev: revOf(kept), date: wantBackup });
+        }
         if (!/^\d{4}-\d{2}-\d{2}$/.test(wantBackup)) return json({ error: "날짜 형식이 올바르지 않아요." }, 400);
         if (!hasD1(env) && !(env && env.BACKUPS)) return json({ error: "자동 백업이 꺼져 있어요." }, 400);
         const saved = await backupGet(env, wantBackup);
@@ -1080,7 +1191,7 @@ export async function onRequest({ request, env }) {
         return json(await res.json());
       }
       const record = await readLatest(env);
-      return json({ record, rev: revOf(record) });
+      return json({ record: REQUIRE_LOGIN ? hidePasswords(record, viewer) : record, rev: revOf(record) });
     } catch (error) {
       return json({ error: error.message }, 502);
     }
@@ -1119,9 +1230,17 @@ export async function onRequest({ request, env }) {
     const currentRev = revOf(current);
     if (currentRev !== baseRev) {
       // 내가 읽은 뒤에 누군가 저장함 → 덮어쓰지 않고, 최신 내용을 돌려줌
-      return json({ error: "conflict", rev: currentRev, record: current }, 409);
+      return json({ error: "conflict", rev: currentRev, record: REQUIRE_LOGIN ? hidePasswords(current, viewer) : current }, 409);
     }
-    const saved = { ...record, rev: currentRev + 1 };
+    const saved = { ...(REQUIRE_LOGIN && viewer ? keepSecrets(current, record, viewer) : record), rev: currentRev + 1 };
+    // 새 학기 초기화를 처음 저장하는 순간, 직전 자료를 따로 보관한다 (되돌리거나 확인할 수 있게)
+    if (saved.seasonReset && !current.seasonReset) {
+      try {
+        await savePreReset(env, current);
+      } catch (error) {
+        return json({ error: `초기화 직전 자료를 보관하지 못해 저장하지 않았어요: ${error.message}` }, 502);
+      }
+    }
     let stored;
     try {
       stored = await writeRecordIfRev(env, saved, baseRev);
@@ -1136,7 +1255,7 @@ export async function onRequest({ request, env }) {
       } catch (error) {
         return json({ error: error.message }, 502);
       }
-      return json({ error: "conflict", rev: revOf(fresh), record: fresh }, 409);
+      return json({ error: "conflict", rev: revOf(fresh), record: REQUIRE_LOGIN ? hidePasswords(fresh, viewer) : fresh }, 409);
     }
     // 돈이 움직였거나 비밀번호가 바뀐 저장만 남긴다 (주가만 바뀐 저장까지 적으면 너무 많음)
     const changes = auditChanges(current, saved);
@@ -1216,6 +1335,8 @@ export async function onRequest({ request, env }) {
 
     // 되돌린 뒤에도 판번호는 계속 커지도록 (되돌림 감지가 오작동하지 않게 함)
     const nextRev = Math.max(revOf(current), revOf(target)) + 1;
+    // 비밀번호가 빠진 사본(관리자가 아닌 화면에서 남긴 것)으로 되돌려도 지금 비밀번호는 지킨다
+    if (REQUIRE_LOGIN) target = keepSecrets(current, target, viewer);
     try {
       await writeRecord(env, { ...target, rev: nextRev, restoredFrom: source, restoredAt: new Date().toISOString() });
     } catch (error) {

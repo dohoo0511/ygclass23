@@ -40,7 +40,7 @@ eval(script + `
   app.OVERDUE = LOAN_OVERDUE_EXP_PENALTY;
   app.REASONS = NEWS_REASONS;
   app.rescale = rescaleStockPrices; app.refundAll = refundAllStocksOnce; app.PER_SHARE = STOCK_REFUND_PER_SHARE; app.SCALE = STOCK_PRICE_SCALE_VERSION;
-  app.removeMusic = removeMusicCouponOnce; app.forgive = forgiveDebtOnce; app.getDb = () => db; app.clearStuck = clearStuckAiFails; app.AI_RESET = AI_FAILS_RESET_VERSION;
+  app.removeMusic = removeMusicCouponOnce; app.forgive = forgiveDebtOnce; app.reset = resetSeasonOnce; app.getDb = () => db; app.clearStuck = clearStuckAiFails; app.AI_RESET = AI_FAILS_RESET_VERSION;
   app.taxPeriodOf = taxPeriodOf; app.taxFor = taxFor; app.taxableAssets = taxableAssets; app.taxBrackets = taxBrackets;
   app.TAX = { DAYS: TAX_PERIOD_DAYS, WIDTH: TAX_BRACKET_WIDTH, STEP: TAX_STEP_PCT, MAX: TAX_MAX_PCT };
   app.matchCount = lottoMatchCount; app.ticketNums = ticketNumbers; app.ticketBonus = ticketBonus;
@@ -1282,6 +1282,32 @@ const M = app.K.MIN, X = app.K.MAX, Q = M + 15;
         const odd = { users: { '1': st(-4) }, bank: { logs: [] } };
         app.setDb(odd);
         check('빚 탕감: 은행 기록이 없어도 멈추지 않음', app.forgive(odd, NOW) === true && odd.users['1'].pi === 0);
+    }
+
+    /* ── 새 학기 초기화 (한 번만) ── */
+    {
+        const mk = (pi, extra = {}) => ({ name: 'x', role: 'student', password: 'keep-me', pi, exp: 999, inventory: ['간식 교환권'], lottoTickets: [{ n: [1, 2, 3, 4, 5], b: 1 }], stocks: { taehoon: [{ q: 3 }] }, notices: [{ t: 1 }], taxDue: 5, lastLottoResult: {}, ...extra });
+        const users = { admin: { name: '관리자', role: 'admin', password: 'a', pi: 7, inventory: [], stocks: {} }, mn1: mk(9, { role: 'manager' }) };
+        for (let i = 1; i <= 30; i++) users[String(i)] = mk(100 + i);
+        const data = { users, couponPrices: { '간식 교환권': 25 }, notice: '공지', lotto: { currentPot: 40, rolloverPot: 9 }, usageRequests: [{ id: 'a' }], bank: { loans: [{ id: 'l' }], savings: [{ id: 's' }], logs: [{ id: 'g' }] } };
+        app.setDb(data);
+        check('초기화: 처음엔 적용됨', app.reset(data) === true);
+        const u = data.users;
+        const gi = id => app.gradeIdx(u[id].exp);
+        check('초기화: 4·5·6·29번은 골드', ['4', '5', '6', '29'].every(id => app.GRADES[gi(id)].key === 'gold'));
+        check('초기화: 1번은 실버', app.GRADES[gi('1')].key === 'silver');
+        check('초기화: 나머지는 브론즈', Array.from({ length: 30 }, (_, i) => String(i + 1)).filter(id => !['1', '4', '5', '6', '29'].includes(id)).every(id => app.GRADES[gi(id)].key === 'bronze'));
+        check('초기화: 학생은 모두 3π', Object.values(u).filter(x => x.role === 'student').every(x => x.pi === 3));
+        check('초기화: 관리자·매니저는 0π', u.admin.pi === 0 && u.mn1.pi === 0);
+        check('초기화: 쿠폰·주식·로또·세금이 비워짐', Object.values(u).every(x => (x.inventory || []).length === 0 && Object.keys(x.stocks).length === 0 && !x.taxDue && !x.lastLottoResult));
+        check('초기화: 대출·적금·사용요청·로또 상금이 비워짐', data.bank.loans.length === 0 && data.bank.savings.length === 0 && data.usageRequests.length === 0 && data.lotto.currentPot === 0 && data.lotto.rolloverPot === 0);
+        check('초기화: 은행 기록은 안내 한 줄만', data.bank.logs.length === 1 && /30명/.test(data.bank.logs[0].text));
+        check('초기화: 지원금 알림이 학생에게', u['2'].notices.length === 1 && u['2'].notices[0].a === 3);
+        check('초기화: 비밀번호·쿠폰 가격·공지는 그대로', u['2'].password === 'keep-me' && data.couponPrices['간식 교환권'] === 25 && data.notice === '공지');
+        check('초기화: 주식시장이 새로 시작됨', data.stocks.news.length === 1 && data.stocks.refundedAll === 1);
+        u['2'].pi = 500;
+        const after = JSON.stringify(data);
+        check('초기화: 두 번째는 아무것도 하지 않음 (나중에 번 돈은 그대로)', app.reset(data) === false && JSON.stringify(data) === after);
     }
 
     // 터무니없는 값이 저장돼 있어도 버텨야 함

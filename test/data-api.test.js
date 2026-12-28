@@ -22,9 +22,14 @@ const CLOSED_FLAG = /const SITE_ACCESS = "(open|admin|closed)";/;
 const tmp = path.join(TMPDIR, 'data.mjs');
 const tmpClosed = path.join(TMPDIR, 'data-closed.mjs');
 const tmpAdmin = path.join(TMPDIR, 'data-admin.mjs');
-fs.writeFileSync(tmp, SRC_TEXT.replace(CLOSED_FLAG, 'const SITE_ACCESS = "open";'));
-fs.writeFileSync(tmpClosed, SRC_TEXT.replace(CLOSED_FLAG, 'const SITE_ACCESS = "closed";'));
-fs.writeFileSync(tmpAdmin, SRC_TEXT.replace(CLOSED_FLAG, 'const SITE_ACCESS = "admin";'));
+const AUTH_FLAG = /const REQUIRE_LOGIN = (true|false);/;
+if (!AUTH_FLAG.test(SRC_TEXT)) throw new Error('REQUIRE_LOGIN 을 찾지 못함');
+const NOAUTH = SRC_TEXT.replace(AUTH_FLAG, 'const REQUIRE_LOGIN = false;');   // 저장·백업 동작은 로그인 확인 없이 따로 확인
+const tmpAuth = path.join(TMPDIR, 'data-auth.mjs');
+fs.writeFileSync(tmp, NOAUTH.replace(CLOSED_FLAG, 'const SITE_ACCESS = "open";'));
+fs.writeFileSync(tmpClosed, NOAUTH.replace(CLOSED_FLAG, 'const SITE_ACCESS = "closed";'));
+fs.writeFileSync(tmpAdmin, NOAUTH.replace(CLOSED_FLAG, 'const SITE_ACCESS = "admin";'));
+fs.writeFileSync(tmpAuth, SRC_TEXT.replace(CLOSED_FLAG, 'const SITE_ACCESS = "open";'));
 
 // Cloudflare KV 를 흉내 낸 저장공간
 function makeKV() {
@@ -242,18 +247,18 @@ const check = (name, cond) => results.push([name, !!cond]);
 
     /* ── 저장: 판번호가 맞을 때만 ──
        (lastSave.build 는 화면 버전. 이게 없거나 낮으면 아래 '예전 화면 차단' 에서 거부된다) */
-    const good = { users: { admin: {}, '1': { pi: 6 } }, note: '새 내용', lastSave: { build: 34 } };
+    const good = { users: { admin: {}, '1': { pi: 6 } }, note: '새 내용', lastSave: { build: 35 } };
     r = await call('PUT', '', { baseRev: 10, record: good });
     check('판번호가 맞으면 저장됨', r.status === 200 && r.body.rev === 11);
     check('저장소에 반영되고 판번호가 올라감', storage.rev === 11 && storage.note === '새 내용');
 
     const before = JSON.stringify(storage);
-    r = await call('PUT', '', { baseRev: 10, record: { users: { admin: {} }, note: '오래된 화면', lastSave: { build: 34 } } });
+    r = await call('PUT', '', { baseRev: 10, record: { users: { admin: {} }, note: '오래된 화면', lastSave: { build: 35 } } });
     check('오래된 판번호로 저장하면 409', r.status === 409);
     check('409 일 때 저장소가 바뀌지 않음', JSON.stringify(storage) === before);
     check('409 가 최신 내용을 함께 돌려줌', r.body.rev === 11 && !!r.body.record);
 
-    r = await call('PUT', '', { baseRev: 11, record: { note: '학생 정보 없음', lastSave: { build: 34 } } });
+    r = await call('PUT', '', { baseRev: 11, record: { note: '학생 정보 없음', lastSave: { build: 35 } } });
     check('학생 정보 없는 저장은 400 으로 거부', r.status === 400);
     check('거부 후 저장소 그대로', JSON.stringify(storage) === before);
 
@@ -319,8 +324,8 @@ const check = (name, cond) => results.push([name, !!cond]);
     check('빌드 번호가 아예 없으면 거부', r.status === 426 && r.body.gotBuild === null);
     check('그때도 저장소 그대로', JSON.stringify(storage) === keepStorage);
 
-    r = await call('PUT', '', { baseRev: 200, record: withBuild(34) });
-    check('현재 빌드(34)의 저장은 통과', r.status === 200 && storage.users['1'].pi === 2);
+    r = await call('PUT', '', { baseRev: 200, record: withBuild(35) });
+    check('현재 빌드(35)의 저장은 통과', r.status === 200 && storage.users['1'].pi === 2);
 
     storage = { rev: 300, users: { admin: {}, '1': { pi: 3 } } };
     r = await call('PUT', '', { baseRev: 300, record: withBuild(99) });
@@ -356,14 +361,14 @@ const check = (name, cond) => results.push([name, !!cond]);
     r = await call('GET', '?check=1');
     check('백업이 아직 없으면 그렇게 알려줌', r.body.backups.available === true && r.body.backups.count === 0);
 
-    r = await call('PUT', '', { baseRev: 100, record: { users: { admin: { password: 'pw!' }, '1': { pi: 11 } }, note: '첫 저장', lastSave: { build: 34 } } });
+    r = await call('PUT', '', { baseRev: 100, record: { users: { admin: { password: 'pw!' }, '1': { pi: 11 } }, note: '첫 저장', lastSave: { build: 35 } } });
     check('저장하면 자동으로 사본이 남음', r.status === 200 && KV.store.size === 2);
 
     r = await call('GET', '?check=1');
     check('백업 목록에 오늘 날짜가 있음', r.body.backups.count === 1 && /^\d{4}-\d{2}-\d{2}$/.test(r.body.backups.dates[0]));
 
     const kvSizeAfterFirst = KV.store.size;
-    r = await call('PUT', '', { baseRev: 101, record: { users: { admin: { password: 'pw!' }, '1': { pi: 12 } }, lastSave: { build: 34 } } });
+    r = await call('PUT', '', { baseRev: 101, record: { users: { admin: { password: 'pw!' }, '1': { pi: 12 } }, lastSave: { build: 35 } } });
     check('같은 날 또 저장해도 사본은 하나 (저장 횟수 아낌)', KV.store.size === kvSizeAfterFirst);
 
     // 백업에서 되돌리기
@@ -392,7 +397,7 @@ const check = (name, cond) => results.push([name, !!cond]);
     const savedKV = KV;
     KV = null;
     storage = { rev: 900, users: { admin: {}, '1': { pi: 1 } } };
-    r = await call('PUT', '', { baseRev: 900, record: { users: { admin: {} }, note: 'KV 없음', lastSave: { build: 34 } } });
+    r = await call('PUT', '', { baseRev: 900, record: { users: { admin: {} }, note: 'KV 없음', lastSave: { build: 35 } } });
     check('백업이 꺼져 있어도 저장은 정상', r.status === 200 && storage.note === 'KV 없음');
     r = await call('GET', '?check=1');
     check('백업이 꺼져 있으면 설정 방법을 안내', r.body.backups.available === false && /D1/.test(r.body.backups.hint));
@@ -419,7 +424,7 @@ const check = (name, cond) => results.push([name, !!cond]);
     const QUIET = makeD1();
     const QUIETENV = { get DB() { return QUIET.db; } };
     QUIET.hideChanges();
-    const qrec = (pi) => ({ users: { admin: { password: 'pw!' }, '1': { pi } }, lastSave: { build: 34 } });
+    const qrec = (pi) => ({ users: { admin: { password: 'pw!' }, '1': { pi } }, lastSave: { build: 35 } });
 
     r = await call('PUT', '', { baseRev: 0, record: qrec(1) }, QUIETENV);
     check('D1(조용): 진짜 저장됐으면 성공으로 답함', r.status === 200 && QUIET.record().users['1'].pi === 1);
@@ -441,7 +446,7 @@ const check = (name, cond) => results.push([name, !!cond]);
     check('D1: 비어 있으면 빈 내용을 돌려줌', r.status === 200 && Object.keys(r.body.record).length === 0 && r.body.rev === 0);
     check('D1: 표를 알아서 만듦', D1.tablesMade === 2);
 
-    const rec = (pi, build = 34) => ({ users: { admin: { password: 'pw!' }, '1': { pi } }, lastSave: { build } });
+    const rec = (pi, build = 35) => ({ users: { admin: { password: 'pw!' }, '1': { pi } }, lastSave: { build } });
 
     r = await call('PUT', '', { baseRev: 0, record: rec(10) }, D1ENV);
     check('D1: 첫 저장이 들어감', r.status === 200 && r.body.rev === 1 && D1.record().users['1'].pi === 10);
@@ -469,11 +474,11 @@ const check = (name, cond) => results.push([name, !!cond]);
 
     // 예전 화면 차단은 D1 에서도 그대로
     const beforeBuild = JSON.stringify(D1.state);
-    r = await call('PUT', '', { baseRev: 5, record: rec(1, 33) }, D1ENV);
-    check('D1: 예전 빌드는 426 으로 거부', r.status === 426 && r.body.needBuild === 34);
+    r = await call('PUT', '', { baseRev: 5, record: rec(1, 34) }, D1ENV);
+    check('D1: 예전 빌드는 426 으로 거부', r.status === 426 && r.body.needBuild === 35);
     check('D1: 그때도 저장소 그대로', JSON.stringify(D1.state) === beforeBuild);
 
-    r = await call('PUT', '', { baseRev: 5, record: { note: '학생 정보 없음', lastSave: { build: 34 } } }, D1ENV);
+    r = await call('PUT', '', { baseRev: 5, record: { note: '학생 정보 없음', lastSave: { build: 35 } } }, D1ENV);
     check('D1: 학생 정보 없는 저장은 거부', r.status === 400 && JSON.stringify(D1.state) === beforeBuild);
 
     /* ── D1 자동 백업 ── */
@@ -589,10 +594,10 @@ const check = (name, cond) => results.push([name, !!cond]);
             '30': { name: '박삼십', pi: p30, password: '30' }
         });
         const DEV = { 'X-Device-Id': 'dev-aaa', 'X-Account': '1', 'CF-Connecting-IP': '203.0.113.7', 'User-Agent': 'Mozilla/5.0 (iPhone)' };
-        await callA('PUT', '', { baseRev: 0, record: { users: users(100, 0), bank: { logs: [] }, lastSave: { build: 34 } } }, DEV);
+        await callA('PUT', '', { baseRev: 0, record: { users: users(100, 0), bank: { logs: [] }, lastSave: { build: 35 } } }, DEV);
         const before = A.audit.length;
         r = await callA('PUT', '', { baseRev: 1, record: {
-            users: users(80, 20), bank: { logs: [{ id: 'L1', text: '김일 → 박삼십 20π 송금' }] }, lastSave: { build: 34, by: '김일' }
+            users: users(80, 20), bank: { logs: [{ id: 'L1', text: '김일 → 박삼십 20π 송금' }] }, lastSave: { build: 35, by: '김일' }
         } }, DEV);
         check('기록: 송금 저장 성공', r.status === 200);
         const row = A.audit[A.audit.length - 1];
@@ -607,12 +612,12 @@ const check = (name, cond) => results.push([name, !!cond]);
 
         const n = A.audit.length;
         r = await callA('PUT', '', { baseRev: 2, record: {
-            users: users(80, 20), bank: { logs: [{ id: 'L1', text: '김일 → 박삼십 20π 송금' }] }, stocks: { tick: 5 }, lastSave: { build: 34 }
+            users: users(80, 20), bank: { logs: [{ id: 'L1', text: '김일 → 박삼십 20π 송금' }] }, stocks: { tick: 5 }, lastSave: { build: 35 }
         } }, DEV);
         check('기록: 돈이 안 움직인 저장(주가 등)은 안 남김', r.status === 200 && A.audit.length === n);
 
         r = await callA('PUT', '', { baseRev: 3, record: {
-            users: users(80, 20, 'secret-new'), bank: { logs: [{ id: 'L1', text: '김일 → 박삼십 20π 송금' }] }, lastSave: { build: 34 }
+            users: users(80, 20, 'secret-new'), bank: { logs: [{ id: 'L1', text: '김일 → 박삼십 20π 송금' }] }, lastSave: { build: 35 }
         } }, DEV);
         const pwRow = A.audit[A.audit.length - 1];
         check('기록: 비밀번호가 바뀌면 남김', JSON.parse(pwRow.detail).includes('1(김일) 비밀번호 바뀜'));
@@ -679,9 +684,9 @@ const check = (name, cond) => results.push([name, !!cond]);
         check('선생님만: 관리자라도 비밀번호 틀리면 막힘', r.status === 503 && /틀림/.test(G.audit[G.audit.length - 1].detail));
         r = await callG('GET', '', null, as('admin', '선생님비번'));
         check('선생님만: 관리자는 읽을 수 있음 (한글 비밀번호도)', r.status === 200 && r.body.record.users['1'].pi === 50);
-        r = await callG('PUT', '', { baseRev: 3, record: { users: { ...r.body.record.users, '1': { ...r.body.record.users['1'], pi: 0 } }, bank: { logs: [] }, lastSave: { build: 34 } } }, as('1', '1'));
+        r = await callG('PUT', '', { baseRev: 3, record: { users: { ...r.body.record.users, '1': { ...r.body.record.users['1'], pi: 0 } }, bank: { logs: [] }, lastSave: { build: 35 } } }, as('1', '1'));
         check('선생님만: 학생 저장은 막힘', r.status === 503 && G.record().users['1'].pi === 50);
-        r = await callG('PUT', '', { baseRev: 3, record: { users: { admin: { name: '관리자', role: 'admin', password: '선생님비번' }, '1': { name: '김일', role: 'student', pi: 70, password: '1' } }, bank: { logs: [] }, lastSave: { build: 34 } } }, as('admin', '선생님비번'));
+        r = await callG('PUT', '', { baseRev: 3, record: { users: { admin: { name: '관리자', role: 'admin', password: '선생님비번' }, '1': { name: '김일', role: 'student', pi: 70, password: '1' } }, bank: { logs: [] }, lastSave: { build: 35 } } }, as('admin', '선생님비번'));
         check('선생님만: 관리자 저장은 됨', r.status === 200 && G.record().users['1'].pi === 70);
         r = await callG('POST', '', { record: { users: { admin: { role: 'admin', password: 'x' } } }, password: '2323' });
         check('선생님만: 아이디 없는 되돌리기는 막힘', r.status === 503);
@@ -729,7 +734,7 @@ const check = (name, cond) => results.push([name, !!cond]);
         check('스위치: 켠 상태가 남음', r.body.access === 'open');
         r = await callS('GET', '', null, {});
         check('스위치: 켜면 학생도 읽을 수 있음', r.status === 200 && r.body.record.users['1'].pi === 5);
-        r = await callS('PUT', '', { baseRev: 2, record: { users: { ...r.body.record.users, '1': { ...r.body.record.users['1'], pi: 6 } }, lastSave: { build: 34 } } }, {});
+        r = await callS('PUT', '', { baseRev: 2, record: { users: { ...r.body.record.users, '1': { ...r.body.record.users['1'], pi: 6 } }, lastSave: { build: 35 } } }, {});
         check('스위치: 켜면 학생도 저장할 수 있음', r.status === 200 && S.record().users['1'].pi === 6);
         check('스위치: 저장 데이터에 스위치 값이 섞이지 않음 (학생이 저장으로 못 바꿈)', !('siteAccess' in S.record()) && S.settings.get('access') === 'open');
         r = await callS('POST', '?access=1', { mode: 'admin' }, as('admin', 'tpw'));
@@ -781,7 +786,7 @@ const check = (name, cond) => results.push([name, !!cond]);
         check('정지: 학생 접속이 켜져 있어도 정지 계정은 못 읽음', r.status === 503 && r.body.banned === true && !r.body.record);
         check('정지: 정지 안내 문구', /정지/.test(r.body.error));
         check('정지: 접속 시도가 기록됨 (기기 포함)', B.audit.some(x => x.kind === 'login_blocked' && x.account === '7' && x.device === 'dev-j'));
-        r = await callB('PUT', '', { baseRev: 2, record: { users: { admin: { role: 'admin', password: 'tpw' }, '7': { pi: 999 } }, lastSave: { build: 34 } } }, { 'X-Account': '7' });
+        r = await callB('PUT', '', { baseRev: 2, record: { users: { admin: { role: 'admin', password: 'tpw' }, '7': { pi: 999 } }, lastSave: { build: 35 } } }, { 'X-Account': '7' });
         check('정지: 로그인한 채로 열어 둔 화면의 저장도 막힘', r.status === 503 && B.record().users['7'].pi === 5);
         r = await callB('GET', '', null, as('3', '3'));
         check('정지: 다른 학생은 그대로 씀', r.status === 200);
@@ -792,6 +797,84 @@ const check = (name, cond) => results.push([name, !!cond]);
         check('정지: 해제할 수 있음', r.status === 200 && r.body.banned.length === 0);
         r = await callB('GET', '', null, as('7', '7'));
         check('정지: 해제하면 다시 들어옴', r.status === 200);
+    }
+
+
+    /* ── 로그인 확인: 서버가 비밀번호를 확인하고, 남의 비밀번호를 내려주지 않음 ── */
+    {
+        const A = makeD1();
+        const AENV = { get DB() { return A.db; }, RECOVERY_PASSWORD: undefined };
+        const start = { rev: 3, users: {
+            admin: { name: '관리자', role: 'admin', password: 'boss-pw' },
+            '1': { name: '김일', role: 'student', pi: 10, password: 'one-pw' },
+            '2': { name: '이이', role: 'student', pi: 20, password: 'two-pw' },
+            mn1: { name: '매니저1', role: 'manager', password: 'mgr-pw', pi: 0 }
+        }, notice: '내일 준비물', lotto: {} };
+        A.setRaw(3, start);
+        const fn = (await import('file://' + tmpAuth)).onRequest;
+        const as = (id, pw) => ({ 'X-Login-Id': encodeURIComponent(id), 'X-Login-Key': encodeURIComponent(pw), 'X-Account': id });
+        const callA = async (method, query, body, headers) => {
+            const res = await fn({ request: req(method, query, body, headers || {}), env: AENV });
+            return { status: res.status, body: await res.json() };
+        };
+        r = await callA('GET', '');
+        check('로그인: 아이디 없이 읽으면 401, 자료 없음', r.status === 401 && !r.body.record && r.body.needLogin === true);
+        r = await callA('GET', '', null, as('1', 'wrong'));
+        check('로그인: 틀린 비밀번호는 401 이고 기록에 남음', r.status === 401 && A.audit.some(x => x.kind === 'login_fail' && x.account === '1'));
+        r = await callA('GET', '?public=1');
+        check('로그인: 공지사항만 볼 수 있음', r.status === 200 && r.body.notice === '내일 준비물' && Object.keys(r.body).length === 1);
+        r = await callA('GET', '', null, as('1', 'one-pw'));
+        check('로그인: 맞으면 읽을 수 있음', r.status === 200 && r.body.record.users['2'].pi === 20);
+        check('로그인: 학생에게는 남의 비밀번호가 없음', r.body.record.users['1'].password === 'one-pw' && !('password' in r.body.record.users['2']) && !('password' in r.body.record.users.admin) && !JSON.stringify(r.body).includes('boss-pw'));
+        r = await callA('GET', '', null, as('mn1', 'mgr-pw'));
+        check('로그인: 매니저도 남의 비밀번호는 못 봄', !JSON.stringify(r.body).includes('one-pw') && !JSON.stringify(r.body).includes('boss-pw'));
+        r = await callA('GET', '', null, as('admin', 'boss-pw'));
+        check('로그인: 관리자는 전부 봄', r.body.record.users['1'].password === 'one-pw');
+        r = await callA('GET', '?backups=1', null, as('1', 'one-pw'));
+        check('로그인: 학생은 백업 목록을 못 봄', r.status === 403);
+        r = await callA('POST', '', { record: start, password: '2323' }, as('1', 'one-pw'));
+        check('로그인: 학생은 되돌리기 못 함 (복구 비밀번호를 알아도)', r.status === 403 && A.record().users.admin.password === 'boss-pw');
+        r = await callA('POST', '', { record: start, password: '2323' });
+        check('로그인: 아이디 없이 되돌리기도 못 함', r.status === 401);
+
+        // 학생이 저장: 남의 비밀번호가 없는 채로 와도 지켜지고, 바꾸려 해도, 관리자가 되려 해도 안 됨
+        r = await callA('GET', '', null, as('1', 'one-pw'));
+        const mine = r.body.record;
+        mine.users['1'].pi = 9;
+        mine.users['2'].password = 'hacked';
+        mine.users['1'].role = 'admin';
+        mine.users.admin.password = 'hacked';
+        mine.lastSave = { build: 35 };
+        r = await callA('PUT', '', { baseRev: 3, record: mine }, as('1', 'one-pw'));
+        const after = A.record();
+        check('로그인: 학생 저장은 들어감', r.status === 200 && after.users['1'].pi === 9);
+        check('로그인: 남의 비밀번호는 못 바꿈', after.users['2'].password === 'two-pw' && after.users.admin.password === 'boss-pw');
+        check('로그인: 스스로 관리자가 될 수 없음', after.users['1'].role === 'student');
+        check('로그인: 비밀번호가 빠진 계정도 그대로', after.users.mn1.password === 'mgr-pw');
+
+        // 자기 비밀번호는 바꿀 수 있음
+        r = await callA('GET', '', null, as('1', 'one-pw'));
+        const own = r.body.record; own.users['1'].password = 'new-one'; own.lastSave = { build: 35 };
+        r = await callA('PUT', '', { baseRev: 4, record: own }, as('1', 'one-pw'));
+        check('로그인: 자기 비밀번호는 바꿀 수 있음', r.status === 200 && A.record().users['1'].password === 'new-one');
+        r = await callA('GET', '', null, as('1', 'one-pw'));
+        check('로그인: 바꾼 뒤 예전 비밀번호는 안 됨', r.status === 401);
+        // 관리자는 남의 비밀번호를 바꿀 수 있음
+        r = await callA('GET', '', null, as('admin', 'boss-pw'));
+        const boss = r.body.record; boss.users['2'].password = 'reset-pw'; boss.lastSave = { build: 35 };
+        r = await callA('PUT', '', { baseRev: 5, record: boss }, as('admin', 'boss-pw'));
+        check('로그인: 관리자는 남의 비밀번호를 바꿀 수 있음', A.record().users['2'].password === 'reset-pw');
+        r = await callA('PUT', '', { baseRev: 0, record: boss }, as('1', 'new-one'));
+        check('로그인: 겹침(409) 응답에도 남의 비밀번호가 없음', r.status === 409 && !JSON.stringify(r.body).includes('boss-pw') && !JSON.stringify(r.body).includes('reset-pw'));
+
+        // 새 학기 초기화를 처음 저장할 때 직전 자료를 보관
+        r = await callA('GET', '', null, as('1', 'new-one'));
+        const fresh = r.body.record; fresh.seasonReset = 1; fresh.users['1'].pi = 3; fresh.lastSave = { build: 35 };
+        r = await callA('PUT', '', { baseRev: 6, record: fresh }, as('1', 'new-one'));
+        r = await callA('GET', '?backup=before-reset', null, as('admin', 'boss-pw'));
+        check('초기화: 직전 자료를 따로 보관 (파이 9, 비밀번호 포함)', r.status === 200 && r.body.record.users['1'].pi === 9 && r.body.record.users['1'].password === 'new-one' && !r.body.record.seasonReset);
+        r = await callA('GET', '?backup=before-reset', null, as('1', 'new-one'));
+        check('초기화: 직전 자료는 관리자만', r.status === 403);
     }
 
     /* ── 사이트 닫기: 점검 말고는 아무것도 읽거나 쓸 수 없어야 함 ── */
