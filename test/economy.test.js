@@ -1050,7 +1050,7 @@ const M = app.K.MIN, X = app.K.MAX, Q = M + 15;
     check(`상자가 파이를 늘리지 않음 — ${app.BOX.PRICE}π 내고 ${base.cash.toFixed(2)}π 생김`,
         base.cash < app.BOX.PRICE);
     // 루비는 상자를 1π 에 연다. 평균 1π 넘게 나오면 열기만 해도 파이가 늘어난다 → 어떤 쿠폰 가격에서도 상한을 지켜야 한다
-    const RUBY_BOX_PRICE = app.BOX.PRICE - 2;
+    const RUBY_BOX_PRICE = app.BOX.PRICE - 1.5;
     check(`상자가 만드는 파이가 상한 이하 — ${base.cash.toFixed(3)}π (상한 ${app.BOX.CAP}π)`, base.cash <= app.BOX.CAP + 1e-9);
     for (const [name, prices] of [['처음 가격', {}], ['선생님이 올린 가격', { '짝꿍 선택권': 200, '자리 지정권': 160, '3일 자리 선택권': 60, '청소 면제권': 36, '반장 간식 갈취권': 37, '간식 교환권': 25 }],
                                   ['모든 쿠폰 공짜', { '짝꿍 선택권': 0, '자리 지정권': 0, '3일 자리 선택권': 0, '청소 면제권': 0, '반장 간식 갈취권': 0, '간식 교환권': 0 }],
@@ -1061,9 +1061,9 @@ const M = app.K.MIN, X = app.K.MAX, Q = M + 15;
     }
     // 좋은 상품(쿠폰·로또)이 나올 확률이 예전(약 9.8%)보다 올랐다
     const goodNow = base.odds.filter(o => o.reward.type === 'item' || o.reward.type === 'lotto').reduce((s, o) => s + o.p, 0);
-    check(`좋은 상품(쿠폰·로또)이 나올 확률이 올랐음 — ${(goodNow * 100).toFixed(1)}% (예전 9.8%)`, goodNow > 0.12);
+    check(`좋은 상품(쿠폰·로또)이 나올 확률이 올랐음 — ${(goodNow * 100).toFixed(1)}% (예전 9.8%)`, goodNow > 0.10);
     const prizeNow = base.odds.filter(o => o.reward.type !== 'none' && typeof o.reward.share !== 'number').reduce((s, o) => s + o.p, 0);
-    check(`꽝이 아닌 '상품' 몫이 18% 안팎 — ${(prizeNow * 100).toFixed(1)}%`, prizeNow > 0.17 && prizeNow < 0.19);
+    check(`꽝이 아닌 '상품' 몫이 15% 안팎 — ${(prizeNow * 100).toFixed(1)}%`, prizeNow > 0.14 && prizeNow < 0.16);
     check('가장 비싼 쿠폰도 1천 번에 한 번은 나옴', base.at('짝꿍 선택권') >= 0.001 - 1e-12 && base.at('자리 지정권') >= 0.001 - 1e-12);
 
     // 비싼 쿠폰이 싼 쿠폰보다 흔하면 안 된다
@@ -1181,8 +1181,8 @@ const M = app.K.MIN, X = app.K.MAX, Q = M + 15;
         check('에메랄드는 2π 할인 그대로', app.priceFor('em', clean) === 18 && app.priceFor('e', clean) === 19);
         const allSix = app.COUPONS.every(c => app.priceFor('r', c) === Math.max(0, app.basePrice(c) - 6));
         check('모든 쿠폰이 6π 씩 싸다 (0 밑으로는 안 감)', allSix);
-        check('랜덤상자: 루비 2π 할인 (3 → 1), 에메랄드 1π 할인, 그 아래는 그대로',
-            app.boxPrice('r') === app.BOX.PRICE - 2 && app.boxPrice('em') === app.BOX.PRICE - 1 && app.boxPrice('e') === app.BOX.PRICE);
+        check('랜덤상자: 루비 1.5π 할인 (3 → 1.5), 에메랄드 1π 할인, 그 아래는 그대로',
+            app.boxPrice('r') === app.BOX.PRICE - 1.5 && app.boxPrice('em') === app.BOX.PRICE - 1 && app.boxPrice('e') === app.BOX.PRICE);
         check('로또: 루비도 1π 할인 (에메랄드와 같음)', app.lottoPrice('r') === app.lottoPrice('em') && app.lottoPrice('r') < app.lottoPrice('e'));
 
         // 대출: 한도·이자·기한이 에메랄드보다 좋다

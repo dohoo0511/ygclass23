@@ -946,15 +946,15 @@
         { key: 'gold',    name: '골드',     icon: '🥇', minExp: 80,  loanLimit: 30, benefit: '' },
         { key: 'diamond', name: '다이아',   icon: '💎', minExp: 180, loanLimit: 50, benefit: '모든 쿠폰 1π 할인' },
         { key: 'emerald', name: '에메랄드', icon: '💚', minExp: 350, loanLimit: 80, benefit: '쿠폰 2π 할인, 랜덤상자 · 로또 1π 할인' },
-        // 루비: 쿠폰 6π, 랜덤상자 2π, 로또 1π 할인. 대출은 한도가 크고 이자가 낮고 기한이 길다
+        // 루비: 쿠폰 6π, 랜덤상자 1.5π, 로또 1π 할인. 대출은 한도가 크고 이자가 낮고 기한이 길다
         { key: 'ruby',    name: '루비',     icon: '❤️', minExp: 600, loanLimit: 120, loanRatePct: 6, loanTermDays: 21,
-          benefit: '모든 쿠폰 6π 할인, 랜덤상자 2π · 로또 1π 할인, 대출 한도 120π · 이자 주 6% · 상환 3주' }
+          benefit: '모든 쿠폰 6π 할인, 랜덤상자 1.5π · 로또 1π 할인, 대출 한도 120π · 이자 주 6% · 상환 3주' }
     ];
     const DIAMOND_INDEX = 3;
     const EMERALD_INDEX = 4;
     const RUBY_INDEX = 5;
     const RUBY_COUPON_DISCOUNT = 6;   // 루비: 모든 쿠폰
-    const RUBY_BOX_DISCOUNT = 2;      // 루비: 랜덤상자
+    const RUBY_BOX_DISCOUNT = 1.5;    // 루비: 랜덤상자 (3π → 1.5π, 파이가 0.5 단위로 남을 수 있다)
 
     /* ===================== 설정: 은행 ===================== */
     const LOAN_WEEKLY_INTEREST_PCT = 10;   // 1주마다 원금의 10%
@@ -1006,16 +1006,16 @@
 
        share 가 적힌 것(꽝·1파이·2파이)은 확률이 고정이다. 값이 싸서 어차피 자주 나와야 하고,
        이 셋이 '파이가 새로 생기는 양' 을 거의 결정하기 때문에 손으로 잡아 둔다.
-       나머지는 남은 몫(18%)을 값어치에 따라 나눠 갖는다.
+       나머지는 남은 몫(15%)을 값어치에 따라 나눠 갖는다.
 
-       좋은 상품이 나올 몫을 13% → 18% 로 늘렸다 (꽝 40% → 37%, 1파이 26% → 25%, 2파이 21% → 20%).
+       좋은 상품이 나올 몫은 15% 다 (꽝 40%, 1파이 25%, 2파이 20%). 한때 18% 였던 것을 선생님 요청으로 조금 줄였다.
        그리고 아무리 드문 상품도 1천 번에 한 번은 나오게 바닥을 올렸다 (아래 BOX_PRIZE_MIN_SHARE).
 
        ★ 상자가 만들어 내는 파이의 평균은 BOX_CASH_CAP 을 넘지 못한다.
-         루비는 상자를 1π 에 열 수 있다. 그런데 상자 한 번에 평균 1π 넘게 나오면, 열기만 해도 파이가 늘어난다.
+         루비는 상자를 1.5π 에 열 수 있다. 상자 한 번에 평균 가격 넘게 나오면, 열기만 해도 파이가 늘어난다.
          넘으면 파이로 주는 상품(6~30파이)의 몫을 줄이고, 그만큼을 쿠폰·로또가 가져간다. */
     const RANDOM_BOX_REWARDS = [
-        { name: '꽝',              share: 0.37,  tier: 'none',      type: 'none' },
+        { name: '꽝',              share: 0.40,  tier: 'none',      type: 'none' },
         { name: '1파이',           share: 0.25,  tier: 'common',    type: 'pi',   amount: 1 },
         { name: '2파이',           share: 0.20,  tier: 'common',    type: 'pi',   amount: 2 },
         { name: '로또 1장',                       tier: 'common',    type: 'lotto' },
@@ -1037,7 +1037,7 @@
     // 아무리 비싸도 이보다 드물지는 않게. 3천 번에 한 번(1년에 두 번쯤)은 나와야 상품이라 할 수 있다.
     // 이게 없으면 80π 쿠폰이 1만 6천 번에 한 번이 되어, 학생이 평생 한 번도 못 본다
     const BOX_PRIZE_MIN_SHARE = 0.001;
-    // 상자 한 번에 평균 이만큼보다 많은 '파이' 가 나오지 않게 한다 (쿠폰·로또는 파이로 세지 않음). 루비 가격 1π 보다 낮게
+    // 상자 한 번에 평균 이만큼보다 많은 '파이' 가 나오지 않게 한다 (쿠폰·로또는 파이로 세지 않음). 루비 가격보다 낮게
     const BOX_CASH_CAP = 0.95;
     // 한 보상이 상품 몫을 통째로 삼키지 못하게 하는 안전장치 (쿠폰을 0π 로 만든 경우 등)
     const BOX_PRIZE_MAX_SHARE = 0.12;
@@ -1584,7 +1584,7 @@
     // 저장할 때마다 '누가·언제·어떤 버전으로' 저장했는지 남김.
     // 되돌린 내용이 또 사라졌을 때, 예전 코드를 쓰는 기기가 덮어썼는지 바로 알 수 있음
     // (예전 코드는 이 값을 남기지 않으므로, lastSave 가 없거나 시각이 뒤로 가면 예전 기기가 범인)
-    const APP_VERSION = '2026-12-14-debt-relief';
+    const APP_VERSION = '2026-12-28-ruby-box';
     // 서버가 이 번호로 예전 화면을 가려낸다. functions/api/data.js 의 MIN_CLIENT_BUILD 와 맞춰야 함
     const APP_BUILD = 34;
 

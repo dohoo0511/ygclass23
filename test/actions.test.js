@@ -598,6 +598,21 @@ const check = (name, cond) => results.push([name, !!cond]);
         check('합성: 그 사이 쿠폰이 줄었으면 합성하지 않음', student().inventory.length === 1 && alerts.some(m => /바뀌었/.test(m)));
     }
 
+    // ── 루비는 상자를 1.5π 에 연다 (0.5 단위 파이) ──
+    {
+        const realRandom = Math.random;
+        const prep = pi => { server = freshServer(20, pi); server.users['7'].exp = 600; alerts = []; setInputs({}); };
+        Math.random = () => 0;   // 목록 맨 위(꽝)가 뽑히게 해서 상품이 섞이지 않게 한다
+        try {
+            prep(10); await openScreen(); await app.box();
+            check('루비 상자 1개: 1.5π 가 빠짐 (10 → 8.5)', student().pi === 8.5);
+            prep(10); await openScreen(); await app.box5();
+            check('루비 상자 5개: 7.5π 가 빠짐 (10 → 2.5)', student().pi === 2.5);
+            prep(7); await openScreen(); await app.box5();
+            check('루비 상자 5개: 7π 로는 못 엶 (7.5π 필요)', student().pi === 7 && alerts.some(m => /7\.5π/.test(m)));
+        } finally { Math.random = realRandom; }
+    }
+
     // ── 할 수 없는 일은 예전처럼 그대로 막아야 한다 ──
     server = freshServer(20, 1);
     alerts = []; setInputs({ transferTo: '8', transferAmount: 30 });

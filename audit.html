@@ -171,8 +171,8 @@
         if (!items || items.length === 0) return '';
         return items.map(t => {
             const s = esc(t);
-            if (/ -\d+π$/.test(t)) return `<span class="minus">${s}</span>`;
-            if (/ \+\d+π$/.test(t)) return `<span class="plus">${s}</span>`;
+            if (/ -[\d.]+π$/.test(t)) return `<span class="minus">${s}</span>`;
+            if (/ \+[\d.]+π$/.test(t)) return `<span class="plus">${s}</span>`;
             return s;
         }).join('<br>');
     }
