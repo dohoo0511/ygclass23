@@ -6,40 +6,40 @@
     <title>학급 화폐 & 로또 시스템</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
     <style>
         * { box-sizing: border-box; }
         body {
-            font-family: 'Gowun Dodum', 'Malgun Gothic', sans-serif;
-            background: linear-gradient(160deg, #FFF8F0 0%, #FFE0B2 100%);
+            font-family: inherit;
+            background: linear-gradient(160deg, #F7F8FA 0%, #E5E7EB 100%);
             background-attachment: fixed;
-            margin: 0; padding: 20px; color: #4E342E;
+            margin: 0; padding: 20px; color: #111827;
         }
-        .container { max-width: 800px; margin: 0 auto; background: #FFFFFF; padding: 26px; border-radius: 28px; box-shadow: 0 12px 28px rgba(230, 81, 0, 0.18); border: 1px solid #FFE9D2; }
-        h1, h2, h3 { font-family: 'Jua', 'Malgun Gothic', sans-serif; color: #E65100; margin-top: 0; letter-spacing: .5px; }
-        h4 { font-family: 'Jua', 'Malgun Gothic', sans-serif; color: #E65100; letter-spacing: .3px; }
+        .container { max-width: 800px; margin: 0 auto; background: #FFFFFF; padding: 26px; border-radius: 28px; box-shadow: 0 12px 28px rgba(17,24,39,.08); border: 1px solid #E5E7EB; }
+        h1, h2, h3 { font-family: inherit; color: #4F46E5; margin-top: 0; letter-spacing: .5px; }
+        h4 { font-family: inherit; color: #4F46E5; letter-spacing: .3px; }
 
         button {
-            background: linear-gradient(135deg, #FFA726 0%, #FF9800 100%);
+            background: linear-gradient(135deg, #4F46E5 0%, #4F46E5 100%);
             color: white; border: none; padding: 10px 18px; cursor: pointer; border-radius: 14px; margin: 5px 0; font-weight: bold;
-            box-shadow: 0 3px 8px rgba(255, 152, 0, 0.3); font-family: inherit;
+            box-shadow: 0 3px 8px rgba(17,24,39,.08); font-family: inherit;
             transition: background-color .15s ease, transform .12s ease, box-shadow .12s ease;
         }
-        button:hover { background: linear-gradient(135deg, #FFB74D 0%, #FB8C00 100%); transform: translateY(-2px); box-shadow: 0 6px 14px rgba(255, 152, 0, 0.35); }
-        button:active { transform: translateY(0); box-shadow: 0 2px 4px rgba(255, 152, 0, 0.3); }
+        button:hover { background: linear-gradient(135deg, #4F46E5 0%, #4F46E5 100%); transform: translateY(-2px); box-shadow: 0 6px 14px rgba(17,24,39,.08); }
+        button:active { transform: translateY(0); box-shadow: 0 2px 4px rgba(17,24,39,.08); }
         button:disabled { opacity: .6; cursor: not-allowed; transform: none; }
         button.admin-btn { background: linear-gradient(135deg, #FF7043 0%, #F4511E 100%); box-shadow: 0 3px 8px rgba(244, 81, 30, 0.3); }
         button.admin-btn:hover { background: linear-gradient(135deg, #FF8A65 0%, #E64A19 100%); box-shadow: 0 6px 14px rgba(244, 81, 30, 0.35); }
-        button.small-btn { padding: 6px 14px; font-size: 13px; margin-right: 5px; background: #FFB74D; color: #6D4C1A; border-radius: 10px; box-shadow: 0 2px 5px rgba(255, 183, 77, 0.4); }
-        button.small-btn:hover { background: #FFA726; }
+        button.small-btn { padding: 6px 14px; font-size: 13px; margin-right: 5px; background: #4F46E5; color: #374151; border-radius: 10px; box-shadow: 0 2px 5px rgba(255, 183, 77, 0.4); }
+        button.small-btn:hover { background: #4F46E5; }
         button.danger-btn { padding: 6px 12px; font-size: 13px; border-radius: 10px; background: linear-gradient(135deg, #EF5350, #E53935); box-shadow: 0 3px 8px rgba(229, 57, 53, .3); }
         button.danger-btn:hover { background: linear-gradient(135deg, #E57373, #D32F2F); box-shadow: 0 6px 14px rgba(229, 57, 53, .35); }
 
         input, select, textarea {
-            padding: 10px 12px; margin: 8px 0; border: 1px solid #FFCC80; border-radius: 12px; box-sizing: border-box;
-            background-color: #FFFDFB; font-family: inherit; font-size: 14px; transition: border-color .15s ease, box-shadow .15s ease;
+            padding: 10px 12px; margin: 8px 0; border: 1px solid #E5E7EB; border-radius: 12px; box-sizing: border-box;
+            background-color: #F7F8FA; font-family: inherit; font-size: 14px; transition: border-color .15s ease, box-shadow .15s ease;
         }
-        input:focus, select:focus, textarea:focus { outline: none; border-color: #FF9800; box-shadow: 0 0 0 3px rgba(255, 152, 0, 0.15); }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: #4F46E5; box-shadow: 0 0 0 3px rgba(17,24,39,.08); }
 
         /* 화면 숨김 및 표시 제어 */
         .page { display: none; }
@@ -52,28 +52,28 @@
 
         /* 테이블 스타일 */
         table { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 10px; text-align: center; background: white; border-radius: 16px; overflow: hidden; }
-        th, td { border: 1px solid #FFE9D2; padding: 12px; }
-        th { background: linear-gradient(180deg, #FFECD1 0%, #FFE0B2 100%); font-weight: bold; color: #6D4C1A; }
-        tr:hover td { background-color: #FFF8F0; }
+        th, td { border: 1px solid #E5E7EB; padding: 12px; }
+        th { background: linear-gradient(180deg, #E5E7EB 0%, #E5E7EB 100%); font-weight: bold; color: #374151; }
+        tr:hover td { background-color: #F7F8FA; }
         .table-scroll { overflow-x: auto; }
-        .table-container { max-height: 460px; overflow: auto; border: 1px solid #FFE9D2; border-radius: 16px; margin-top: 10px; }
-        .table-container thead th { position: sticky; top: 0; z-index: 1; background: #FFE0B2; }
+        .table-container { max-height: 460px; overflow: auto; border: 1px solid #E5E7EB; border-radius: 16px; margin-top: 10px; }
+        .table-container thead th { position: sticky; top: 0; z-index: 1; background: #E5E7EB; }
         .table-container table { border-radius: 0; margin-top: 0; }
         .clickable-row { cursor: pointer; }
 
         .header {
             display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center;
-            background: linear-gradient(135deg, #FFB74D 0%, #FF9800 60%, #FB8C00 100%);
+            background: linear-gradient(135deg, #4F46E5 0%, #4F46E5 60%, #4F46E5 100%);
             padding: 16px 22px; border-radius: 20px; margin-bottom: 24px;
-            box-shadow: 0 6px 16px rgba(255, 152, 0, 0.3);
+            box-shadow: 0 6px 16px rgba(17,24,39,.08);
         }
         .header, .header h2 { color: #fff; }
         .header span { color: #fff; }
 
         .login-form {
             display: flex; flex-direction: column; width: 100%; max-width: 300px;
-            background: #FFF8F0; padding: 28px 24px; border-radius: 22px;
-            box-shadow: 0 8px 20px rgba(255, 152, 0, 0.15); border: 1px solid #FFE0B2;
+            background: #F7F8FA; padding: 28px 24px; border-radius: 22px;
+            box-shadow: 0 8px 20px rgba(17,24,39,.08); border: 1px solid #E5E7EB;
         }
         .login-form input { font-size: 16px; text-align: center; }
         .login-form button { font-size: 16px; padding: 12px; margin-top: 10px; border-radius: 16px; }
@@ -81,13 +81,13 @@
         /* 학생 다중 선택 그리드 스타일 */
         .student-grid {
             display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 8px; max-height: 190px; overflow-y: auto;
-            border: 1px solid #FFCC80; padding: 10px; border-radius: 16px; background-color: #FFF8F0; margin-bottom: 10px;
-            box-shadow: inset 0 2px 6px rgba(230, 81, 0, 0.06);
+            border: 1px solid #E5E7EB; padding: 10px; border-radius: 16px; background-color: #F7F8FA; margin-bottom: 10px;
+            box-shadow: inset 0 2px 6px rgba(17,24,39,.08);
         }
         .student-grid label { display: flex; align-items: center; cursor: pointer; font-size: 14px; }
-        .student-grid input[type="checkbox"] { margin: 0 5px 0 0; width: 16px; height: 16px; cursor: pointer; accent-color: #FF9800; }
+        .student-grid input[type="checkbox"] { margin: 0 5px 0 0; width: 16px; height: 16px; cursor: pointer; accent-color: #4F46E5; }
 
-        hr { border: none; border-top: 2px dashed #FFCC80; opacity: .7; }
+        hr { border: none; border-top: 2px dashed #E5E7EB; opacity: .7; }
 
         /* 메인 메뉴 */
         .access-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 16px; border-radius: 12px; background: #fff; border: 2px solid #cfd8dc; }
@@ -99,10 +99,10 @@
         .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; margin-top: 16px; }
         .menu-card {
             position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-            min-height: 112px; margin: 0; background: #FFF8F0; color: #6D4C1A; border: 2px solid #FFE0B2; border-radius: 20px;
-            font-family: 'Jua', 'Malgun Gothic', sans-serif; font-size: 17px; font-weight: normal; box-shadow: 0 4px 10px rgba(230, 81, 0, .1);
+            min-height: 112px; margin: 0; background: #F7F8FA; color: #374151; border: 2px solid #E5E7EB; border-radius: 20px;
+            font-family: inherit; font-size: 17px; font-weight: normal; box-shadow: 0 4px 10px rgba(17,24,39,.08);
         }
-        .menu-card:hover { background: #FFF3E0; border-color: #FFB74D; box-shadow: 0 8px 16px rgba(230, 81, 0, .15); }
+        .menu-card:hover { background: #F7F8FA; border-color: #4F46E5; box-shadow: 0 8px 16px rgba(17,24,39,.08); }
         .menu-emoji { font-size: 34px; line-height: 1; }
         .menu-card[hidden] { display: none; }
         .badge-count {
@@ -112,44 +112,44 @@
         .badge-count:empty { display: none !important; }
 
         .section-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; }
-        button.back-btn { background: #FFF3E0; color: #E65100; border: 1px solid #FFCC80; box-shadow: none; padding: 8px 14px; margin: 0; }
-        button.back-btn:hover { background: #FFE0B2; box-shadow: none; }
+        button.back-btn { background: #F7F8FA; color: #4F46E5; border: 1px solid #E5E7EB; box-shadow: none; padding: 8px 14px; margin: 0; }
+        button.back-btn:hover { background: #E5E7EB; box-shadow: none; }
 
         /* 회원 등급 */
         .grade-badge {
             display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: bold;
-            color: #fff; vertical-align: middle; white-space: nowrap; font-family: 'Gowun Dodum', sans-serif;
+            color: #fff; vertical-align: middle; white-space: nowrap; font-family: inherit;
         }
         .grade-badge.grade-bronze { background: linear-gradient(135deg, #C68B59, #8D5524); color: #fff; }
         .grade-badge.grade-silver { background: linear-gradient(135deg, #ECEFF1, #90A4AE); color: #37474F; }
-        .grade-badge.grade-gold { background: linear-gradient(135deg, #FFE082, #FFB300); color: #5D4037; }
+        .grade-badge.grade-gold { background: linear-gradient(135deg, #FFE082, #FFB300); color: #374151; }
         .grade-badge.grade-diamond { background: linear-gradient(135deg, #80D8FF, #2979FF); color: #fff; }
         .grade-badge.grade-emerald { background: linear-gradient(135deg, #69F0AE, #00A152); color: #fff; }
         .grade-badge.grade-ruby { background: linear-gradient(135deg, #FF5252, #B71C1C); color: #fff; }
-        .grade-card { background: linear-gradient(135deg, #FFF3E0, #FFE0B2); border-radius: 20px; padding: 16px 18px; box-shadow: 0 4px 12px rgba(230, 81, 0, .12); }
+        .grade-card { background: linear-gradient(135deg, #F7F8FA, #E5E7EB); border-radius: 20px; padding: 16px 18px; box-shadow: 0 4px 12px rgba(17,24,39,.08); }
         .grade-card-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font-size: 15px; }
         .exp-bar { height: 12px; background: #fff; border-radius: 999px; overflow: hidden; margin: 10px 0 8px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, .08); }
-        .exp-fill { height: 100%; background: linear-gradient(90deg, #FFB74D, #FF7043); border-radius: 999px; transition: width .4s ease; }
-        .grade-card-info { font-size: 13px; color: #6D4C41; line-height: 1.6; }
-        .my-grade-row td { background: #FFF3E0; font-weight: bold; }
+        .exp-fill { height: 100%; background: linear-gradient(90deg, #4F46E5, #FF7043); border-radius: 999px; transition: width .4s ease; }
+        .grade-card-info { font-size: 13px; color: #374151; line-height: 1.6; }
+        .my-grade-row td { background: #F7F8FA; font-weight: bold; }
 
         /* 카드 / 기록 */
-        .card { background: #FFF8F0; border: 1px solid #FFE0B2; border-radius: 18px; padding: 16px; margin-bottom: 14px; }
+        .card { background: #F7F8FA; border: 1px solid #E5E7EB; border-radius: 18px; padding: 16px; margin-bottom: 14px; }
         .card h4 { margin: 0 0 10px; font-size: 1.05em; }
         .card-danger, .record-danger { border-color: #EF9A9A !important; background: #FFEBEE !important; }
-        .record { background: #fff; border: 1px solid #FFE0B2; border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
+        .record { background: #fff; border: 1px solid #E5E7EB; border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
         .record-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; font-weight: bold; }
         .record-head .status { margin-left: auto; font-size: 13px; }
-        .kv { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 5px 0; font-size: 14px; border-bottom: 1px dashed #FFE0B2; }
+        .kv { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 5px 0; font-size: 14px; border-bottom: 1px dashed #E5E7EB; }
         .kv:last-child { border-bottom: none; }
-        .kv .big { font-size: 1.2em; color: #E65100; }
+        .kv .big { font-size: 1.2em; color: #4F46E5; }
         .kv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 4px 12px; font-size: 13px; margin-bottom: 6px; }
         .form-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
         .form-row input, .form-row select, .form-row button { margin: 0; }
         .form-row input[type="number"] { width: 110px; }
-        .rule-list { margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: #6D4C41; line-height: 1.7; }
-        .muted { color: #8D6E63; font-size: 13px; }
-        .preview { margin-top: 8px; font-size: 14px; color: #E65100; }
+        .rule-list { margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: #374151; line-height: 1.7; }
+        .muted { color: #6B7280; font-size: 13px; }
+        .preview { margin-top: 8px; font-size: 14px; color: #4F46E5; }
         .warn-box { margin-top: 10px; background: #FFEBEE; color: #C62828; border: 1px solid #EF9A9A; border-radius: 12px; padding: 10px 12px; font-size: 14px; font-weight: bold; }
         .benefit-box { background: #E8F5E9; color: #2E7D32; border: 1px solid #A5D6A7; border-radius: 12px; padding: 10px 12px; font-size: 14px; margin-bottom: 8px; }
         .old-price { color: #BDBDBD; }
@@ -157,16 +157,16 @@
 
         /* 탭 */
         .tab-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-        button.tab-btn { background: #FFF3E0; color: #8D6E63; border: 1px solid #FFE0B2; box-shadow: none; margin: 0; }
-        button.tab-btn:hover { background: #FFE0B2; box-shadow: none; }
-        button.tab-btn.active { background: linear-gradient(135deg, #FFA726, #FF9800); color: #fff; border-color: transparent; }
+        button.tab-btn { background: #F7F8FA; color: #6B7280; border: 1px solid #E5E7EB; box-shadow: none; margin: 0; }
+        button.tab-btn:hover { background: #E5E7EB; box-shadow: none; }
+        button.tab-btn.active { background: linear-gradient(135deg, #4F46E5, #4F46E5); color: #fff; border-color: transparent; }
         .tab-btn .badge-count, .filter-btn .badge-count { position: static; display: inline-block; margin-left: 4px; height: 18px; line-height: 18px; min-width: 18px; font-size: 11px; }
 
         /* 파이 지급 사유 */
         .reason-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; margin-bottom: 12px; }
         button.reason-btn {
             display: flex; justify-content: space-between; align-items: center; gap: 6px; margin: 0;
-            background: #fff; color: #4E342E; border: 2px solid #C8E6C9; box-shadow: none; font-weight: normal; text-align: left;
+            background: #fff; color: #111827; border: 2px solid #C8E6C9; box-shadow: none; font-weight: normal; text-align: left;
         }
         button.reason-btn b { color: #2E7D32; }
         button.reason-btn:hover { background: #F1F8E9; box-shadow: none; }
@@ -175,35 +175,35 @@
         button.reason-btn.minus:hover { background: #FFEBEE; }
         button.reason-btn.selected { background: #E8F5E9; border-color: #43A047; box-shadow: 0 0 0 3px rgba(67, 160, 71, .2); }
         button.reason-btn.minus.selected { background: #FFEBEE; border-color: #E53935; box-shadow: 0 0 0 3px rgba(229, 57, 53, .2); }
-        .grant-panel { border: 2px dashed #FFB74D; border-radius: 18px; padding: 16px; background: #FFFDF8; margin-top: 10px; }
+        .grant-panel { border: 2px dashed #4F46E5; border-radius: 18px; padding: 16px; background: #F7F8FA; margin-top: 10px; }
         .plus-text { color: #2E7D32; font-weight: bold; }
         .minus-text { color: #C62828; font-weight: bold; }
 
         /* 알림 / 거래 내역 */
-        .log-item { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 9px 12px; border-radius: 12px; background: #fff; border: 1px solid #F5E6D3; margin-bottom: 6px; font-size: 14px; }
-        .log-item.unread { background: #FFF3E0; border-color: #FFB74D; }
+        .log-item { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 9px 12px; border-radius: 12px; background: #fff; border: 1px solid #E5E7EB; margin-bottom: 6px; font-size: 14px; }
+        .log-item.unread { background: #F7F8FA; border-color: #4F46E5; }
         button.notice-banner {
             display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; margin: 10px 0 0;
-            background: #fff; color: #4E342E; border: 2px solid #FFB74D; box-shadow: none; text-align: left; font-weight: normal;
+            background: #fff; color: #111827; border: 2px solid #4F46E5; box-shadow: none; text-align: left; font-weight: normal;
         }
-        button.notice-banner:hover { background: #FFF8F0; box-shadow: none; }
-        .notice-banner b { color: #E65100; white-space: nowrap; }
+        button.notice-banner:hover { background: #F7F8FA; box-shadow: none; }
+        .notice-banner b { color: #4F46E5; white-space: nowrap; }
         .log-text { flex: 1 1 220px; }
-        .log-time { color: #A1887F; font-size: 12px; }
-        .log-type { font-size: 11px; padding: 2px 8px; border-radius: 999px; color: #fff; background: #8D6E63; white-space: nowrap; }
-        .log-type.type-loan { background: #EF6C00; }
+        .log-time { color: #6B7280; font-size: 12px; }
+        .log-type { font-size: 11px; padding: 2px 8px; border-radius: 999px; color: #fff; background: #6B7280; white-space: nowrap; }
+        .log-type.type-loan { background: #4F46E5; }
         .log-type.type-savings { background: #EC407A; }
         .log-type.type-transfer { background: #1E88E5; }
         .log-type.type-grade { background: #43A047; }
-        button.filter-btn { background: #fff; color: #6D4C41; border: 1px solid #FFE0B2; box-shadow: none; padding: 6px 12px; font-size: 13px; margin: 0; }
-        button.filter-btn:hover { background: #FFF3E0; box-shadow: none; }
-        button.filter-btn.active { background: #6D4C41; color: #fff; border-color: #6D4C41; }
+        button.filter-btn { background: #fff; color: #374151; border: 1px solid #E5E7EB; box-shadow: none; padding: 6px 12px; font-size: 13px; margin: 0; }
+        button.filter-btn:hover { background: #F7F8FA; box-shadow: none; }
+        button.filter-btn.active { background: #374151; color: #fff; border-color: #374151; }
 
         /* 랜덤상자 연출 */
         .random-box-stage {
             position: relative; text-align: center; padding: 22px 10px; margin: 10px 0;
-            background: linear-gradient(135deg, #FFF3E0 0%, #FFE0B2 100%); border-radius: 20px;
-            box-shadow: inset 0 2px 8px rgba(230, 81, 0, 0.08); overflow: hidden; min-height: 100px;
+            background: linear-gradient(135deg, #F7F8FA 0%, #E5E7EB 100%); border-radius: 20px;
+            box-shadow: inset 0 2px 8px rgba(17,24,39,.08); overflow: hidden; min-height: 100px;
         }
         .random-box-icon { font-size: 48px; display: inline-block; }
         .random-box-icon.shaking { animation: rb-shake .22s infinite; }
@@ -218,18 +218,18 @@
             60% { transform: scale(1.25) rotate(5deg); opacity: 1; }
             100% { transform: scale(1) rotate(0deg); }
         }
-        .random-box-reel { margin-top: 8px; font-family: 'Jua', 'Malgun Gothic', sans-serif; font-size: 15px; color: #a1887f; min-height: 20px; letter-spacing: .5px; }
-        .random-box-result { margin-top: 10px; font-family: 'Jua', 'Malgun Gothic', sans-serif; font-size: 1.35em; font-weight: bold; opacity: 0; }
+        .random-box-reel { margin-top: 8px; font-family: inherit; font-size: 15px; color: #6B7280; min-height: 20px; letter-spacing: .5px; }
+        .random-box-result { margin-top: 10px; font-family: inherit; font-size: 1.35em; font-weight: bold; opacity: 0; }
         .random-box-result.show { animation: rb-result-in .55s cubic-bezier(.34,1.56,.64,1) forwards; }
         @keyframes rb-result-in {
             0% { opacity: 0; transform: scale(.4) translateY(10px); }
             100% { opacity: 1; transform: scale(1) translateY(0); }
         }
         .random-box-result.tier-none { color: #9e9e9e; }
-        .random-box-result.tier-common { color: #EF6C00; }
+        .random-box-result.tier-common { color: #4F46E5; }
         .random-box-result.tier-rare { color: #6A1B9A; text-shadow: 0 0 10px rgba(106,27,154,.35); }
         .random-box-result.tier-legendary {
-            color: #E65100;
+            color: #4F46E5;
             background: linear-gradient(90deg, #FFD54F, #FF6D00, #FFD54F);
             background-size: 200% auto; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
             animation: rb-result-in .55s cubic-bezier(.34,1.56,.64,1) forwards, rb-shine 1s linear infinite .55s;
@@ -243,7 +243,7 @@
         }
         .random-box-stage.hidden-hit { animation: rb-hidden-glow 1.2s ease-in-out 3; }
         @keyframes rb-hidden-glow {
-            0%, 100% { box-shadow: inset 0 2px 8px rgba(230, 81, 0, 0.08); }
+            0%, 100% { box-shadow: inset 0 2px 8px rgba(17,24,39,.08); }
             50% { box-shadow: 0 0 28px 6px rgba(224, 64, 251, .55), inset 0 0 24px rgba(255, 215, 64, .6); }
         }
         .confetti-piece {
@@ -263,28 +263,28 @@
         .rb-slot-icon.shaking { animation: rb-shake .22s infinite; }
         .rb-slot-icon.opened { animation: rb-pop .4s ease; }
         .rb-slot-text {
-            font-family: 'Jua', 'Malgun Gothic', sans-serif; font-size: 12px; line-height: 1.25;
+            font-family: inherit; font-size: 12px; line-height: 1.25;
             word-break: keep-all; opacity: 0; min-height: 15px; padding: 0 2px;
         }
         .rb-slot.revealed .rb-slot-text { animation: rb-result-in .4s cubic-bezier(.34,1.56,.64,1) forwards; }
         .rb-slot.tier-none .rb-slot-text { color: #9e9e9e; }
-        .rb-slot.tier-common .rb-slot-text { color: #EF6C00; }
+        .rb-slot.tier-common .rb-slot-text { color: #4F46E5; }
         .rb-slot.tier-rare { background: #F3E5F5; box-shadow: 0 0 10px rgba(106,27,154,.35); }
         .rb-slot.tier-rare .rb-slot-text { color: #6A1B9A; }
         .rb-slot.tier-legendary { background: linear-gradient(135deg, #FFF8E1, #FFE082); box-shadow: 0 0 14px rgba(255,109,0,.55); }
-        .rb-slot.tier-legendary .rb-slot-text { color: #E65100; }
+        .rb-slot.tier-legendary .rb-slot-text { color: #4F46E5; }
         .rb-slot.tier-hidden { background: linear-gradient(135deg, #EDE7F6, #FCE4EC, #E0F7FA); box-shadow: 0 0 18px rgba(224,64,251,.6); }
         .rb-slot.tier-hidden .rb-slot-text { color: #7C4DFF; }
-        .random-box-summary { margin-top: 10px; font-family: 'Jua', 'Malgun Gothic', sans-serif; font-size: 15px; color: #5D4037; min-height: 20px; }
+        .random-box-summary { margin-top: 10px; font-family: inherit; font-size: 15px; color: #374151; min-height: 20px; }
         .random-box-prob-table { width: 100%; margin-top: 4px; font-size: 13px; }
         /* 쿠폰 합성 */
         .synth-card { margin-top: 22px; padding: 16px; background: #F3E5F5; border-radius: 20px; }
         .synth-card h3 { margin-top: 0; }
-        .synth-rules { font-size: 13px; color: #5D4037; margin: 0 0 10px; padding-left: 18px; }
+        .synth-rules { font-size: 13px; color: #374151; margin: 0 0 10px; padding-left: 18px; }
         .synth-row { display: flex; align-items: center; gap: 8px; padding: 8px 4px; border-bottom: 1px solid #E1BEE7; }
         .synth-row:last-child { border-bottom: none; }
         .synth-name { flex: 1; font-size: 14px; }
-        .synth-name small { color: #8D6E63; }
+        .synth-name small { color: #6B7280; }
         .synth-qty { min-width: 26px; text-align: center; font-weight: bold; font-size: 16px; }
         .synth-row button { width: 34px; height: 34px; padding: 0; margin: 0; border-radius: 10px; font-size: 18px; line-height: 1; }
         .synth-row.off { opacity: .45; }
@@ -295,22 +295,22 @@
         .synth-icon { font-size: 44px; display: inline-block; }
         .synth-icon.shaking { animation: rb-shake .18s infinite; }
         .synth-icon.opened { animation: rb-pop .45s ease; }
-        .synth-result { font-family: 'Jua', 'Malgun Gothic', sans-serif; font-size: 1.15em; margin-top: 6px; opacity: 0; }
+        .synth-result { font-family: inherit; font-size: 1.15em; margin-top: 6px; opacity: 0; }
         .synth-result.show { animation: rb-result-in .5s cubic-bezier(.34,1.56,.64,1) forwards; }
         .synth-result.success { color: #6A1B9A; }
-        .synth-result.lower { color: #EF6C00; }
+        .synth-result.lower { color: #4F46E5; }
         .synth-result.lost { color: #9e9e9e; }
         .random-box-prob-table td, .random-box-prob-table th { padding: 8px; }
 
         /* 공지사항 */
         .notice-board {
             width: 100%; max-width: 300px; margin-bottom: 20px;
-            background: linear-gradient(135deg, #FFF3E0 0%, #FFE0B2 100%);
+            background: linear-gradient(135deg, #F7F8FA 0%, #E5E7EB 100%);
             padding: 18px 20px; border-radius: 20px;
-            box-shadow: 0 4px 12px rgba(230, 81, 0, 0.12); border: 1px solid #FFE0B2;
+            box-shadow: 0 4px 12px rgba(17,24,39,.08); border: 1px solid #E5E7EB;
         }
         .notice-board h3 { font-size: 1.05em; }
-        .notice-board p { font-size: 14px; color: #5d4037; line-height: 1.5; }
+        .notice-board p { font-size: 14px; color: #374151; line-height: 1.5; }
 
         /* 학생 상세 정보 모달 */
         .modal-overlay {
@@ -326,29 +326,29 @@
         }
         .detail-row {
             display: flex; justify-content: space-between; align-items: center; gap: 8px;
-            background: #FFF8F0; padding: 10px 14px; border-radius: 12px; margin-bottom: 8px;
-            border: 1px solid #FFE0B2; font-size: 14px;
+            background: #F7F8FA; padding: 10px 14px; border-radius: 12px; margin-bottom: 8px;
+            border: 1px solid #E5E7EB; font-size: 14px;
         }
 
         /* 주식 */
         .stock-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
-        .stat { background: #FFF8F0; border: 1px solid #FFE0B2; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
-        .stat-value { font-size: 1.5em; color: #3E2723; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+        .stat { background: #F7F8FA; border: 1px solid #E5E7EB; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
+        .stat-value { font-size: 1.5em; color: #111827; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
         .stock-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 14px 0 10px; }
-        .toolbar-divider { width: 1px; height: 22px; background: #FFE0B2; margin: 0 4px; }
+        .toolbar-divider { width: 1px; height: 22px; background: #E5E7EB; margin: 0 4px; }
         .stock-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
-        .stock-card { background: #fff; border: 1px solid #F0E0CC; border-radius: 18px; padding: 14px; box-shadow: 0 3px 10px rgba(230, 81, 0, .08); min-width: 0; }
+        .stock-card { background: #fff; border: 1px solid #E5E7EB; border-radius: 18px; padding: 14px; box-shadow: 0 3px 10px rgba(17,24,39,.08); min-width: 0; }
         .stock-card-head { display: flex; align-items: center; gap: 8px; font-size: 15px; }
         .series-key { display: inline-block; width: 12px; height: 12px; border-radius: 4px; flex-shrink: 0; vertical-align: middle; }
         .stock-price-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 8px; margin: 6px 0 4px; }
-        .stock-price { font-size: 1.9em; font-weight: bold; color: #3E2723; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+        .stock-price { font-size: 1.9em; font-weight: bold; color: #111827; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
         .delta { font-size: 13px; font-weight: bold; white-space: nowrap; }
         .delta.up, .up-text { color: #C62828; }
         .delta.down, .down-text { color: #1565C0; }
         .delta.flat { color: #898781; }
         .stock-chart { position: relative; margin: 4px 0; }
         .stock-chart svg { display: block; overflow: visible; }
-        .stock-chart svg:focus { outline: 2px solid #FFB74D; outline-offset: 2px; border-radius: 8px; }
+        .stock-chart svg:focus { outline: 2px solid #4F46E5; outline-offset: 2px; border-radius: 8px; }
         .chart-tick { font-size: 11px; fill: #898781; font-variant-numeric: tabular-nums; }
         .chart-empty { font-size: 12px; fill: #898781; }
         .chart-tip {
@@ -357,7 +357,7 @@
         }
         .chart-tip b { color: #0b0b0b; font-size: 14px; }
         .chart-tip[hidden] { display: none; }
-        .stock-hold { font-size: 13px; color: #6D4C41; margin: 6px 0 2px; line-height: 1.6; }
+        .stock-hold { font-size: 13px; color: #374151; margin: 6px 0 2px; line-height: 1.6; }
         .flow-row { flex-direction: column; align-items: flex-start; gap: 2px; }
         .flow-row > span:first-child { font-weight: bold; }
         .trade-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
@@ -368,24 +368,24 @@
         .trade-quote { margin-top: 4px; }
         .num { font-variant-numeric: tabular-nums; }
         .stock-table td { vertical-align: middle; }
-        .contract-chip { display: inline-block; background: #FFF8F0; border: 1px solid #FFE0B2; border-radius: 999px; padding: 6px 12px; margin: 0 6px 6px 0; font-size: 14px; }
-        .news-item { background: #fff; border: 1px solid #F0E0CC; border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; }
+        .contract-chip { display: inline-block; background: #F7F8FA; border: 1px solid #E5E7EB; border-radius: 999px; padding: 6px 12px; margin: 0 6px 6px 0; font-size: 14px; }
+        .news-item { background: #fff; border: 1px solid #E5E7EB; border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; }
         .news-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 4px; }
         .news-tag { font-size: 12px; font-weight: bold; padding: 2px 8px; border-radius: 999px; }
         .news-tag.up { background: #FFEBEE; color: #C62828; }
         .news-tag.down { background: #E3F2FD; color: #1565C0; }
-        .news-tag.neutral { background: #FFF3E0; color: #E65100; }
+        .news-tag.neutral { background: #F7F8FA; color: #4F46E5; }
         .ai-badge { font-size: 11px; color: #6A1B9A; background: #F3E5F5; padding: 2px 8px; border-radius: 999px; }
         .news-title { font-weight: bold; font-size: 15px; margin-bottom: 2px; }
-        .news-body { font-size: 14px; color: #5D4037; line-height: 1.55; }
-        .news-impact { font-size: 12px; color: #8D6E63; margin-top: 6px; }
+        .news-body { font-size: 14px; color: #374151; line-height: 1.55; }
+        .news-impact { font-size: 12px; color: #6B7280; margin-top: 6px; }
         .tab-count { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 4px; border-radius: 999px; background: rgba(0, 0, 0, .08); font-size: 11px; line-height: 18px; text-align: center; }
         button.card-headline {
             display: block; width: 100%; margin: 2px 0 4px; padding: 6px 10px; text-align: left; font-size: 13px; font-weight: normal;
-            background: #FFF8F0; color: #5D4037; border: 1px solid #F0E0CC; border-radius: 10px; box-shadow: none;
+            background: #F7F8FA; color: #374151; border: 1px solid #E5E7EB; border-radius: 10px; box-shadow: none;
             white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         }
-        button.card-headline:hover { background: #FFF3E0; box-shadow: none; transform: none; }
+        button.card-headline:hover { background: #F7F8FA; box-shadow: none; transform: none; }
         .log-type.type-stock-buy { background: #C62828; }
         .log-type.type-stock-sell { background: #1565C0; }
         .log-type.type-stock-div { background: #2E7D32; }
@@ -398,121 +398,101 @@
             .menu-grid { grid-template-columns: repeat(2, 1fr); }
         }
 
-        /* ===================== 게임 테마 (위의 기본 모양을 덮어씀) ===================== */
-        :root { --ink: #2b1b4a; --gold: #ffd54f; --panel: #fff8ea; }
-        body {
-            color: var(--ink); padding: 14px;
-            background: radial-gradient(circle, rgba(255,255,255,.14) 2px, transparent 3px) 0 0 / 34px 34px,
-                        linear-gradient(170deg, #5b3fd6 0%, #7a4ad9 45%, #c05fc6 100%);
-            background-attachment: fixed;
-        }
-        .container { background: var(--panel); border: 4px solid var(--ink); border-radius: 30px; box-shadow: 0 8px 0 var(--ink), 0 18px 40px rgba(25, 10, 60, .45); padding: 20px; }
-        h1, h2, h3, h4 { font-family: 'Jua', 'Malgun Gothic', sans-serif; color: var(--ink); }
-        .header {
-            background: linear-gradient(180deg, #7c5cff 0%, #5132c9 100%); border: 3px solid var(--ink); border-radius: 20px;
-            box-shadow: 0 5px 0 var(--ink), inset 0 3px 0 rgba(255,255,255,.35); padding: 12px 16px;
-        }
-        .header h2 { color: #fff; text-shadow: 0 3px 0 var(--ink); }
-        .coin-pill { display: inline-flex; align-items: center; gap: 4px; background: var(--ink); color: var(--gold); border-radius: 999px; padding: 3px 12px 3px 5px; font-size: 1.05em; vertical-align: middle; }
-        .coin-ico { width: 24px; height: 24px; }
+
+        /* ===================== 깔끔한 테마 (위의 기본 모양을 덮어씀) ===================== */
+        :root { --text: #111827; --sub: #6B7280; --line: #E5E7EB; --accent: #4F46E5; --soft: #EEF2FF; }
+        body { font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif; background: #F3F4F6; color: var(--text); padding: 16px; line-height: 1.55; }
+        .container { max-width: 720px; background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 1px 3px rgba(17,24,39,.06); padding: 24px; }
+        h1, h2, h3, h4 { color: var(--text); font-weight: 700; letter-spacing: -.01em; }
+        h2 { font-size: 20px; } h3 { font-size: 17px; } h4 { font-size: 15px; }
+        .header { background: none; box-shadow: none; border-radius: 0; border-bottom: 1px solid var(--line); padding: 0 0 14px; margin-bottom: 20px; }
+        .header, .header h2, .header span { color: var(--text); }
+        .header h2 { order: 1; font-size: 18px; }
+        .header > div:last-child { order: 2; margin-left: auto; }
+        #userInfoDisplay { order: 3; width: 100%; }
+        #logoutBtn { margin: 0; }
+        .coin-pill { display: inline-block; background: var(--soft); color: var(--accent); border-radius: 999px; padding: 2px 12px; font-variant-numeric: tabular-nums; }
+        .coin-pill span { color: var(--accent); }
+
         button, button.admin-btn, button.small-btn, button.danger-btn, button.sell-btn, button.tab-btn, button.filter-btn, button.back-btn, button.reason-btn, button.notice-banner, button.card-headline {
-            border: 3px solid var(--ink); border-radius: 16px; font-family: 'Jua', 'Gowun Dodum', sans-serif; font-weight: normal;
-            box-shadow: 0 4px 0 var(--ink); transition: transform .08s ease, box-shadow .08s ease, filter .12s ease;
+            font-family: inherit; font-weight: 500; font-size: 14px; border: 1px solid transparent; border-radius: 10px; box-shadow: none; text-shadow: none; transform: none;
         }
-        button { background: linear-gradient(180deg, #ffd54f 0%, #ffa000 100%); color: var(--ink); text-shadow: 0 1px 0 rgba(255,255,255,.45); margin: 5px 0 9px; }
-        button:hover { background: linear-gradient(180deg, #ffe082 0%, #ffb300 100%); transform: translateY(-1px); box-shadow: 0 5px 0 var(--ink); }
-        button:active { transform: translateY(4px); box-shadow: 0 0 0 var(--ink); }
-        button:disabled { filter: grayscale(.8); opacity: .65; transform: none; box-shadow: 0 4px 0 var(--ink); }
-        button.admin-btn { background: linear-gradient(180deg, #ff8a65, #f4511e); color: #fff; text-shadow: 0 2px 0 var(--ink); }
-        button.small-btn { background: linear-gradient(180deg, #b3e5fc, #4fc3f7); color: var(--ink); border-radius: 13px; }
-        button.small-btn:hover { background: linear-gradient(180deg, #e1f5fe, #81d4fa); }
-        button.danger-btn { background: linear-gradient(180deg, #ff8a80, #e53935); color: #fff; text-shadow: 0 2px 0 var(--ink); }
-        button.sell-btn { background: linear-gradient(180deg, #64b5f6, #1e88e5); color: #fff; text-shadow: 0 2px 0 var(--ink); }
-        button.back-btn { background: #fff; color: var(--ink); margin: 0 0 6px; }
-        button.tab-btn, button.filter-btn { background: #fff; color: var(--ink); }
-        button.tab-btn.active, button.filter-btn.active { background: linear-gradient(180deg, #9575ff, #6a45e0); color: #fff; border-color: var(--ink); }
-        button.reason-btn { background: #fff; color: var(--ink); }
-        button.reason-btn.selected { background: #c8f7c5; }
-        button.reason-btn.minus.selected { background: #ffcdd2; }
-        button.notice-banner { background: #fff3c4; }
-        button.card-headline { background: #fff; box-shadow: 0 3px 0 var(--ink); }
-        #logoutBtn { background: linear-gradient(180deg, #ff8a80, #e53935) !important; color: #fff; text-shadow: 0 2px 0 var(--ink); box-shadow: 0 4px 0 var(--ink) !important; }
-        input, select, textarea { border: 3px solid var(--ink); border-radius: 14px; background: #fff; color: var(--ink); box-shadow: inset 0 3px 0 rgba(43,27,74,.12); }
-        input:focus, select:focus, textarea:focus { border-color: #6a45e0; box-shadow: 0 0 0 4px rgba(122, 92, 255, .3); }
-        hr { border-top: 3px dashed rgba(43,27,74,.25); }
+        button:hover, button:active { transform: none; box-shadow: none; filter: brightness(.95); }
+        button { background: var(--accent); color: #fff; padding: 9px 16px; }
+        button.admin-btn { background: var(--accent); }
+        button.small-btn, button.back-btn, button.tab-btn, button.filter-btn, button.card-headline { background: #fff; color: #374151; border-color: #D1D5DB; }
+        button.small-btn { padding: 6px 12px; font-size: 13px; }
+        button.back-btn { border-color: transparent; color: var(--sub); padding: 6px 4px; }
+        button.tab-btn.active, button.filter-btn.active { background: var(--text); border-color: var(--text); color: #fff; }
+        button.danger-btn { background: #fff; color: #DC2626; border-color: #FCA5A5; }
+        button.sell-btn { background: #2563EB; color: #fff; }
+        button.reason-btn { background: #fff; color: var(--text); border-color: var(--line); }
+        button.reason-btn.selected { background: #ECFDF5; border-color: #10B981; }
+        button.reason-btn.minus.selected { background: #FEF2F2; border-color: #EF4444; }
+        button.notice-banner { background: var(--soft); color: var(--text); }
+        #logoutBtn { background: #fff !important; color: var(--sub) !important; border: 1px solid #D1D5DB !important; box-shadow: none !important; padding: 6px 12px; font-size: 13px; }
+        button:disabled { opacity: .45; filter: none; }
+        button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        input, select, textarea { font-family: inherit; border: 1px solid #D1D5DB; border-radius: 10px; background: #fff; color: var(--text); box-shadow: none; }
+        input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79,70,229,.15); }
+        hr { border-top: 1px solid var(--line); opacity: 1; }
 
-        /* 앱 아이콘 메뉴 */
-        .menu-grid { gap: 14px; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
-        .menu-card {
-            margin: 0; min-height: 132px; background: #fff; border: 3px solid var(--ink); border-radius: 24px; gap: 8px; color: var(--ink);
-            box-shadow: 0 6px 0 var(--ink); font-size: 16px;
-        }
-        .menu-card:hover { background: #fffdf3; border-color: var(--ink); box-shadow: 0 8px 0 var(--ink); transform: translateY(-2px); }
-        .menu-card:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
-        .menu-icon {
-            position: relative; width: 68px; height: 68px; border-radius: 20px; border: 3px solid var(--ink); display: grid; place-items: center;
-            box-shadow: inset 0 -7px 0 rgba(0,0,0,.18), 0 3px 0 rgba(43,27,74,.3);
-        }
-        .menu-icon::after { content: ''; position: absolute; left: 7px; top: 5px; width: 38%; height: 26%; border-radius: 999px; background: rgba(255,255,255,.55); }
-        .menu-icon svg { width: 52px; height: 52px; }
-        .tile-red { background: linear-gradient(160deg, #ff8a80, #e53935); } .tile-pink { background: linear-gradient(160deg, #ff9ecb, #d81b78); }
-        .tile-purple { background: linear-gradient(160deg, #c59bff, #7b3fe4); } .tile-orange { background: linear-gradient(160deg, #ffc46b, #f57c00); }
-        .tile-blue { background: linear-gradient(160deg, #7ec8ff, #1e7be0); } .tile-green { background: linear-gradient(160deg, #8ee88a, #2e9e3b); }
-        .tile-teal { background: linear-gradient(160deg, #7ee8df, #00897b); } .tile-indigo { background: linear-gradient(160deg, #9fa8ff, #3f51b5); }
-        .tile-gray { background: linear-gradient(160deg, #cfd8dc, #607d8b); }
-        .badge-count { border: 2px solid var(--ink); background: #ff1744; line-height: 18px; top: 6px; right: 8px; }
+        .menu-grid { grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        .menu-card { min-height: 96px; margin: 0; gap: 10px; background: #fff; color: var(--text); border: 1px solid var(--line); border-radius: 14px; box-shadow: none; font-family: inherit; font-size: 14px; font-weight: 500; }
+        .menu-card:hover { background: #F9FAFB; border-color: #C7D2FE; box-shadow: none; transform: none; filter: none; }
+        .menu-icon { width: 42px; height: 42px; border-radius: 12px; background: var(--soft); color: var(--accent); display: grid; place-items: center; }
+        .menu-icon svg { width: 24px; height: 24px; }
+        .badge-count { background: #EF4444; }
 
-        /* 패널·카드 */
-        .card, .stat, .record, .news-item, .stock-card, .notice-board, .login-form, .grade-card, .grant-panel, .access-bar, .synth-card, .detail-row {
-            border: 3px solid var(--ink); box-shadow: 0 5px 0 rgba(43,27,74,.85);
-        }
-        .card, .stat { background: #fff; }
-        .grade-card { background: linear-gradient(180deg, #fff3c4, #ffdd87); margin-bottom: 6px; }
-        .exp-bar { height: 18px; border: 3px solid var(--ink); background: #fff; }
-        .exp-fill { background: repeating-linear-gradient(45deg, #66dd55 0 10px, #4cc93f 10px 20px); }
-        .grade-badge { border: 2px solid var(--ink); }
-        .random-box-stage { border: 3px solid var(--ink); background: radial-gradient(circle at 50% 30%, #fff6c9, #c9a8ff); }
-        .random-box-icon { font-size: 68px; }
-        .rb-slot { border: 3px solid var(--ink); background: #fff; }
-        .synth-stage, .synth-preview { border: 3px solid var(--ink); }
-        .synth-card { background: #efe3ff; }
-        .table-scroll table, .table-container, table { border: 3px solid var(--ink); }
-        th { background: linear-gradient(180deg, #8f75ff, #6a45e0); color: #fff; border-color: var(--ink); }
-        td { border-color: rgba(43,27,74,.18); }
-        .table-container thead th { background: #6a45e0; color: #fff; }
-        .modal-overlay { background: rgba(25, 10, 60, .7); }
-        .modal-box { border: 4px solid var(--ink); box-shadow: 0 8px 0 var(--ink); background: var(--panel); }
+        .card, .stat, .record, .news-item, .stock-card, .notice-board, .login-form, .grade-card, .grant-panel, .synth-card, .detail-row { background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: none; }
+        .grade-card, .notice-board { background: #F9FAFB; }
+        .grant-panel { border-style: solid; }
+        .login-form { padding: 24px; }
+        .grade-badge { background: #F3F4F6; color: #374151; font-weight: 700; }
+        .grade-badge.grade-bronze { background: #F5E9DF; color: #8B5A2B; } .grade-badge.grade-silver { background: #EEF1F4; color: #475569; }
+        .grade-badge.grade-gold { background: #FEF3C7; color: #92400E; } .grade-badge.grade-diamond { background: #DBEAFE; color: #1D4ED8; }
+        .grade-badge.grade-emerald { background: #D1FAE5; color: #047857; } .grade-badge.grade-ruby { background: #FEE2E2; color: #B91C1C; }
+        .exp-bar { height: 8px; background: var(--line); box-shadow: none; }
+        .exp-fill { background: var(--accent); }
+        .random-box-stage { background: #F9FAFB; border: 1px solid var(--line); border-radius: 14px; box-shadow: none; }
+        .rb-slot, .synth-stage, .synth-preview { border: 1px solid var(--line); background: #fff; }
+        .synth-preview .chance { color: var(--accent); }
+        table { border: 1px solid var(--line); border-radius: 10px; font-size: 14px; }
+        th, td { border: none; border-bottom: 1px solid var(--line); padding: 10px; }
+        th, .table-container thead th { background: #F9FAFB; color: var(--sub); font-weight: 500; }
+        tr:last-child td { border-bottom: none; }
+        .table-container { border: 1px solid var(--line); border-radius: 10px; }
+        .table-container table { border: none; }
+        .modal-overlay { background: rgba(17,24,39,.5); }
+        .modal-box { border-radius: 16px; box-shadow: 0 20px 50px rgba(17,24,39,.25); }
+        .access-bar { border-width: 1px; border-radius: 14px; }
+        .access-bar.open { border-color: #A7F3D0; background: #ECFDF5; }
+        .access-bar.locked { border-color: #FECACA; background: #FEF2F2; }
+        #accessToggleBtn { background: #fff !important; color: var(--text); border-color: #D1D5DB; }
         #forcePwModal { z-index: 200; }
-        .login-form { background: #fff; border-radius: 26px; }
-        .login-emblem { align-self: center; margin-bottom: 4px; animation: coin-bounce 1.6s ease-in-out infinite; }
-        .login-emblem svg { width: 84px; height: 84px; }
-        @keyframes coin-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-        .notice-board { background: #fff3c4; }
-        @media (prefers-reduced-motion: reduce) { .login-emblem { animation: none; } }
         @media (max-width: 520px) {
-            body { padding: 8px; }
-            .container { padding: 12px; border-radius: 22px; }
-            .menu-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
-            .menu-card { min-height: 118px; }
+            body { padding: 0; background: #fff; }
+            .container { border: none; box-shadow: none; border-radius: 0; padding: 16px; }
+            .menu-grid { grid-template-columns: repeat(2, 1fr); }
         }
     </style>
 </head>
 <body>
 
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
-    <symbol id="i-bell" viewBox="0 0 64 64"><g stroke="#2b1b4a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M32 8c-10 0-16 8-16 18v10l-6 10h44l-6-10V26c0-10-6-18-16-18z" fill="#fff"/><path d="M26 50a6 6 0 0012 0z" fill="#ffd54f"/></g></symbol>
-    <symbol id="i-gift" viewBox="0 0 64 64"><g stroke="#2b1b4a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="12" y="28" width="40" height="26" rx="4" fill="#fff"/><rect x="8" y="20" width="48" height="12" rx="4" fill="#fff"/><rect x="28" y="20" width="8" height="34" fill="#ffd54f"/><path d="M32 20c-4-10-18-12-16-3 1 4 10 3 16 3zm0 0c4-10 18-12 16-3-1 4-10 3-16 3z" fill="#ffd54f"/></g></symbol>
-    <symbol id="i-dice" viewBox="0 0 64 64"><g stroke="#2b1b4a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="11" y="11" width="42" height="42" rx="11" fill="#fff"/><g fill="#2b1b4a" stroke="none"><circle cx="22" cy="22" r="4.5"/><circle cx="32" cy="32" r="4.5"/><circle cx="42" cy="42" r="4.5"/><circle cx="42" cy="22" r="4.5"/><circle cx="22" cy="42" r="4.5"/></g></g></symbol>
-    <symbol id="i-chest" viewBox="0 0 64 64"><g stroke="#2b1b4a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M10 28c0-10 8-16 22-16s22 6 22 16z" fill="#ffca28"/><rect x="10" y="28" width="44" height="24" rx="3" fill="#c98a3d"/><rect x="10" y="26" width="44" height="8" fill="#ffd54f"/><rect x="26" y="28" width="12" height="14" rx="3" fill="#fff"/></g></symbol>
-    <symbol id="i-bank" viewBox="0 0 64 64"><g stroke="#2b1b4a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M32 8L8 22h48z" fill="#fff"/><g fill="#fff"><rect x="14" y="27" width="8" height="19" rx="2"/><rect x="28" y="27" width="8" height="19" rx="2"/><rect x="42" y="27" width="8" height="19" rx="2"/></g><rect x="8" y="47" width="48" height="8" rx="3" fill="#ffd54f"/></g></symbol>
-    <symbol id="i-chart" viewBox="0 0 64 64"><g stroke="#2b1b4a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><g fill="#fff"><rect x="11" y="34" width="11" height="20" rx="3"/><rect x="27" y="25" width="11" height="29" rx="3"/><rect x="43" y="14" width="11" height="40" rx="3"/></g><path d="M10 26l15-12 10 5 15-12" fill="none" stroke="#ffd54f" stroke-width="6"/></g></symbol>
-    <symbol id="i-bag" viewBox="0 0 64 64"><g stroke="#2b1b4a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M22 18c0-13 20-13 20 0" fill="none" stroke-width="5"/><path d="M14 22c0-4 4-6 8-6h20c4 0 8 2 8 6l3 28c0 3-3 6-6 6H17c-3 0-6-3-6-6z" fill="#fff"/><rect x="20" y="34" width="24" height="14" rx="4" fill="#ffd54f"/></g></symbol>
-    <symbol id="i-user" viewBox="0 0 64 64"><g stroke="#2b1b4a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><circle cx="32" cy="22" r="13" fill="#fff"/><path d="M9 55c2-14 12-19 23-19s21 5 23 19z" fill="#fff"/></g></symbol>
-    <symbol id="i-horn" viewBox="0 0 64 64"><g stroke="#2b1b4a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M10 26v14h9l27 13V12L19 26z" fill="#fff"/><path d="M19 40l4 15h8l-3-12" fill="#ffd54f"/><path d="M52 24c4 4 4 14 0 18" fill="none" stroke="#fff" stroke-width="5"/></g></symbol>
-    <symbol id="i-ticket" viewBox="0 0 64 64"><g stroke="#2b1b4a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M8 18h48v10a5 5 0 000 10v10H8V38a5 5 0 000-10z" fill="#fff"/><path d="M32 24l3 7 7 1-5 5 2 7-7-4-7 4 2-7-5-5 7-1z" fill="#ffd54f"/></g></symbol>
-    <symbol id="i-coin" viewBox="0 0 64 64"><g stroke="#2b1b4a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><circle cx="32" cy="32" r="23" fill="#ffd54f"/><circle cx="32" cy="32" r="15" fill="#ffecb3"/><path d="M23 27h19M28 28v13M37 28v9c0 3 2 4 4 3" fill="none" stroke="#a66a00" stroke-width="4"/></g></symbol>
-    <symbol id="i-people" viewBox="0 0 64 64"><g stroke="#2b1b4a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><circle cx="22" cy="23" r="10" fill="#fff"/><circle cx="43" cy="25" r="8" fill="#ffd54f"/><path d="M6 52c1-13 8-17 16-17s15 4 16 17z" fill="#fff"/><path d="M36 52c0-9 3-15 9-15s12 4 13 15z" fill="#ffd54f"/></g></symbol>
-    <symbol id="i-lock" viewBox="0 0 64 64"><g stroke="#2b1b4a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M20 30v-8c0-16 24-16 24 0v8" fill="none" stroke-width="6"/><rect x="12" y="28" width="40" height="27" rx="7" fill="#ffd54f"/><circle cx="32" cy="40" r="5" fill="#2b1b4a" stroke="none"/><rect x="30" y="41" width="4" height="8" fill="#2b1b4a" stroke="none"/></g></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 21h4"/></g></symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="1.5"/><rect x="3" y="7" width="18" height="4" rx="1"/><path d="M12 7v14M12 7C10 2 4 4 7.5 7M12 7c2-5 8-3 4.5 0"/></g></symbol>
+    <symbol id="i-dice" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 8.5h.01M12 12h.01M15.5 15.5h.01M15.5 8.5h.01M8.5 15.5h.01"/></g></symbol>
+    <symbol id="i-chest" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11c0-4 3-6 8-6s8 2 8 6"/><rect x="4" y="11" width="16" height="9" rx="1.5"/><path d="M10 11v4h4v-4"/></g></symbol>
+    <symbol id="i-bank" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5z"/><path d="M6 11v6M12 11v6M18 11v6M3 20h18"/></g></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M7 15l4-5 3 3 5-6"/></g></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 8V6a3 3 0 016 0v2"/><path d="M5 9h14l-1 11H6z"/></g></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></g></symbol>
+    <symbol id="i-horn" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l9 5V5l-9 5z"/><path d="M19 9a4 4 0 010 6"/></g></symbol>
+    <symbol id="i-ticket" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v3a2 2 0 000 4v3H3v-3a2 2 0 000-4z"/><path d="M14 7v10" stroke-dasharray="2 2"/></g></symbol>
+    <symbol id="i-coin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 9h8M10 9v7M14 9v5c0 1.500.7 2 2 1.700"/></g></symbol>
+    <symbol id="i-people" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c.5-4 3-6 6.5-6s6 2 6.5 6"/><path d="M16 5a3.500 3.500 0 010 6.500M18 14.500c2 .8 3.200 2.700 3.500 5.500"/></g></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></g></symbol>
 </svg>
 
 <div class="container">
@@ -523,25 +503,24 @@
         <div id="userInfoDisplay" style="display: none;">
             <span id="welcomeMsg" style="font-weight: bold;"></span>
             <span id="headerGrade"></span>
-            <span id="piDisplayArea"><strong class="coin-pill"><svg class="coin-ico"><use href="#i-coin"/></svg><span id="currentPi"></span> π</strong></span>
+            <span id="piDisplayArea"><strong class="coin-pill"><span id="currentPi"></span> π</strong></span>
         </div>
         <div>
-            <button id="logoutBtn" style="display:none; background: #D84315; box-shadow: 0 3px 8px rgba(216,67,21,0.35);" onclick="logout()">로그아웃</button>
+            <button id="logoutBtn" style="display:none; background: #4F46E5; box-shadow: 0 3px 8px rgba(216,67,21,0.35);" onclick="logout()">로그아웃</button>
         </div>
     </div>
 
     <!-- 페이지 1: 로그인 화면 -->
     <div id="loginPage" class="page active">
         <div class="notice-board" id="noticeBoard">
-            <h3 style="margin: 0 0 8px 0;">📢 공지사항</h3>
+            <h3 style="margin: 0 0 8px 0;">공지사항</h3>
             <p id="noticeContent" style="margin: 0; white-space: pre-wrap;">불러오는 중...</p>
         </div>
         <div class="login-form">
-            <div class="login-emblem"><svg><use href="#i-coin"/></svg></div>
-            <h2 style="text-align: center; margin-bottom: 14px;">게임 시작</h2>
+            <h2 style="text-align: center; margin-bottom: 14px;">로그인</h2>
             <input type="text" id="loginId" placeholder="아이디" autocomplete="off">
             <input type="password" id="loginPw" placeholder="비밀번호" autocomplete="off">
-            <button onclick="login()">▶ 접속하기</button>
+            <button onclick="login()">접속하기</button>
         </div>
     </div>
 
@@ -552,24 +531,24 @@
         <div id="stu-main" class="section active">
             <div id="myGradeCard" class="grade-card"></div>
             <div class="menu-grid">
-                <button class="menu-card" onclick="openStudentSection('notices')"><span class="menu-icon tile-red"><svg><use href="#i-bell"/></svg></span>알림<span class="badge-count" id="noticeBadge"></span></button>
-                <button class="menu-card" onclick="openStudentSection('shop')"><span class="menu-icon tile-pink"><svg><use href="#i-gift"/></svg></span>쿠폰 상점</button>
-                <button class="menu-card" onclick="openStudentSection('lotto')"><span class="menu-icon tile-purple"><svg><use href="#i-dice"/></svg></span>로또</button>
-                <button class="menu-card" onclick="openStudentSection('randombox')"><span class="menu-icon tile-orange"><svg><use href="#i-chest"/></svg></span>랜덤상자</button>
-                <button class="menu-card" onclick="openStudentSection('bank')"><span class="menu-icon tile-blue"><svg><use href="#i-bank"/></svg></span>은행</button>
-                <button class="menu-card" onclick="openStudentSection('stock')"><span class="menu-icon tile-green"><svg><use href="#i-chart"/></svg></span>주식</button>
-                <button class="menu-card" onclick="openStudentSection('inventory')"><span class="menu-icon tile-teal"><svg><use href="#i-bag"/></svg></span>내 인벤토리</button>
-                <button class="menu-card" onclick="openStudentSection('myinfo')"><span class="menu-icon tile-indigo"><svg><use href="#i-user"/></svg></span>내 정보</button>
+                <button class="menu-card" onclick="openStudentSection('notices')"><span class="menu-icon"><svg><use href="#i-bell"/></svg></span>알림<span class="badge-count" id="noticeBadge"></span></button>
+                <button class="menu-card" onclick="openStudentSection('shop')"><span class="menu-icon"><svg><use href="#i-gift"/></svg></span>쿠폰 상점</button>
+                <button class="menu-card" onclick="openStudentSection('lotto')"><span class="menu-icon"><svg><use href="#i-dice"/></svg></span>로또</button>
+                <button class="menu-card" onclick="openStudentSection('randombox')"><span class="menu-icon"><svg><use href="#i-chest"/></svg></span>랜덤상자</button>
+                <button class="menu-card" onclick="openStudentSection('bank')"><span class="menu-icon"><svg><use href="#i-bank"/></svg></span>은행</button>
+                <button class="menu-card" onclick="openStudentSection('stock')"><span class="menu-icon"><svg><use href="#i-chart"/></svg></span>주식</button>
+                <button class="menu-card" onclick="openStudentSection('inventory')"><span class="menu-icon"><svg><use href="#i-bag"/></svg></span>내 인벤토리</button>
+                <button class="menu-card" onclick="openStudentSection('myinfo')"><span class="menu-icon"><svg><use href="#i-user"/></svg></span>내 정보</button>
             </div>
         </div>
 
         <!-- 쿠폰 상점 -->
         <div id="stu-shop" class="section">
             <div class="section-bar">
-                <button class="back-btn" onclick="openStudentSection('main')">← 메인으로</button>
-                <button class="small-btn" onclick="refreshStudentData()">🔄 새로고침</button>
+                <button class="back-btn" onclick="openStudentSection('main')">← 메인</button>
+                <button class="small-btn" onclick="refreshStudentData()">새로고침</button>
             </div>
-            <h3>🎁 쿠폰 상점</h3>
+            <h3>쿠폰 상점</h3>
             <div id="shopBenefitInfo"></div>
             <div class="table-scroll">
                 <table>
@@ -584,10 +563,10 @@
         <!-- 로또 -->
         <div id="stu-lotto" class="section">
             <div class="section-bar">
-                <button class="back-btn" onclick="openStudentSection('main')">← 메인으로</button>
-                <button class="small-btn" onclick="refreshStudentData()">🔄 새로고침</button>
+                <button class="back-btn" onclick="openStudentSection('main')">← 메인</button>
+                <button class="small-btn" onclick="refreshStudentData()">새로고침</button>
             </div>
-            <h3>🎲 학급 로또 (장당 <span id="lottoPriceLabel">4</span> π)</h3>
+            <h3>학급 로또 (장당 <span id="lottoPriceLabel">4</span> π)</h3>
             <div id="lottoRewardInfo" style="margin: 15px 0;"></div>
             <div id="myLottoResult" style="margin: 15px 0;"></div>
             <p style="font-size: 14px; color: #555;">1~<span id="lottoMaxHint"></span> 사이의 숫자 5개를 쉼표(,)로 구분하여 입력 (주 최대 15장) · 로또를 사면 경험치 +4<br>
@@ -595,21 +574,21 @@
             <input type="text" id="lottoNumbersInput" placeholder="예: 3, 9, 14, 20, 24" style="width: 250px;">
             <input type="number" id="lottoBonusInput" min="1" max="10" placeholder="보너스" style="width: 90px;">
             <button onclick="buyLotto()">구매하기</button>
-            <div style="margin-top: 14px; padding: 12px 14px; background: #fff3e0; border-radius: 14px;">
+            <div style="margin-top: 14px; padding: 12px 14px; background: #F7F8FA; border-radius: 14px;">
                 <b>🎲 자동 선택</b> <span style="font-size: 14px; color: #555;">번호와 보너스를 컴퓨터가 알아서 골라 줘요.</span><br>
                 <input type="number" id="lottoAutoCount" min="1" max="15" value="1" style="width: 70px; margin-top: 8px;"> 장
                 <button onclick="buyLottoAuto()">자동으로 구매하기</button>
             </div>
-            <div id="myLottoList" style="margin-top: 15px; background: #FFF8F0; padding: 15px; border-radius: 16px; font-size: 14px; box-shadow: inset 0 2px 6px rgba(230,81,0,0.06);"></div>
+            <div id="myLottoList" style="margin-top: 15px; background: #F7F8FA; padding: 15px; border-radius: 16px; font-size: 14px; box-shadow: inset 0 2px 6px rgba(17,24,39,.08);"></div>
         </div>
 
         <!-- 랜덤상자 -->
         <div id="stu-randombox" class="section">
             <div class="section-bar">
-                <button class="back-btn" onclick="openStudentSection('main')">← 메인으로</button>
-                <button class="small-btn" onclick="refreshStudentData()">🔄 새로고침</button>
+                <button class="back-btn" onclick="openStudentSection('main')">← 메인</button>
+                <button class="small-btn" onclick="refreshStudentData()">새로고침</button>
             </div>
-            <h3>🎰 랜덤상자 (<span id="randomBoxPriceLabel">3</span> π)</h3>
+            <h3>랜덤상자 (<span id="randomBoxPriceLabel">3</span> π)</h3>
             <p style="font-size: 14px; color: #555;">무엇이 나올지는 아무도 몰라요! 운이 좋으면 대박이 터질 수도 있어요.</p>
             <div class="random-box-stage" id="randomBoxStage">
                 <div class="random-box-icon" id="randomBoxIcon">🎁</div>
@@ -621,11 +600,11 @@
             <button id="randomBoxBtn" onclick="buyRandomBox()">랜덤상자 열기 (3 π)</button>
             <button id="randomBox5Btn" onclick="buyRandomBox5()">5개 한 번에 열기 (15 π)</button>
             <button id="randomBox10Btn" onclick="buyRandomBox10()">10개 한 번에 열기 (30 π)</button>
-            <button class="small-btn" style="background-color: #FFCC80;" onclick="toggleRandomBoxProbs()">확률표 보기</button>
+            <button class="small-btn" style="background-color: #E5E7EB;" onclick="toggleRandomBoxProbs()">확률표 보기</button>
             <div id="randomBoxProbTable" style="display: none; margin-top: 12px;"></div>
 
             <div class="synth-card">
-                <h3>⚗️ 쿠폰 합성</h3>
+                <h3>쿠폰 합성</h3>
                 <ul class="synth-rules" id="synthRules"></ul>
                 <div id="synthList"></div>
                 <div class="synth-preview" id="synthPreview"></div>
@@ -640,15 +619,15 @@
         <!-- 은행 -->
         <div id="stu-bank" class="section">
             <div class="section-bar">
-                <button class="back-btn" onclick="openStudentSection('main')">← 메인으로</button>
-                <button class="small-btn" onclick="refreshStudentData()">🔄 새로고침</button>
+                <button class="back-btn" onclick="openStudentSection('main')">← 메인</button>
+                <button class="small-btn" onclick="refreshStudentData()">새로고침</button>
             </div>
-            <h3>🏦 학급 은행</h3>
+            <h3>학급 은행</h3>
             <div class="tab-bar">
-                <button class="tab-btn active" data-tab="loan" onclick="openBankTab('loan')">💸 대출</button>
-                <button class="tab-btn" data-tab="savings" onclick="openBankTab('savings')">🐷 적금</button>
-                <button class="tab-btn" data-tab="transfer" onclick="openBankTab('transfer')">📤 송금</button>
-                <button class="tab-btn" data-tab="history" onclick="openBankTab('history')">🧾 거래 내역</button>
+                <button class="tab-btn active" data-tab="loan" onclick="openBankTab('loan')">대출</button>
+                <button class="tab-btn" data-tab="savings" onclick="openBankTab('savings')">적금</button>
+                <button class="tab-btn" data-tab="transfer" onclick="openBankTab('transfer')">송금</button>
+                <button class="tab-btn" data-tab="history" onclick="openBankTab('history')">거래 내역</button>
             </div>
             <div id="bankTab-loan" class="bank-tab"></div>
             <div id="bankTab-savings" class="bank-tab" hidden></div>
@@ -659,10 +638,10 @@
         <!-- 알림 -->
         <div id="stu-notices" class="section">
             <div class="section-bar">
-                <button class="back-btn" onclick="openStudentSection('main')">← 메인으로</button>
-                <button class="small-btn" onclick="refreshStudentData()">🔄 새로고침</button>
+                <button class="back-btn" onclick="openStudentSection('main')">← 메인</button>
+                <button class="small-btn" onclick="refreshStudentData()">새로고침</button>
             </div>
-            <h3>🔔 알림</h3>
+            <h3>알림</h3>
             <p class="muted">로또 당첨, 입금, 파이 지급·차감, 적금 만기, 배당금, 환불 소식이 여기에 쌓여요. (최근 10개까지 보관)</p>
             <div id="noticeList"></div>
         </div>
@@ -670,34 +649,34 @@
         <!-- 주식 -->
         <div id="stu-stock" class="section">
             <div class="section-bar">
-                <button class="back-btn" onclick="openStudentSection('main')">← 메인으로</button>
-                <button class="small-btn" onclick="refreshStudentData()">🔄 새로고침</button>
+                <button class="back-btn" onclick="openStudentSection('main')">← 메인</button>
+                <button class="small-btn" onclick="refreshStudentData()">새로고침</button>
             </div>
-            <h3>📈 학급 주식</h3>
+            <h3>학급 주식</h3>
             <div id="stockSummary"></div>
             <div class="stock-toolbar">
-                <button class="filter-btn stock-view-btn" data-view="chart" onclick="setStockView('chart')">📈 그래프</button>
-                <button class="filter-btn stock-view-btn" data-view="table" onclick="setStockView('table')">📋 표</button>
+                <button class="filter-btn stock-view-btn" data-view="chart" onclick="setStockView('chart')">그래프</button>
+                <button class="filter-btn stock-view-btn" data-view="table" onclick="setStockView('table')">표</button>
                 <span class="toolbar-divider"></span>
                 <button class="filter-btn stock-range-btn" data-range="24" onclick="setStockRange(24)">24시간</button>
                 <button class="filter-btn stock-range-btn" data-range="168" onclick="setStockRange(168)">7일</button>
             </div>
             <div id="stockBoard"></div>
 
-            <h4 style="margin: 20px 0 8px;">📊 지난주 학생 거래 결과</h4>
+            <h4 style="margin: 20px 0 8px;">지난주 학생 거래 결과</h4>
             <div id="stockFlow"></div>
 
-            <h4 style="margin: 20px 0 8px;">🤝 기업 관계</h4>
+            <h4 style="margin: 20px 0 8px;">기업 관계</h4>
             <div id="stockContracts"></div>
 
-            <h4 style="margin: 20px 0 8px;">📰 경제 뉴스</h4>
+            <h4 style="margin: 20px 0 8px;">경제 뉴스</h4>
             <div id="stockNews"></div>
 
-            <h4 style="margin: 20px 0 8px;">🧾 내 주식 거래 내역</h4>
+            <h4 style="margin: 20px 0 8px;">내 주식 거래 내역</h4>
             <div id="stockMyTrades"></div>
 
             <div class="card" style="margin-top: 16px;">
-                <h4>📘 주식 규칙</h4>
+                <h4>주식 규칙</h4>
                 <ul class="rule-list">
                     <li>1시간마다 네 회사의 경제 뉴스가 하나씩 나오고, 좋은 뉴스면 주가가 오르고 나쁜 뉴스면 내려가요.</li>
                     <li>계약을 맺은 회사끼리는 한 회사의 소식에 함께 영향을 받아요.</li>
@@ -714,24 +693,24 @@
         <!-- 인벤토리 -->
         <div id="stu-inventory" class="section">
             <div class="section-bar">
-                <button class="back-btn" onclick="openStudentSection('main')">← 메인으로</button>
-                <button class="small-btn" onclick="refreshStudentData()">🔄 새로고침</button>
+                <button class="back-btn" onclick="openStudentSection('main')">← 메인</button>
+                <button class="small-btn" onclick="refreshStudentData()">새로고침</button>
             </div>
-            <h3>🎒 내 인벤토리</h3>
+            <h3>내 인벤토리</h3>
             <ul id="inventoryList" style="list-style-type: none; padding-left: 0;"></ul>
         </div>
 
         <!-- 내 정보 -->
         <div id="stu-myinfo" class="section">
             <div class="section-bar">
-                <button class="back-btn" onclick="openStudentSection('main')">← 메인으로</button>
-                <button class="small-btn" onclick="refreshStudentData()">🔄 새로고침</button>
+                <button class="back-btn" onclick="openStudentSection('main')">← 메인</button>
+                <button class="small-btn" onclick="refreshStudentData()">새로고침</button>
             </div>
-            <h3>👤 내 정보</h3>
+            <h3>내 정보</h3>
             <div id="myInfoContent"></div>
 
-            <h3 style="margin-top: 24px;">🔒 비밀번호 변경</h3>
-            <div style="display: flex; flex-direction: column; max-width: 280px; background: #FFF8F0; padding: 15px; border-radius: 16px; box-shadow: inset 0 2px 6px rgba(230,81,0,0.06);">
+            <h3 style="margin-top: 24px;">비밀번호 변경</h3>
+            <div style="display: flex; flex-direction: column; max-width: 280px; background: #F7F8FA; padding: 15px; border-radius: 16px; box-shadow: inset 0 2px 6px rgba(17,24,39,.08);">
                 <input type="password" id="currentPwInput" placeholder="현재 비밀번호">
                 <input type="password" id="newPwInput" placeholder="새 비밀번호">
                 <input type="password" id="confirmPwInput" placeholder="새 비밀번호 확인">
@@ -751,25 +730,25 @@
                 <button id="accessToggleBtn" class="admin-btn" onclick="toggleSiteAccess()" disabled>…</button>
             </div>
             <div class="menu-grid">
-                <button class="menu-card" data-section="notice" onclick="openAdminSection('notice')"><span class="menu-icon tile-red"><svg><use href="#i-horn"/></svg></span>공지사항</button>
-                <button class="menu-card" data-section="usage" onclick="openAdminSection('usage')"><span class="menu-icon tile-pink"><svg><use href="#i-ticket"/></svg></span>쿠폰 사용 요청<span class="badge-count" id="usageBadge"></span></button>
-                <button class="menu-card" data-section="grant" onclick="openAdminSection('grant')"><span class="menu-icon tile-orange"><svg><use href="#i-coin"/></svg></span>파이 지급 / 차감</button>
-                <button class="menu-card" data-section="lotto" onclick="openAdminSection('lotto')"><span class="menu-icon tile-purple"><svg><use href="#i-dice"/></svg></span>로또 관리</button>
-                <button class="menu-card" data-section="bank" onclick="openAdminSection('bank')"><span class="menu-icon tile-blue"><svg><use href="#i-bank"/></svg></span>은행 관리<span class="badge-count" id="bankBadge"></span></button>
-                <button class="menu-card" data-section="students" onclick="openAdminSection('students')"><span class="menu-icon tile-teal"><svg><use href="#i-people"/></svg></span>학생 현황</button>
-                <button class="menu-card" data-section="stock" onclick="openAdminSection('stock')"><span class="menu-icon tile-green"><svg><use href="#i-chart"/></svg></span>주식 관리</button>
-                <button class="menu-card" data-section="shop" onclick="openAdminSection('shop')"><span class="menu-icon tile-indigo"><svg><use href="#i-ticket"/></svg></span>쿠폰 가격</button>
-                <button class="menu-card" data-section="password" onclick="openAdminSection('password')"><span class="menu-icon tile-gray"><svg><use href="#i-lock"/></svg></span>비밀번호 · 계정</button>
+                <button class="menu-card" data-section="notice" onclick="openAdminSection('notice')"><span class="menu-icon"><svg><use href="#i-horn"/></svg></span>공지사항</button>
+                <button class="menu-card" data-section="usage" onclick="openAdminSection('usage')"><span class="menu-icon"><svg><use href="#i-ticket"/></svg></span>쿠폰 사용 요청<span class="badge-count" id="usageBadge"></span></button>
+                <button class="menu-card" data-section="grant" onclick="openAdminSection('grant')"><span class="menu-icon"><svg><use href="#i-coin"/></svg></span>파이 지급 / 차감</button>
+                <button class="menu-card" data-section="lotto" onclick="openAdminSection('lotto')"><span class="menu-icon"><svg><use href="#i-dice"/></svg></span>로또 관리</button>
+                <button class="menu-card" data-section="bank" onclick="openAdminSection('bank')"><span class="menu-icon"><svg><use href="#i-bank"/></svg></span>은행 관리<span class="badge-count" id="bankBadge"></span></button>
+                <button class="menu-card" data-section="students" onclick="openAdminSection('students')"><span class="menu-icon"><svg><use href="#i-people"/></svg></span>학생 현황</button>
+                <button class="menu-card" data-section="stock" onclick="openAdminSection('stock')"><span class="menu-icon"><svg><use href="#i-chart"/></svg></span>주식 관리</button>
+                <button class="menu-card" data-section="shop" onclick="openAdminSection('shop')"><span class="menu-icon"><svg><use href="#i-ticket"/></svg></span>쿠폰 가격</button>
+                <button class="menu-card" data-section="password" onclick="openAdminSection('password')"><span class="menu-icon"><svg><use href="#i-lock"/></svg></span>비밀번호 · 계정</button>
             </div>
         </div>
 
         <!-- 공지사항 관리 -->
         <div id="adm-notice" class="section">
             <div class="section-bar">
-                <button class="back-btn" onclick="openAdminSection('main')">← 메인으로</button>
-                <button class="small-btn" onclick="refreshAdminData()">🔄 새로고침</button>
+                <button class="back-btn" onclick="openAdminSection('main')">← 메인</button>
+                <button class="small-btn" onclick="refreshAdminData()">새로고침</button>
             </div>
-            <h3>📢 공지사항 관리</h3>
+            <h3>공지사항 관리</h3>
             <textarea id="noticeInput" rows="10" style="width: 100%; resize: vertical;" placeholder="학생들에게 보여줄 공지사항을 입력하세요."></textarea>
             <button class="admin-btn" onclick="saveNotice()">공지사항 저장</button>
         </div>
@@ -777,30 +756,30 @@
         <!-- 쿠폰 사용 요청 -->
         <div id="adm-usage" class="section">
             <div class="section-bar">
-                <button class="back-btn" onclick="openAdminSection('main')">← 메인으로</button>
-                <button class="small-btn" onclick="refreshAdminData()">🔄 새로고침</button>
+                <button class="back-btn" onclick="openAdminSection('main')">← 메인</button>
+                <button class="small-btn" onclick="refreshAdminData()">새로고침</button>
             </div>
-            <h3>🔔 쿠폰 사용 확인 요청</h3>
+            <h3>쿠폰 사용 확인 요청</h3>
             <div id="usageRequestList"></div>
         </div>
 
         <!-- 파이 지급 / 차감 -->
         <div id="adm-grant" class="section">
             <div class="section-bar">
-                <button class="back-btn" onclick="openAdminSection('main')">← 메인으로</button>
-                <button class="small-btn" onclick="refreshAdminData()">🔄 새로고침</button>
+                <button class="back-btn" onclick="openAdminSection('main')">← 메인</button>
+                <button class="small-btn" onclick="refreshAdminData()">새로고침</button>
             </div>
-            <h3>💰 파이 지급 / 차감</h3>
+            <h3>파이 지급 / 차감</h3>
             <p class="muted">① 사유 버튼을 누르고 → ② 학생을 선택한 뒤 → ③ 적용 버튼을 눌러주세요.</p>
 
-            <h4 style="margin: 12px 0 8px;">➕ 지급 목록</h4>
+            <h4 style="margin: 12px 0 8px;">지급 목록</h4>
             <div id="rewardReasonGrid" class="reason-grid"></div>
 
-            <h4 style="margin: 12px 0 8px;">➖ 감소 목록</h4>
+            <h4 style="margin: 12px 0 8px;">감소 목록</h4>
             <div id="penaltyReasonGrid" class="reason-grid"></div>
 
             <div class="card" style="margin-top: 6px;">
-                <h4>✏️ 직접 입력</h4>
+                <h4>직접 입력</h4>
                 <div class="form-row">
                     <input type="text" id="customPiLabel" placeholder="사유 (선택)" style="width: 150px;">
                     <input type="number" id="customPiAmount" placeholder="±금액">
@@ -824,32 +803,32 @@
         <!-- 로또 관리 -->
         <div id="adm-lotto" class="section">
             <div class="section-bar">
-                <button class="back-btn" onclick="openAdminSection('main')">← 메인으로</button>
-                <button class="small-btn" onclick="refreshAdminData()">🔄 새로고침</button>
+                <button class="back-btn" onclick="openAdminSection('main')">← 메인</button>
+                <button class="small-btn" onclick="refreshAdminData()">새로고침</button>
             </div>
-            <h3>🎲 로또 추첨 및 정산</h3>
-            <p>현재 누적 상금(Pot): <strong id="adminPot" style="color: #ff5722; font-size: 1.2em;">0</strong> π
+            <h3>로또 추첨 및 정산</h3>
+            <p>현재 누적 상금(Pot): <strong id="adminPot" style="color: #4F46E5; font-size: 1.2em;">0</strong> π
             <span style="font-size: 13px; color: #888;">(이월금 <span id="adminRollover">0</span> π 포함)</span></p>
             <p class="muted">기본 당첨금: 1등 <span id="adminBasePrize1"></span>π · 2등 <span id="adminBasePrize2"></span>π (상금 Pot 분배와 별도로 지급)</p>
             당첨 번호 입력:
             <input type="text" id="winningNumbersInput" placeholder="당첨 번호 5개 (쉼표로 구분)" style="width: 250px;">
             <input type="number" id="winningBonusInput" min="1" max="10" placeholder="보너스" style="width: 90px;">
-            <button class="admin-btn" style="background-color: #ff5722;" onclick="drawLotto()">추첨 실행</button>
-            <div id="lottoResultArea" style="margin-top: 20px; padding: 15px; background-color: #fff3e0; border-radius: 16px; box-shadow: 0 4px 12px rgba(230,81,0,0.1); display: none;"></div>
+            <button class="admin-btn" style="background-color: #4F46E5;" onclick="drawLotto()">추첨 실행</button>
+            <div id="lottoResultArea" style="margin-top: 20px; padding: 15px; background-color: #F7F8FA; border-radius: 16px; box-shadow: 0 4px 12px rgba(17,24,39,.08); display: none;"></div>
         </div>
 
         <!-- 은행 관리 -->
         <div id="adm-bank" class="section">
             <div class="section-bar">
-                <button class="back-btn" onclick="openAdminSection('main')">← 메인으로</button>
-                <button class="small-btn" onclick="refreshAdminData()">🔄 새로고침</button>
+                <button class="back-btn" onclick="openAdminSection('main')">← 메인</button>
+                <button class="small-btn" onclick="refreshAdminData()">새로고침</button>
             </div>
-            <h3>🏦 은행 관리</h3>
+            <h3>은행 관리</h3>
             <div class="tab-bar">
-                <button class="tab-btn active" data-tab="loans" onclick="openAdminBankTab('loans')">💸 대출 관리</button>
-                <button class="tab-btn" data-tab="savings" onclick="openAdminBankTab('savings')">🐷 적금 관리</button>
-                <button class="tab-btn" data-tab="grades" onclick="openAdminBankTab('grades')">🏅 회원등급 관리</button>
-                <button class="tab-btn" data-tab="alerts" onclick="openAdminBankTab('alerts')">🔔 알림<span class="badge-count" id="alertTabBadge"></span></button>
+                <button class="tab-btn active" data-tab="loans" onclick="openAdminBankTab('loans')">대출 관리</button>
+                <button class="tab-btn" data-tab="savings" onclick="openAdminBankTab('savings')">적금 관리</button>
+                <button class="tab-btn" data-tab="grades" onclick="openAdminBankTab('grades')">회원등급 관리</button>
+                <button class="tab-btn" data-tab="alerts" onclick="openAdminBankTab('alerts')">알림<span class="badge-count" id="alertTabBadge"></span></button>
             </div>
             <div id="adminBankContent"></div>
         </div>
@@ -857,35 +836,35 @@
         <!-- 주식 관리 -->
         <div id="adm-stock" class="section">
             <div class="section-bar">
-                <button class="back-btn" onclick="openAdminSection('main')">← 메인으로</button>
-                <button class="small-btn" onclick="refreshAdminData()">🔄 새로고침</button>
+                <button class="back-btn" onclick="openAdminSection('main')">← 메인</button>
+                <button class="small-btn" onclick="refreshAdminData()">새로고침</button>
             </div>
-            <h3>📈 주식 관리</h3>
+            <h3>주식 관리</h3>
             <div id="adminStockContent"></div>
         </div>
 
         <!-- 비밀번호 (내 비밀번호 / 관리자는 다른 계정도) -->
         <div id="adm-password" class="section">
             <div class="section-bar">
-                <button class="back-btn" onclick="openAdminSection('main')">← 메인으로</button>
+                <button class="back-btn" onclick="openAdminSection('main')">← 메인</button>
             </div>
-            <h3>🔒 내 비밀번호 바꾸기</h3>
-            <div style="display: flex; flex-direction: column; max-width: 280px; background: #FFF8F0; padding: 15px; border-radius: 16px;">
+            <h3>내 비밀번호 바꾸기</h3>
+            <div style="display: flex; flex-direction: column; max-width: 280px; background: #F7F8FA; padding: 15px; border-radius: 16px;">
                 <input type="password" id="staffCurrentPw" placeholder="현재 비밀번호" autocomplete="current-password">
                 <input type="password" id="staffNewPw" placeholder="새 비밀번호" autocomplete="new-password">
                 <input type="password" id="staffConfirmPw" placeholder="새 비밀번호 확인" autocomplete="new-password">
                 <button onclick="changeStaffPassword()" style="margin-top: 8px;">비밀번호 변경</button>
             </div>
             <div id="otherPwBox" hidden>
-                <h3 style="margin-top: 24px;">🔑 다른 계정 비밀번호 바꾸기</h3>
+                <h3 style="margin-top: 24px;">다른 계정 비밀번호 바꾸기</h3>
                 <p style="font-size:14px; color:#666; margin-top:0;">도용된 학생이나 매니저 계정의 비밀번호를 새로 정해 주세요. 새 비밀번호는 그 사람에게 직접 알려 주세요.</p>
-                <div style="display: flex; flex-direction: column; max-width: 280px; background: #FFF8F0; padding: 15px; border-radius: 16px;">
+                <div style="display: flex; flex-direction: column; max-width: 280px; background: #F7F8FA; padding: 15px; border-radius: 16px;">
                     <select id="otherPwAccount"></select>
                     <input type="text" id="otherPwNew" placeholder="새 비밀번호" autocomplete="off">
                     <button onclick="setOtherPassword()" style="margin-top: 8px;">이 계정 비밀번호 바꾸기</button>
                 </div>
 
-                <h3 style="margin-top: 24px;">🚫 계정 정지</h3>
+                <h3 style="margin-top: 24px;">계정 정지</h3>
                 <p style="font-size:14px; color:#666; margin-top:0;">정지된 계정은 학생 접속이 켜져 있어도 로그인할 수 없어요. 해제하기 전까지 계속 정지돼요.</p>
                 <div style="display: flex; flex-direction: column; max-width: 280px; background: #FFEBEE; padding: 15px; border-radius: 16px;">
                     <select id="banAccount"></select>
@@ -899,10 +878,10 @@
         <!-- 학생 현황 -->
         <div id="adm-shop" class="section">
             <div class="section-bar">
-                <button class="back-btn" onclick="openAdminSection('main')">← 메인으로</button>
-                <button class="small-btn" onclick="refreshAdminData()">🔄 새로고침</button>
+                <button class="back-btn" onclick="openAdminSection('main')">← 메인</button>
+                <button class="small-btn" onclick="refreshAdminData()">새로고침</button>
             </div>
-            <h3>🎫 쿠폰 가격</h3>
+            <h3>쿠폰 가격</h3>
             <p style="font-size:14px; color:#666; margin-top:0;">
                 상점에 보이는 기본 가격이에요. 다이아·에메랄드 등급 할인은 여기서 정한 가격에서 따로 빠집니다.<br>
                 쿠폰을 살 때 오르는 경험치도 이 가격만큼이에요. 0π로 두면 공짜가 됩니다.
@@ -910,7 +889,7 @@
             <div id="adminShopContent"></div>
             <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;">
                 <button class="admin-btn" onclick="saveCouponPrices()">가격 저장</button>
-                <button class="admin-btn" style="background-color:#8d6e63;" onclick="resetCouponPrices()">처음 가격으로</button>
+                <button class="admin-btn" style="background-color:#6B7280;" onclick="resetCouponPrices()">처음 가격으로</button>
             </div>
             <p style="font-size:13px; color:#888;">
                 ⚠️ 가격을 바꾸면, 학생이 이미 산 쿠폰을 환불할 때도 <b>바뀐 가격</b>으로 돌려줍니다.
@@ -919,10 +898,10 @@
 
         <div id="adm-students" class="section">
             <div class="section-bar">
-                <button class="back-btn" onclick="openAdminSection('main')">← 메인으로</button>
-                <button class="small-btn" onclick="refreshAdminData()">🔄 새로고침</button>
+                <button class="back-btn" onclick="openAdminSection('main')">← 메인</button>
+                <button class="small-btn" onclick="refreshAdminData()">새로고침</button>
             </div>
-            <h3>📊 전체 학생 현황표</h3>
+            <h3>전체 학생 현황표</h3>
             <p class="muted">학생을 누르면 쿠폰·로또·은행 세부 내용을 볼 수 있어요.</p>
             <div class="table-container">
                 <table>
@@ -966,16 +945,16 @@
         </div>
         <div id="studentDetailSummary" class="card"></div>
 
-        <h4 style="margin-bottom: 8px;">🎁 보유 쿠폰</h4>
+        <h4 style="margin-bottom: 8px;">보유 쿠폰</h4>
         <ul id="studentDetailCoupons" style="list-style: none; padding-left: 0; margin-top: 0;"></ul>
 
-        <h4 style="margin-bottom: 8px;">🎲 이번 주 로또</h4>
+        <h4 style="margin-bottom: 8px;">이번 주 로또</h4>
         <ul id="studentDetailLotto" style="list-style: none; padding-left: 0; margin-top: 0;"></ul>
 
-        <h4 style="margin-bottom: 8px;">🏦 은행</h4>
+        <h4 style="margin-bottom: 8px;">은행</h4>
         <div id="studentDetailBank"></div>
 
-        <h4 style="margin-bottom: 8px;">📈 주식</h4>
+        <h4 style="margin-bottom: 8px;">주식</h4>
         <div id="studentDetailStock"></div>
     </div>
 </div>
@@ -1712,7 +1691,7 @@
     // 저장할 때마다 '누가·언제·어떤 버전으로' 저장했는지 남김.
     // 되돌린 내용이 또 사라졌을 때, 예전 코드를 쓰는 기기가 덮어썼는지 바로 알 수 있음
     // (예전 코드는 이 값을 남기지 않으므로, lastSave 가 없거나 시각이 뒤로 가면 예전 기기가 범인)
-    const APP_VERSION = '2026-12-29-season2';
+    const APP_VERSION = '2026-12-29-clean-ui';
     // 서버가 이 번호로 예전 화면을 가려낸다. functions/api/data.js 의 MIN_CLIENT_BUILD 와 맞춰야 함
     const APP_BUILD = 35;
 
@@ -2970,7 +2949,7 @@
             const failLost = pct((1 - plan.chance) * (plan.lower ? 1 - SYNTH_FAIL_LOWER : 1));
             preview.innerHTML = `넣은 쿠폰 ${plan.count}장 (값 ${plan.value}π) → 목표: <b>${esc(plan.target.name)}</b> (${couponBasePrice(plan.target)}π)<br>
                 성공 확률 <span class="chance">${pct(plan.chance)}%</span><br>
-                <span style="font-size:13px; color:#6d4c41;">실패하면: ${failLower ? failLower + ' · ' : ''}모두 사라짐 ${failLost}%</span>`;
+                <span style="font-size:13px; color:#374151;">실패하면: ${failLower ? failLower + ' · ' : ''}모두 사라짐 ${failLost}%</span>`;
         }
         document.getElementById('synthBtn').disabled = !!plan.error || plan.count === 0;
     }
@@ -3169,15 +3148,15 @@
             { match: '2개 일치', rank: '4등', reward: '간식 교환권' }
         ];
 
-        let html = `<div style="background: linear-gradient(135deg, #FFE0B2 0%, #FFD599 100%); border-radius:16px; padding:16px; box-shadow: 0 4px 12px rgba(230,81,0,0.1);">`;
-        html += `<p style="margin:0 0 12px 0; font-size:14px;">🏆 현재 누적 상금(Pot): <b style="color:#E65100; font-size:1.1em;">${totalPot} π</b></p>`;
-        html += `<p style="margin:-6px 0 12px 0; font-size:13px; color:#6d4c41;">번호 5개에 <b>보너스 번호</b>가 맞으면 맞힌 개수가 1개 더 늘어나요. (보너스는 1~${LOTTO_BONUS_MAX})</p>`;
+        let html = `<div style="background: linear-gradient(135deg, #E5E7EB 0%, #E5E7EB 100%); border-radius:16px; padding:16px; box-shadow: 0 4px 12px rgba(17,24,39,.08);">`;
+        html += `<p style="margin:0 0 12px 0; font-size:14px;">🏆 현재 누적 상금(Pot): <b style="color:#4F46E5; font-size:1.1em;">${totalPot} π</b></p>`;
+        html += `<p style="margin:-6px 0 12px 0; font-size:13px; color:#374151;">번호 5개에 <b>보너스 번호</b>가 맞으면 맞힌 개수가 1개 더 늘어나요. (보너스는 1~${LOTTO_BONUS_MAX})</p>`;
         html += `<div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap:10px;">`;
         cards.forEach(c => {
             html += `
-                <div style="background:#fff; border-radius:14px; padding:12px 10px; text-align:center; box-shadow: 0 2px 8px rgba(230,81,0,0.12);">
-                    <div style="font-size:12px; color:#a1887f;">${c.match}</div>
-                    <div style="font-family:'Jua','Malgun Gothic',sans-serif; font-weight:bold; color:#E65100; margin:4px 0; font-size:1.05em;">${c.rank}</div>
+                <div style="background:#fff; border-radius:14px; padding:12px 10px; text-align:center; box-shadow: 0 2px 8px rgba(17,24,39,.08);">
+                    <div style="font-size:12px; color:#6B7280;">${c.match}</div>
+                    <div style="font-family: inherit; font-weight:bold; color:#4F46E5; margin:4px 0; font-size:1.05em;">${c.rank}</div>
                     <div style="font-size:13px;">${c.reward}</div>
                 </div>`;
         });
@@ -3207,7 +3186,7 @@
             return;
         }
         const dateStr = new Date(result.date).toLocaleDateString('ko-KR');
-        let html = `<div style="background: #fff3e0; padding: 16px; border-radius: 16px; box-shadow: 0 4px 12px rgba(230,81,0,0.1);">`;
+        let html = `<div style="background: #F7F8FA; padding: 16px; border-radius: 16px; box-shadow: 0 4px 12px rgba(17,24,39,.08);">`;
         html += `<h4 style="margin: 0 0 8px 0;">📢 지난 추첨 결과 (${dateStr})</h4>`;
         const bonusStr = typeof result.winBonus === 'number' ? ` · 보너스 <b>${result.winBonus}</b>` : '';
         html += `<p style="margin: 0 0 10px 0; font-size: 14px;">당첨 번호: <b>${result.winNums.join(', ')}</b>${bonusStr}</p>`;
@@ -3215,7 +3194,7 @@
             const isWin = t.matchCount >= 2;
             const mine = (t.numbers || []).join(', ')
                 + (typeof t.bonus === 'number' ? ` + 보너스 ${t.bonus}${t.bonusHit ? ' ✅' : ''}` : '');
-            html += `<div style="margin-bottom: 4px; font-size: 14px; ${isWin ? 'color:#d84315; font-weight:bold;' : 'color:#888;'}">
+            html += `<div style="margin-bottom: 4px; font-size: 14px; ${isWin ? 'color:#4F46E5; font-weight:bold;' : 'color:#888;'}">
                 [${idx + 1}번] ${mine} → ${t.matchCount}개 일치 - ${esc(t.rewardText)}
             </div>`;
         });
@@ -3243,7 +3222,7 @@
                 <div class="kv"><span>보유 파이</span><b>${user.pi}π</b></div>
                 <div class="kv"><span>내 자산 (세금 기준)</span><b>${taxableAssets(currentUser)}π</b></div>
                 <div class="kv"><span>다음 세금 (${fmtDate(nextTaxAt())})</span><b>${taxFor(taxableAssets(currentUser))}π</b></div>
-                ${user.taxDue > 0 ? `<div class="kv"><span style="color:#d84315;">밀린 세금</span><b style="color:#d84315;">${user.taxDue}π</b></div>` : ''}
+                ${user.taxDue > 0 ? `<div class="kv"><span style="color:#4F46E5;">밀린 세금</span><b style="color:#4F46E5;">${user.taxDue}π</b></div>` : ''}
             </div>
             <h4 style="margin-bottom: 4px;">🧾 세금 안내</h4>
             <p class="muted" style="margin-top: 0;">
@@ -3910,9 +3889,9 @@
             return;
         }
         container.innerHTML = pending.map(req => `
-            <div class="detail-row" style="background:#fff3e0;">
+            <div class="detail-row" style="background:#F7F8FA;">
                 <span><b>${esc(req.studentName)}</b>님이 <b>${esc(req.item)}</b> 쿠폰을 사용했습니다. <span class="log-time">(${new Date(req.requestedAt).toLocaleString('ko-KR')})</span></span>
-                <button class="small-btn" style="background-color:#EF6C00; color:#fff; margin:0;" onclick="completeUsageRequest('${req.id}')">완료 처리</button>
+                <button class="small-btn" style="background-color:#4F46E5; color:#fff; margin:0;" onclick="completeUsageRequest('${req.id}')">완료 처리</button>
             </div>`).join('');
     }
 
@@ -4111,7 +4090,7 @@
 
         db.lotto.rolloverPot = nextRollover;
         db.lotto.currentPot = 0;
-        resultLog += `</ul><p style="margin-bottom:0; color:#d84315;"><strong>👉 다음 주 이월 상금: ${nextRollover} π</strong></p>`;
+        resultLog += `</ul><p style="margin-bottom:0; color:#4F46E5;"><strong>👉 다음 주 이월 상금: ${nextRollover} π</strong></p>`;
 
         Object.entries(wins).forEach(([id, win]) => {
             const summary = [1, 2, 3, 4].filter(rank => win.ranks[rank]).map(rank => `${rank}등 ${win.ranks[rank]}장`).join(' · ');
@@ -4466,11 +4445,11 @@
             const u = db.users[id];
             const coupons = u.inventory.length > 0 ? u.inventory.map(esc).join('<br>') : '<span style="color: #aaa;">없음</span>';
             const lottoCount = u.lottoTickets.length > 0
-                ? `<strong style="color: #ff5722;">${u.lottoTickets.length}장</strong>`
+                ? `<strong style="color: #4F46E5;">${u.lottoTickets.length}장</strong>`
                 : '<span style="color: #aaa;">0장</span>';
             const loan = activeLoanOf(id);
             const loanCell = loan
-                ? `<b style="color: ${now > loan.dueAt ? '#C62828' : '#EF6C00'};">${loanRemaining(loan, now)}π</b>${now > loan.dueAt ? '<div class="log-time">연체</div>' : ''}`
+                ? `<b style="color: ${now > loan.dueAt ? '#C62828' : '#4F46E5'};">${loanRemaining(loan, now)}π</b>${now > loan.dueAt ? '<div class="log-time">연체</div>' : ''}`
                 : '<span style="color: #aaa;">-</span>';
             const savings = activeSavingsOf(id);
             const savingsCell = savings.length > 0
@@ -4479,7 +4458,7 @@
             return `
                 <tr class="clickable-row" onclick="openStudentDetail('${id}')">
                     <td><strong>${esc(u.name)}</strong><br>${gradeBadge(u)}</td>
-                    <td style="color: #EF6C00; font-weight: bold;">${u.pi} π</td>
+                    <td style="color: #4F46E5; font-weight: bold;">${u.pi} π</td>
                     <td style="font-size: 13px;">${coupons}</td>
                     <td>${lottoCount}</td>
                     <td>${loanCell}</td>
@@ -4508,7 +4487,7 @@
 
         document.getElementById('studentDetailName').innerText = `${user.name} 상세 정보`;
         document.getElementById('studentDetailSummary').innerHTML = `
-            <div class="kv"><span>보유 화폐</span><b style="color: #EF6C00;">${user.pi} π</b></div>
+            <div class="kv"><span>보유 화폐</span><b style="color: #4F46E5;">${user.pi} π</b></div>
             <div class="kv"><span>회원 등급</span><span>${gradeBadge(user)} 경험치 ${user.exp}</span></div>`;
 
         document.getElementById('studentDetailCoupons').innerHTML = user.inventory.length === 0
@@ -4516,7 +4495,7 @@
             : user.inventory.map((item, idx) => `
                 <li class="detail-row">
                     ${esc(item)}
-                    <button class="small-btn" style="margin:0; background-color:#EF6C00; color:#fff;" onclick="refundCoupon(${idx})">환불</button>
+                    <button class="small-btn" style="margin:0; background-color:#4F46E5; color:#fff;" onclick="refundCoupon(${idx})">환불</button>
                 </li>`).join('');
 
         document.getElementById('studentDetailLotto').innerHTML = user.lottoTickets.length === 0
@@ -4524,7 +4503,7 @@
             : user.lottoTickets.map((ticket, idx) => `
                 <li class="detail-row">
                     [${idx + 1}번] ${ticketText(ticket)}
-                    <button class="small-btn" style="margin:0; background-color:#EF6C00; color:#fff;" onclick="refundLotto(${idx})">환불</button>
+                    <button class="small-btn" style="margin:0; background-color:#4F46E5; color:#fff;" onclick="refundLotto(${idx})">환불</button>
                 </li>`).join('');
 
         const loan = activeLoanOf(detailStudentId);
