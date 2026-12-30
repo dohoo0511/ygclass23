@@ -35,6 +35,45 @@ function realD1() {
 const results = [];
 const check = (name, ok) => results.push([name, !!ok]);
 
+/* 계단 오르기: 동시에 누른 키 (games.js 를 그대로 불러옴) */
+{
+    global.window = global;
+    global.document = { getElementById: () => null };
+    (0, eval)(fs.readFileSync(path.join(__dirname, '..', 'games.js'), 'utf8'));
+    const real = Math.random;
+    // 앞 네 칸은 오른쪽, 그다음부터 두 칸마다 방향이 바뀌는 계단 → 필요한 키: 오르기 4번, 그 뒤 (바꾸기, 오르기) 반복
+    const climbed = () => {
+        let n = 0;
+        Math.random = () => (n++ % 2 === 0 ? 0.1 : 0.9);
+        const g = global.__games.make.stairs();
+        for (let i = 0; i < 4; i++) g.input(1);
+        return g;
+    };
+    const wait = (g, sec) => { for (let t = 0; t < sec; t += 1 / 60) g.update(1 / 60); };
+    let g = climbed();
+    check('계단: 오르기 네 번을 한꺼번에 눌러도 네 칸', g.score === 4);
+    g.input(0); g.input(1);
+    check('계단: 바꾸기+오르기를 동시에 → 두 칸', g.score === 6);
+    g = climbed();
+    g.input(1); g.update(1 / 60); g.input(0);
+    wait(g, 0.3);
+    check('계단: 동시에 눌렀는데 순서가 뒤집혀 들어와도 두 칸, 안 떨어짐', g.score === 6 && !g.over);
+    g = climbed();
+    g.input(1); g.input(1); g.input(0); g.input(0);
+    check('계단: 네 키를 한꺼번에 눌러도 모두 입력', g.score === 8);
+    g = climbed();
+    g.input(1);
+    wait(g, 1);
+    check('계단: 틀린 키만 누르면 떨어짐', g.over && g.score === 4);
+    g = climbed();
+    g.input(1); wait(g, 0.1); g.input(0); wait(g, 1);
+    check('계단: 늦게 고쳐 누르면 소용없음', g.over && g.score === 4);
+    g = climbed();
+    for (let i = 0; i < 20 && !g.over; i++) { g.input(0); g.input(0); wait(g, 0.12); }
+    check('계단: 아무 키나 마구 눌러서는 못 오름', g.over);
+    Math.random = real;
+}
+
 (async () => {
     const mod = await import('file://' + tmp);
     const DAY = 86400000;

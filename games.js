@@ -49,23 +49,42 @@
             }
         };
         grow();
+        const GRACE = 0.05;
+        const late = [];
+        const step = side => {
+            const to = side === 0 ? -face : face;
+            if (xs[pos + 1] - xs[pos] !== to) return false;
+            face = to;
+            pos++;
+            hop = 1;
+            g.score = pos;
+            energy = Math.min(1, energy + 0.11);
+            grow();
+            return true;
+        };
+        const miss = side => {
+            if (side === 0) face = -face;
+            g.missX = xs[pos] + face;
+            pos++;
+            hop = 1;
+            fall = 0.01;
+        };
         const g = {
             score: 0, over: false,
             buttons: ['방향 바꾸기', '오르기'],
             // side 0: 돌아서 오르기, 1: 보던 쪽으로 오르기
+            /* 동시에 누른 키는 컴퓨터가 순서를 제멋대로 알려준다. 그래서 지금 계단에 맞지 않는 입력도
+               바로 떨어뜨리지 않고 잠깐(GRACE) 들고 있다가, 함께 누른 키가 오면 맞는 순서로 모두 쓴다 */
             input(side) {
                 if (g.over || fall) return;
-                if (side === 0) face = -face;
-                const ok = xs[pos + 1] - xs[pos] === face;
-                pos++;
-                hop = 1;
-                if (!ok) { fall = 0.01; g.missX = xs[pos - 1] + face; return; }
-                g.score = pos;
-                energy = Math.min(1, energy + 0.11);
-                grow();
+                late.push({ side, age: 0 });
+                let i;
+                while ((i = late.findIndex(o => step(o.side))) >= 0) late.splice(i, 1);
             },
             update(dt) {
                 if (fall) { fall += dt; if (fall > 0.6) g.over = true; return; }
+                late.forEach(o => { o.age += dt; });
+                if (late.length && late[0].age > GRACE) { miss(late[0].side); return; }
                 if (pos > 0) energy -= dt * Math.min(0.62, 0.17 + pos * 0.0022);
                 if (energy <= 0) fall = 0.01;
                 hop = Math.max(0, hop - dt * 8);
@@ -484,6 +503,9 @@
     const TOUCH_ONLY = ['memory', 'mole', 'number'];
     // 한글 자판이 켜져 있어도 되도록 글자가 아니라 자판 자리(code)로 확인한다
     const STAIR_KEYS = { KeyJ: 1, KeyI: 1, KeyO: 1, KeyE: 0, KeyF: 0 };
+    // 자판 자리를 알려주지 않는 기기에서는 글자로 확인한다 (한글 자판의 같은 자리 포함)
+    const STAIR_LETTERS = { j: 'KeyJ', 'ㅓ': 'KeyJ', i: 'KeyI', 'ㅑ': 'KeyI', o: 'KeyO', 'ㅐ': 'KeyO', 'ㅒ': 'KeyO', e: 'KeyE', 'ㄷ': 'KeyE', 'ㄸ': 'KeyE', f: 'KeyF', 'ㄹ': 'KeyF' };
+    const stairKey = e => (e.code in STAIR_KEYS ? e.code : STAIR_LETTERS[String(e.key).toLowerCase()]);
     const gameOf = id => GAMES.find(g => g.id === id);
 
     /* ---------- 서버와 주고받기 ---------- */
@@ -558,6 +580,7 @@
             }
             if (!playing) return;
             held = 0;
+            down.clear();
             game = info.make();
             shown = -1;
             panel.hidden = true;
@@ -599,9 +622,12 @@
             if (e.key === 'Escape') { close(); return; }
             if (state !== 'play' || TOUCH_ONLY.includes(id)) return;
             if (id === 'stairs') {
-                if (!(e.code in STAIR_KEYS)) return;
+                const code = stairKey(e);
+                if (!code) return;
                 e.preventDefault();
-                if (!e.repeat) game.input(STAIR_KEYS[e.code]);
+                // 다른 키를 누른 채 눌러도 받는다. 꾹 누르고 있어서 되풀이되는 신호만 거른다
+                if (!e.repeat || !down.has(code)) game.input(STAIR_KEYS[code]);
+                down.add(code);
                 return;
             }
             if (id === 'dodge') {
@@ -614,7 +640,9 @@
             if (!e.repeat) game.input(1, 0, 0);
         }
         let held = 0;
+        const down = new Set();
         function onKeyUp(e) {
+            down.delete(stairKey(e));
             const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
             if (d && d === held) { held = 0; if (game.key) game.key(0); }
         }
