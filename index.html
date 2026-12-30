@@ -605,10 +605,10 @@
         .menu-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
         .menu-text b { font-size: 15px; font-weight: 700; }
         .menu-text small { font-size: 11px; color: #8D6E63; font-weight: 400; }
-        .menu-card[data-tile="shop"] { grid-column: span 6; order: 1; flex-direction: row !important; justify-content: flex-start !important; align-items: center !important; gap: 16px; min-height: 96px !important; background: linear-gradient(120deg, #FFA726, #FF7A1A 55%, #FF5A36) !important; color: #fff; }
-        .menu-card[data-tile="shop"] small { color: rgba(255,255,255,.9); }
-        .menu-card[data-tile="shop"] b { font-size: 19px; }
-        .menu-card[data-tile="shop"] .menu-icon { background: rgba(255,255,255,.25); box-shadow: none; width: 60px; height: 60px; }
+        .menu-card[data-tile="games"] { grid-column: span 6; order: 1; flex-direction: row !important; justify-content: flex-start !important; align-items: center !important; gap: 16px; min-height: 96px !important; background: linear-gradient(120deg, #FFA726, #FF7A1A 55%, #FF5A36) !important; color: #fff; }
+        .menu-card[data-tile="games"] small { color: rgba(255,255,255,.9); }
+        .menu-card[data-tile="games"] b { font-size: 19px; }
+        .menu-card[data-tile="games"] .menu-icon { background: rgba(255,255,255,.25); box-shadow: none; width: 60px; height: 60px; }
         .menu-card[data-tile="randombox"] { grid-column: span 3; order: 2; background: linear-gradient(160deg, #FFF3C4, #FFE0B2) !important; }
         .menu-card[data-tile="lotto"] { grid-column: span 3; order: 3; }
         .menu-card[data-tile="bank"] { grid-column: span 3; order: 4; }
@@ -645,8 +645,8 @@
         body:not(.logged-in) .login-form { order: 1; background: #fff; }
 
         /* ===================== 게임 랭킹전 ===================== */
-        .menu-card[data-tile="games"] { grid-column: span 6; order: 1; flex-direction: row !important; justify-content: flex-start !important; align-items: center !important; gap: 14px; min-height: 84px !important; }
-        .menu-card[data-tile="games"] .menu-icon { --c1: #FFCA28; --c2: #F4511E; }
+        .menu-card[data-tile="shop"] { grid-column: span 6; order: 1; flex-direction: row !important; justify-content: flex-start !important; align-items: center !important; gap: 14px; min-height: 84px !important; }
+        .menu-card[data-tile="shop"] .menu-icon { --c1: #FFCA28; --c2: #F4511E; }
         .game-prizes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
         .game-prizes div { text-align: center; padding: 10px 4px; border-radius: 16px; background: #fff; border: 1px solid #FFE0B2; font-size: 12px; color: #8D6E63; }
         .game-prizes div:first-child { background: linear-gradient(135deg, #FFA726, #FF5A36); color: #fff; border-color: transparent; }
@@ -659,6 +659,35 @@
         .game-card span { padding: 10px 12px 12px; }
         .game-card b { display: block; font-size: 15px; }
         .game-card small { color: #8D6E63; font-weight: 400; }
+        .stairs-main { border-radius: 24px; overflow: hidden; background: #fff; border: 1px solid #FFE0B2; box-shadow: 0 14px 34px rgba(230,81,0,.2); margin-bottom: 14px; }
+        .stairs-main canvas { display: block; width: 100%; aspect-ratio: 12 / 7; background: #FFE0B2; }
+        .stairs-info { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 14px 10px; }
+        .stairs-info b { display: block; font-size: 20px; }
+        .stairs-info small { color: #8D6E63; }
+        .stairs-info button { flex: none; margin: 0; }
+        .stairs-menu { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 14px 14px; }
+        .stairs-menu button, .stairs-menu button:hover { margin: 0; padding: 11px 4px; background: #FFF3E0; color: #E65100; border: 1px solid #FFCC80; box-shadow: none; font-size: 14px; }
+        .menu-card[data-tile="games"] { order: 0 !important; }
+        #duelInvites { position: fixed; z-index: 95; top: 12px; left: 12px; right: 12px; max-width: 480px; margin: 0 auto; }
+        .invite { box-shadow: 0 14px 34px rgba(120,40,0,.4); }
+        .game-card:last-child:nth-child(odd) { grid-column: span 2; }
+        .game-card:last-child:nth-child(odd) canvas { aspect-ratio: 16 / 5; object-fit: cover; }
+        .game-more { margin: 4px 0 10px; }
+        .invite { display: flex; align-items: center; gap: 8px; padding: 12px 14px; margin-bottom: 12px; border-radius: 18px; background: linear-gradient(120deg, #FFA726, #FF5A36); color: #fff; animation: rise .3s ease; }
+        .invite span { flex: 1; font-size: 14px; }
+        .invite button, .invite button:hover { margin: 0; flex: none; background: #fff; color: #E65100; box-shadow: none; padding: 8px 14px; }
+        .versus { display: flex; align-items: center; justify-content: center; gap: 18px; }
+        .versus canvas { display: block; width: 84px; height: 84px; }
+        .versus b { font-size: 14px; }
+        .versus i { font-style: normal; font-weight: 700; font-size: 20px; color: #FF5A36; }
+        .duel-spin { width: 46px; height: 46px; border-radius: 50%; border: 5px solid #FFE0B2; border-top-color: #FB8C00; animation: duelSpin .9s linear infinite; }
+        @keyframes duelSpin { to { transform: rotate(360deg); } }
+        .skin-list, .rival-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+        .skin-list button, .skin-list button:hover, .rival-list button, .rival-list button:hover { margin: 0; padding: 8px 4px 10px; display: flex; flex-direction: column; align-items: center; gap: 2px; background: #fff; color: #4E342E; border: 1px solid #FFE0B2; border-radius: 16px; box-shadow: none; font-size: 13px; }
+        .skin-list canvas { width: 80px; height: 80px; }
+        .rival-list canvas { width: 48px; height: 48px; }
+        .skin-list small { color: #E65100; font-weight: 700; }
+        .skin-list button.on { background: #FFF3E0; border-color: #FB8C00; opacity: 1; }
         .game-tools { text-align: right; margin: -6px 0 10px; }
         .key-overlay { z-index: 190; touch-action: auto; }
         .key-box { width: min(100%, 440px); max-height: 100%; overflow-y: auto; background: #FFF8F0; border-radius: 24px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.4); }
@@ -758,7 +787,7 @@
             <div class="menu-grid">
                 <button class="menu-card" data-tile="notices" onclick="openStudentSection('notices')"><span class="menu-icon"><svg><use href="#i-bell"/></svg></span><span class="menu-text"><b>알림</b><small>새 소식</small></span><span class="badge-count" id="noticeBadge"></span></button>
                 <button class="menu-card" data-tile="shop" onclick="openStudentSection('shop')"><span class="menu-icon"><svg><use href="#i-gift"/></svg></span><span class="menu-text"><b>쿠폰 상점</b><small>쿠폰을 사서 혜택 누리기</small></span></button>
-                <button class="menu-card" data-tile="games" onclick="openStudentSection('games')"><span class="menu-icon"><svg><use href="#i-game"/></svg></span><span class="menu-text"><b>게임 랭킹전</b><small>3일마다 1등 20π · 2등 10π · 3등 5π</small></span></button>
+                <button class="menu-card" data-tile="games" onclick="openStudentSection('games')"><span class="menu-icon"><svg><use href="#i-game"/></svg></span><span class="menu-text"><b>계단 오르기</b><small>1:1 대결 · 스킨 · 3일마다 랭킹 상금</small></span></button>
                 <button class="menu-card" data-tile="lotto" onclick="openStudentSection('lotto')"><span class="menu-icon"><svg><use href="#i-dice"/></svg></span><span class="menu-text"><b>로또</b><small>번호를 맞혀 상금</small></span></button>
                 <button class="menu-card" data-tile="randombox" onclick="openStudentSection('randombox')"><span class="menu-icon"><svg><use href="#i-chest"/></svg></span><span class="menu-text"><b>랜덤상자</b><small>두근두근 뽑기</small></span></button>
                 <button class="menu-card" data-tile="bank" onclick="openStudentSection('bank')"><span class="menu-icon"><svg><use href="#i-bank"/></svg></span><span class="menu-text"><b>은행</b><small>대출 · 적금 · 송금</small></span></button>
@@ -922,7 +951,7 @@
                 <button class="back-btn" onclick="openStudentSection('main')">← 메인</button>
                 <button class="small-btn" onclick="refreshStudentData()">새로고침</button>
             </div>
-            <h3>게임 랭킹전</h3>
+            <h3>게임</h3>
             <div id="gamesContent"></div>
         </div>
 
@@ -1941,7 +1970,7 @@
     // 저장할 때마다 '누가·언제·어떤 버전으로' 저장했는지 남김.
     // 되돌린 내용이 또 사라졌을 때, 예전 코드를 쓰는 기기가 덮어썼는지 바로 알 수 있음
     // (예전 코드는 이 값을 남기지 않으므로, lastSave 가 없거나 시각이 뒤로 가면 예전 기기가 범인)
-    const APP_VERSION = '2026-12-30-game-keys';
+    const APP_VERSION = '2026-12-30-stairs-duel';
     // 서버가 이 번호로 예전 화면을 가려낸다. functions/api/data.js 의 MIN_CLIENT_BUILD 와 맞춰야 함
     const APP_BUILD = 35;
 
@@ -6721,7 +6750,7 @@
     }
     loadPublicNotice();
 </script>
-<script src="games.js?v=4"></script>
+<script src="games.js?v=5"></script>
 <script>
 // 화면 효과 (보기 좋으라고 넣은 것. 데이터에는 손대지 않는다)
 (function () {
@@ -6741,6 +6770,7 @@
         setTimeout(() => dot.remove(), 650);
     });
 
+    window.fxConfetti = confetti;   // games.js 가 대결에서 이겼을 때 쓴다
     function confetti(x, y) {
         const colors = ['#FFA726', '#FF7A1A', '#FF5A36', '#FBBF24', '#34D399', '#38BDF8'];
         for (let i = 0; i < 28; i++) {

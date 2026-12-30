@@ -73,6 +73,16 @@ const check = (name, ok) => results.push([name, !!ok]);
     check('계단: 아무 키나 마구 눌러서는 못 오름', g.over);
     Math.random = real;
 
+    /* 대결: 같은 번호(seed)면 같은 계단 */
+    const climb = seed => { const g = global.__games.make.stairs(false, seed); let p = ''; for (let i = 0; i < 60; i++) p += g.auto(); return p + g.score; };
+    check('대결: 같은 번호면 같은 계단, 다르면 다른 계단', climb(7) === climb(7) && climb(7) !== climb(8) && climb(7).endsWith('60'));
+
+    /* 스킨 */
+    const S = global.__games.skins;
+    check('스킨: 번호가 겹치지 않고 가격이 있음', new Set(S.list.map(x => x.id)).size === S.list.length && S.list.every(x => x.id === 'basic' ? x.price === 0 : Number.isInteger(x.price) && x.price > 0));
+    global.db = { users: { 1: { skin: 'king', skins: ['king'] }, 2: { skin: 'king' }, 3: { skin: 'x', skins: ['x'] }, 4: {} } };
+    check('스킨: 산 것만 입을 수 있고, 모르는 것은 기본', S.wornBy('1') === 'king' && S.wornBy('2') === 'basic' && S.wornBy('3') === 'basic' && S.wornBy('4') === 'basic' && S.wornBy('9') === 'basic');
+
     /* 키 설정 */
     const box = {};
     global.localStorage = { getItem: k => (k in box ? box[k] : null), setItem: (k, v) => { box[k] = v; } };
@@ -201,6 +211,67 @@ const check = (name, ok) => results.push([name, !!ok]);
     await call('POST', '?game=remove', { game: 'stairs', account: '4' }, 'admin');
     r = await call('GET', '?game=ranks', null, '1');
     check('관리자는 이상한 기록을 지울 수 있음', r.body.games.stairs.length === 0);
+
+    /* 1:1 대결 */
+    const pvp = (id, mode, body = {}) => call('POST', '?game=pvp_' + mode, body, id);
+    let a = (await pvp('1', 'join')).body;
+    check('대결: 혼자면 기다림', a.state === 'wait');
+    let b = (await pvp('2', 'join')).body;
+    a = (await pvp('1', 'tick', { id: a.id })).body;
+    check('대결: 두 번째 사람이 들어오면 같은 계단으로 시작', b.state === 'play' && a.state === 'play' && a.id === b.id && a.seed === b.seed && a.rival.account === '2' && b.rival.account === '1');
+    check('대결: 둘의 시작 시각이 같고 준비 시간이 있음', a.startAt === b.startAt && a.startAt > now + 3000);
+    check('대결: 시작 전에는 점수가 오르지 않음', (await pvp('1', 'tick', { id: a.id, score: 50 })).body.me.score === 0);
+    now = a.startAt + 5000;
+    r = (await pvp('1', 'tick', { id: a.id, score: 9999 })).body;
+    check('대결: 시간으로 나올 수 없는 점수는 깎임', r.me.score === 60);
+    check('대결: 남의 대결은 못 봄·못 끼어듦', (await pvp('3', 'tick', { id: a.id, score: 5 })).body.state === 'gone');
+    r = (await pvp('2', 'tick', { id: a.id, score: 20, done: true })).body;
+    check('대결: 낮은 쪽이 떨어지면 바로 승패', r.state === 'done' && r.result === 'lose' && (await pvp('1', 'tick', { id: a.id, score: 60 })).body.result === 'win');
+    const duel = async (x, y) => { const p = (await pvp(x, 'join', { target: y })).body; const q = (await pvp(y, 'join', { id: p.id })).body; now = q.startAt + 10000; return q.id; };
+    let d = await duel('1', '2');
+    await pvp('1', 'tick', { id: d, score: 30, done: true });
+    r = (await pvp('2', 'tick', { id: d, score: 25 })).body;
+    check('대결: 높은 쪽이 먼저 떨어지면 상대에게 기회가 남음', r.state === 'play' && r.rival.done);
+    await pvp('1', 'tick', { id: d, score: 70 });
+    r = (await pvp('2', 'tick', { id: d, score: 31 })).body;
+    check('대결: 떨어진 뒤에는 점수를 못 올리고, 넘어서면 역전승', r.result === 'win' && r.rival.score === 30);
+    d = await duel('1', '2');
+    await pvp('1', 'tick', { id: d, score: 10, done: true });
+    check('대결: 점수가 같으면 비김', (await pvp('2', 'tick', { id: d, score: 10, done: true })).body.result === 'draw');
+    d = await duel('1', '2');
+    await pvp('1', 'tick', { id: d, score: 40 });
+    await pvp('1', 'leave', { id: d });
+    check('대결: 하다가 나가면 짐', (await pvp('2', 'tick', { id: d, score: 5 })).body.result === 'win');
+    d = await duel('1', '2');
+    await pvp('1', 'tick', { id: d, score: 5 });
+    now += 9000; await pvp('2', 'tick', { id: d, score: 8 }); now += 3000;
+    check('대결: 연결이 끊긴 상대는 그 점수로 끝남', (await pvp('2', 'tick', { id: d, score: 9 })).body.result === 'win');
+    d = await duel('1', '2');
+    await pvp('1', 'tick', { id: d, score: 40 });
+    await pvp('2', 'tick', { id: d, score: 20 });
+    for (let k = 0; k < 9; k++) { now += 5000; await pvp('1', 'tick', { id: d, score: 50 }); await pvp('2', 'tick', { id: d, score: 60 }); }
+    now += 8000;
+    check('대결: 60초가 지나면 높은 쪽 승리', (await pvp('1', 'tick', { id: d, score: 55 })).body.result === 'lose');
+
+    a = (await pvp('1', 'join', { target: '3' })).body;
+    check('대결 신청: 받은 사람에게만 보임', (await call('GET', '?game=invites', null, '3')).body.invites.map(x => x.account).join() === '1' && (await call('GET', '?game=invites', null, '2')).body.invites.length === 0);
+    check('대결 신청: 다른 사람은 가로채지 못함', (await pvp('2', 'join', { id: a.id })).status === 400);
+    await pvp('3', 'leave', { id: a.id });
+    check('대결 신청: 거절하면 신청한 쪽이 알게 됨', (await pvp('1', 'tick', { id: a.id })).body.state === 'gone');
+    await pvp('1', 'join', { target: '3' });
+    check('대결 신청: 서로 신청하면 바로 시작', (await pvp('3', 'join', { target: '1' })).body.state === 'play');
+    a = (await pvp('1', 'join', { target: '3' })).body;
+    now += 20000;
+    check('대결 신청: 나가 버린 사람의 신청은 안 보임', (await call('GET', '?game=invites', null, '3')).body.invites.length === 0 && (await pvp('3', 'join', { id: a.id })).status === 400);
+    check('대결: 자신·관리자·없는 번호·연체·정지 학생에게는 신청 못 함', (await Promise.all(['1', 'admin', '99', 'constructor', '5', '6'].map(t => pvp('1', 'join', { target: t })))).every(x => x.status === 400));
+    check('대결: 관리자·연체 학생은 못 함', (await pvp('admin', 'join')).status === 403 && (await pvp('5', 'join')).status === 403);
+    const [p1, p2, p3] = await Promise.all(['1', '2', '3'].map(x => pvp(x, 'join')));
+    const mine3 = [['1', p1], ['2', p2], ['3', p3]];
+    let views = [];
+    for (let k = 0; k < 3; k++) { views = []; for (const m of mine3) { m[1] = await pvp(m[0], 'tick', { id: m[1].body.id }); views.push(m[1].body); } }
+    check('대결: 셋이 동시에 눌러도 둘만 짝이 되고 하나는 기다림', views.filter(v => v.state === 'play').length === 2 && views.filter(v => v.state === 'wait').length === 1);
+    r = await call('GET', '?game=ranks', null, '2');
+    check('대결 전적: 이긴 횟수대로', r.body.pvp[0].account === '2' && r.body.pvp[0].wins === 4 && r.body.pvp[1].wins === 1 && r.body.myPvp.rank === 1);
 
     // 아무도 게임을 안 한 회차, 오래 비운 뒤
     await play('2', 'stairs', 40, 20);

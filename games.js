@@ -19,38 +19,85 @@
         c.roundRect(x, y, w, h, r);
         c.fill();
     }
-    // 여러 게임에 나오는 주인공 (x 는 가운데, y 는 발밑)
-    function hero(c, x, y, face = 1, squash = 0, tilt = 0) {
+    /* ---------- 스킨 ----------
+       산 스킨은 학생 기록의 skins, 입고 있는 것은 skin 에 들어 있다 */
+    const SKINS = [
+        { id: 'basic', name: '기본', price: 0, body: '#FFCA28', top: '#F4511E' },
+        { id: 'sky', name: '하늘 모자', price: 5, body: '#FFE0B2', top: '#29B6F6', cap: true },
+        { id: 'berry', name: '딸기', price: 7, body: '#EF5350', top: '#66BB6A', seeds: true },
+        { id: 'frog', name: '개구리', price: 10, body: '#8BC34A', top: '#8BC34A', frog: true },
+        { id: 'cat', name: '고양이', price: 12, body: '#FFB74D', top: '#F57C00', ears: true },
+        { id: 'ninja', name: '닌자', price: 15, body: '#455A64', top: '#37474F', ninja: true },
+        { id: 'robot', name: '로봇', price: 20, body: '#CFD8DC', top: '#90A4AE', eye: '#00ACC1', robot: true },
+        { id: 'astro', name: '우주인', price: 25, body: '#FAFAFA', top: '#ECEFF1', astro: true },
+        { id: 'fire', name: '불꽃', price: 35, body: '#FF7043', top: '#D84315', eye: '#FFF59D', fire: true },
+        { id: 'king', name: '황금왕', price: 50, body: '#FFD54F', top: '#FFB300', king: true }
+    ];
+    const skinOf = id => SKINS.find(s => s.id === id) || SKINS[0];
+    const userOf = id => (typeof db !== 'undefined' && db && db.users && db.users[id]) || {};
+    const ownedBy = user => ['basic', ...(Array.isArray(user.skins) ? user.skins : [])];
+    function wornBy(id) {
+        const user = userOf(id);
+        return ownedBy(user).includes(user.skin) ? skinOf(user.skin).id : 'basic';
+    }
+    const mySkin = () => (typeof currentUser === 'undefined' || !currentUser ? 'basic' : wornBy(currentUser));
+
+    // 여러 게임에 나오는 주인공 (x 는 가운데, y 는 발밑). skin 을 안 주면 내가 입은 것
+    function hero(c, x, y, face = 1, squash = 0, tilt = 0, skin = mySkin()) {
+        const s = skinOf(skin), t = Date.now() / 1000;
+        const dot = (px, py, r, color) => { c.fillStyle = color; c.beginPath(); c.arc(px, py, r, 0, 7); c.fill(); };
+        const tri = (pts, color) => { c.fillStyle = color; c.beginPath(); pts.forEach(([px, py], i) => (i ? c.lineTo(px, py) : c.moveTo(px, py))); c.fill(); };
         c.save();
         c.translate(x, y);
         c.rotate(tilt);
         c.scale(1 + squash, 1 - squash);
+        if (s.fire) for (let i = 0; i < 5; i++) { const h = 12 + 7 * Math.sin(t * 9 + i * 2); tri([[-16 + i * 4.5, -28], [-9 + i * 4.5, -36 - h], [-2 + i * 4.5, -28]], i % 2 ? '#FFCA28' : '#FF5722'); }
+        if (s.ears) [-1, 1].forEach(k => { tri([[k * 15, -28], [k * 13, -46], [k * 3, -34]], s.body); tri([[k * 12, -33], [k * 11.5, -41], [k * 6, -35]], '#FFCCBC'); });
+        if (s.robot) { box(c, -1.5, -46, 3, 12, 1, '#78909C'); dot(0, -47, 3.5, Math.sin(t * 5) > 0 ? '#FF5252' : '#B71C1C'); }
+        if (s.astro) box(c, -face * 17 - 5, -30, 10, 20, 4, '#B0BEC5');
+        if (s.ninja) tri([[-face * 14, -28], [-face * 30, -34 + 3 * Math.sin(t * 8)], [-face * 27, -24 + 3 * Math.sin(t * 8)]], '#E53935');
         box(c, -11, -6, 8, 7, 3, COLOR.ink);
         box(c, 3, -6, 8, 7, 3, COLOR.ink);
-        box(c, -16, -36, 32, 32, 12, COLOR.gold);
-        box(c, -16, -36, 32, 9, 8, COLOR.red);
-        c.fillStyle = COLOR.ink;
-        c.beginPath();
-        c.arc(face * 3 - 4, -21, 2.6, 0, 7);
-        c.arc(face * 3 + 6, -21, 2.6, 0, 7);
-        c.fill();
+        box(c, -16, -36, 32, 32, s.robot ? 6 : 12, s.body);
+        if (s.ninja) { box(c, -16, -30, 32, 5, 1, '#E53935'); box(c, -13, -25, 26, 9, 4, '#FFE0B2'); }
+        else if (s.astro) box(c, -13, -31, 26, 19, 9, '#4FC3F7');
+        else if (!s.frog) box(c, -16, -36, 32, 9, s.robot ? 5 : 8, s.top);
+        if (s.cap) box(c, face > 0 ? 6 : -22, -30, 16, 4, 2, '#0288D1');
+        if (s.seeds) [[-10, -12], [-2, -9], [7, -13], [11, -20], [-12, -20]].forEach(([px, py]) => dot(px, py, 1.3, '#FFF59D'));
+        if (s.king) { tri([[-13, -34], [-14, -48], [-6, -40], [0, -50], [6, -40], [14, -48], [13, -34]], '#FF8F00'); dot(0, -39, 2.5, '#E53935'); }
+        if (s.frog) [-1, 1].forEach(k => { dot(k * 9, -37, 7, s.body); dot(k * 9 + face, -38, 4.5, '#fff'); dot(k * 9 + face * 2, -38, 2.3, COLOR.ink); });
+        else { dot(face * 3 - 4, -21, 2.6, s.eye || COLOR.ink); dot(face * 3 + 6, -21, 2.6, s.eye || COLOR.ink); }
+        if (s.frog) box(c, -7 + face * 2, -20, 14, 3, 1.5, '#33691E');
+        if (s.ears) box(c, face * 3 - 1, -16, 4, 3, 1.5, '#D84315');
+        if (s.king) for (let i = 0; i < 3; i++) { const k = (t * 0.9 + i / 3) % 1; dot(Math.sin(i * 4 + t) * 22, -8 - k * 42, 2.4 * (1 - k), '#FFF176'); }
         c.restore();
     }
 
     /* ---------- 계단 오르기 ---------- */
-    function stairsGame() {
+    // seed 를 주면 늘 같은 계단이 나온다 (대결에서 둘이 같은 계단을 오르게)
+    function seeded(seed) {
+        let n = seed | 0;
+        return () => {
+            n = (n + 0x6D2B79F5) | 0;
+            let x = Math.imul(n ^ (n >>> 15), 1 | n);
+            x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+            return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+        };
+    }
+    function stairsGame(demo, seed) {
+        const rnd = seed === undefined ? () => Math.random() : seeded(seed);
         const SX = 46, SY = 30;
         const xs = [0];
         let dir = 1, pos = 0, face = 1, energy = 1, camX = 0, camY = 0, hop = 0, fall = 0;
         const grow = () => {
-            while (xs.length < pos + 30) {
-                if (xs.length > 4 && Math.random() < 0.38) dir = -dir;
+            while (xs.length < Math.max(pos, g.rival ? g.rival.score : 0) + 30) {
+                if (xs.length > 4 && rnd() < 0.38) dir = -dir;
                 xs.push(xs[xs.length - 1] + dir);
             }
         };
-        grow();
         const GRACE = 0.05;
         const late = [];
+        let ghost = 0;   // 상대를 그리는 자리. 1초마다 오는 점수를 부드럽게 따라간다
         const step = side => {
             const to = side === 0 ? -face : face;
             if (xs[pos + 1] - xs[pos] !== to) return false;
@@ -72,6 +119,13 @@
         const g = {
             score: 0, over: false,
             buttons: ['방향 바꾸기', '오르기'],
+            rival: null,   // 대결 상대 { name, skin, score, done }
+            // 맞는 쪽을 스스로 골라 한 칸 오른다 (첫 화면의 움직이는 그림)
+            auto() {
+                const side = xs[pos + 1] - xs[pos] === face ? 1 : 0;
+                g.input(side);
+                return side;
+            },
             // side 0: 돌아서 오르기, 1: 보던 쪽으로 오르기
             /* 동시에 누른 키는 컴퓨터가 순서를 제멋대로 알려준다. 그래서 지금 계단에 맞지 않는 입력도
                바로 떨어뜨리지 않고 잠깐(GRACE) 들고 있다가, 함께 누른 키가 오면 맞는 순서로 모두 쓴다 */
@@ -88,9 +142,14 @@
                 if (pos > 0) energy -= dt * Math.min(0.62, 0.17 + pos * 0.0022);
                 if (energy <= 0) fall = 0.01;
                 hop = Math.max(0, hop - dt * 8);
+                g.follow(dt);
+            },
+            // 화면 이동과 상대 움직임. 내가 떨어진 뒤 상대를 지켜볼 때도 쓴다
+            follow(dt) {
                 const k = Math.min(1, dt * 12);
                 camX += (xs[pos] * SX - camX) * k;
                 camY += (pos * SY - camY) * k;
+                if (g.rival) { grow(); ghost += Math.max(-1, Math.min(g.rival.score - ghost, dt * Math.max(6, (g.rival.score - ghost) * 1.5))); }
             },
             draw(c) {
                 sky(c, '#FFB74D', '#FFE9CF');
@@ -104,12 +163,25 @@
                     box(c, px(i) - 25, py(i), 50, 16, 6, i % 10 === 0 ? COLOR.gold : '#8D5B3E');
                     box(c, px(i) - 25, py(i), 50, 6, 5, i % 10 === 0 ? '#FFF3C4' : '#FFCC80');
                 }
+                if (g.rival && ghost > pos - 12 && ghost < pos + 16) {
+                    const i = Math.floor(ghost), f = ghost - i, gx = px(i) + (px(i + 1) - px(i)) * f, gy = py(i) - SY * f - Math.sin(f * Math.PI) * 8;
+                    c.save();
+                    c.globalAlpha = g.rival.done ? 0.35 : 0.65;
+                    hero(c, gx, gy, xs[i + 1] > xs[i] ? 1 : -1, 0, 0, g.rival.skin || 'basic');
+                    c.globalAlpha = 1;
+                    c.fillStyle = COLOR.ink;
+                    c.textAlign = 'center';
+                    c.font = '700 12px "Noto Sans KR", sans-serif';
+                    c.fillText(g.rival.name, gx, gy - 54);
+                    c.restore();
+                }
                 const x = fall && g.missX !== undefined ? W / 2 + g.missX * SX - camX : px(pos);
                 hero(c, x, py(pos) - hop * 10 + fall * fall * 900, face, 0, fall * 5 * face);
                 box(c, 60, 66, W - 120, 12, 6, 'rgba(78,52,46,.35)');
                 if (energy > 0) box(c, 60, 66, Math.max(8, (W - 120) * energy), 12, 6, energy > 0.35 ? COLOR.orange : '#E53935');
             }
         };
+        grow();
         return g;
     }
 
@@ -635,41 +707,47 @@
 
     /* ---------- 게임 창 ---------- */
     let playing = null;
+    const party = () => { if (window.fxConfetti) window.fxConfetti(innerWidth / 2, innerHeight * 0.4); };   // 색종이 (index.html 의 화면 효과)
 
-    function openGame(id) {
-        if (playing) return;
-        const info = gameOf(id);
-        const user = currentUser;
+    function makeStage(title) {
         const root = document.createElement('div');
         root.className = 'game-overlay';
-        root.innerHTML = `<div class="game-box" role="dialog" aria-label="${info.name}">
+        root.innerHTML = `<div class="game-box" role="dialog" aria-label="${title}">
             <canvas></canvas>
             <div class="game-hud"><span class="game-score">0</span><button type="button" data-act="close">그만하기</button></div>
             <div class="game-panel"></div></div>`;
         document.body.appendChild(root);
-        const canvas = root.querySelector('canvas'), panel = root.querySelector('.game-panel'), scoreEl = root.querySelector('.game-score');
-        const c = canvas.getContext('2d');
+        const canvas = root.querySelector('canvas'), c = canvas.getContext('2d');
         const dpr = Math.min(3, window.devicePixelRatio || 1);
         canvas.width = W * dpr;
         canvas.height = H * dpr;
         canvas.style.aspectRatio = `${W} / ${H}`;
         c.scale(dpr, dpr);
+        return { root, canvas, c, panel: root.querySelector('.game-panel'), scoreEl: root.querySelector('.game-score') };
+    }
+    function drawButtons(c, game) {
+        (game.buttons || []).forEach((label, i) => {
+            box(c, 12 + i * 172, 506, 164, 82, 20, i ? COLOR.deep : COLOR.orange);
+            box(c, 12 + i * 172, 506, 164, 10, 10, 'rgba(255,255,255,.25)');
+            c.fillStyle = '#fff';
+            c.textAlign = 'center';
+            c.font = '700 19px "Noto Sans KR", sans-serif';
+            c.fillText(label, 94 + i * 172, 554);
+        });
+    }
+
+    function openGame(id) {
+        if (playing) return;
+        const info = gameOf(id);
+        const user = currentUser;
+        const { root, canvas, panel, scoreEl, c } = makeStage(info.name);
 
         let game = info.make(), state = 'ready', token = null, last = 0, frame = 0, shown = -1;
         const paint = () => {
             c.save();
             game.draw(c);
             c.restore();
-            if (game.buttons) {
-                game.buttons.forEach((label, i) => {
-                    box(c, 12 + i * 172, 506, 164, 82, 20, i ? COLOR.deep : COLOR.orange);
-                    box(c, 12 + i * 172, 506, 164, 10, 10, 'rgba(255,255,255,.25)');
-                    c.fillStyle = '#fff';
-                    c.textAlign = 'center';
-                    c.font = '700 19px "Noto Sans KR", sans-serif';
-                    c.fillText(label, 94 + i * 172, 554);
-                });
-            }
+            drawButtons(c, game);
             if (game.score !== shown) { shown = game.score; scoreEl.textContent = shown; }
         };
         const showPanel = html => { panel.innerHTML = html; panel.hidden = false; };
@@ -788,8 +866,297 @@
         frame = requestAnimationFrame(loop);
     }
 
+    /* ---------- 1:1 대결 (계단 오르기) ----------
+       둘이 같은 계단을 오른다. 1초마다 내 점수를 보내고 상대 점수를 받는다. 승패는 서버가 정한다 */
+    const DUEL_WAIT_SEC = 90;
+
+    // opts: {} 아무나, { target } 그 친구에게 신청, { id } 받은 신청 수락
+    function openDuel(opts) {
+        if (playing) return;
+        const user = currentUser;
+        const { root, canvas, panel, scoreEl, c } = makeStage('계단 오르기 대결');
+        const keys = loadKeys(), down = new Set();
+        let game = stairsGame(), state = 'join', view = null, startAt = 0, endAt = 0, last = 0, frame = 0, timer = 0, fails = 0, waitedFrom = 0, closed = false;
+        const showPanel = html => { panel.innerHTML = html; panel.hidden = false; };
+        const face = skin => `<canvas width="120" height="120" data-skin="${esc(skin)}"></canvas>`;
+        const versus = v => `<div class="versus"><div>${face(mySkin())}<b>나</b></div><i>VS</i><div>${face(v.rival.skin)}<b>${esc(v.rival.name)}</b></div></div>`;
+        const show = html => { showPanel(html); panel.querySelectorAll('canvas[data-skin]').forEach(paintSkin); };
+
+        function begin(v) {
+            startAt = performance.now() + (v.startAt - v.now);
+            endAt = startAt + (v.endAt - v.startAt);
+            game = stairsGame(false, v.seed);
+            state = 'count';
+            show(`${versus(v)}<div class="final" data-count></div><p>같은 계단이에요. 60초 동안 더 높이!</p>`);
+        }
+        function apply(v) {
+            view = v;
+            if (v.state === 'gone') { stop(opts.target ? '상대가 지금은 할 수 없대요.' : '대결이 끝났어요.'); return; }
+            if (v.state === 'wait') {
+                if (state !== 'wait') {
+                    state = 'wait';
+                    waitedFrom = performance.now();
+                    showPanel(`<div class="duel-spin"></div><h4>${opts.target ? '대답을 기다리는 중' : '상대를 찾는 중'}</h4><p>${opts.target ? `${esc(userOf(opts.target).name || opts.target)}에게 신청했어요.\n친구가 게임 화면을 열면 보여요.` : '다른 친구도 [바로 대결]을 누르면 시작해요.'}</p><button type="button" class="small-btn" data-act="close">취소</button>`);
+                }
+                return;
+            }
+            if (state === 'join' || state === 'wait') begin(v);
+            game.rival = v.rival;
+            if (v.state === 'done') finish(v);
+        }
+        function stop(message) {
+            state = 'done';
+            showPanel(`<h4>대결을 할 수 없어요</h4><p>${esc(message)}</p><button type="button" data-act="close">닫기</button>`);
+        }
+        function finish(v) {
+            state = 'done';
+            const text = { win: '이겼어요!', lose: '아쉽게 졌어요', draw: '비겼어요!' }[v.result];
+            // 화면이 앞서 보여준 점수와 결과가 어긋나 보이지 않게, 서버가 인정한 점수를 보여준다
+            show(`<h4>${text}</h4>${versus(v)}<div class="final">${v.me.score} : ${v.rival.score}</div><button type="button" data-act="again">다시 대결</button><button type="button" class="small-btn" data-act="close">닫기</button>`);
+            scoreEl.textContent = `${v.me.score} : ${v.rival.score}`;
+            if (v.result === 'win') party();
+        }
+        // 서버와 한 번 주고받고 다음 차례를 잡는다. 앞의 것이 끝나야 다음 것을 보내서 겹치지 않는다
+        async function tick() {
+            clearTimeout(timer);
+            if (closed || state === 'done') return;
+            if (state === 'wait' && performance.now() - waitedFrom > DUEL_WAIT_SEC * 1000) {
+                api('pvp_leave', { id: view.id }).catch(() => {});
+                stop('아직 상대가 없어요. 잠시 뒤에 다시 해 보세요.');
+                return;
+            }
+            try {
+                const v = view ? await api('pvp_tick', { id: view.id, score: game.score, done: state === 'watch' }) : await api('pvp_join', opts);
+                fails = 0;
+                if (closed) { if (v.id) api('pvp_leave', { id: v.id }).catch(() => {}); return; }
+                apply(v);
+            } catch (error) {
+                if (closed) return;
+                if (!view || ++fails >= 6) { stop(error.message); return; }
+            }
+            timer = setTimeout(tick, 1000);
+        }
+        function over() {
+            state = 'watch';
+            clearTimeout(timer);
+            timer = setTimeout(tick, 60);
+        }
+        function press(side) { if (state === 'play') game.input(side); }
+
+        function close() {
+            if (state === 'play' && !confirm('지금 나가면 진 것으로 돼요. 나갈까요?')) return;
+            closed = true;
+            clearTimeout(timer);
+            cancelAnimationFrame(frame);
+            document.removeEventListener('keydown', onKey);
+            document.removeEventListener('keyup', onKeyUp);
+            document.body.style.overflow = '';
+            if (view && view.id && state !== 'done') api('pvp_leave', { id: view.id }).catch(() => {});
+            root.remove();
+            playing = null;
+            if (currentUser === user) refreshRanks();
+        }
+        function onKey(e) {
+            if (e.key === 'Escape') { close(); return; }
+            const code = codeOf(e), act = actionOf(keys, 'stairs', code);
+            if (!act || state === 'done') return;
+            e.preventDefault();
+            if (!e.repeat || !down.has(code)) press(act === 'turn' ? 0 : 1);
+            down.add(code);
+        }
+        function onKeyUp(e) { down.delete(codeOf(e)); }
+        canvas.addEventListener('pointerdown', e => {
+            e.preventDefault();
+            const r = canvas.getBoundingClientRect();
+            press(e.clientX - r.left < r.width / 2 ? 0 : 1);
+        });
+        root.addEventListener('click', e => {
+            const act = e.target.closest('[data-act]');
+            if (!act) return;
+            const again = act.dataset.act === 'again' && view && view.rival;
+            const next = again && (opts.target || opts.id) ? { target: view.rival.account } : {};
+            close();
+            if (again) openDuel(next);
+        });
+        document.addEventListener('keydown', onKey);
+        document.addEventListener('keyup', onKeyUp);
+        document.body.style.overflow = 'hidden';
+
+        const loop = now => {
+            const dt = Math.min(0.04, (now - last) / 1000 || 0);
+            last = now;
+            if (state === 'count') {
+                const left = Math.ceil((startAt - now) / 1000), el = panel.querySelector('[data-count]');
+                if (el) el.textContent = left > 3 ? '준비' : left;
+                if (now >= startAt) { state = 'play'; panel.hidden = true; }
+            }
+            if (state === 'play') {
+                game.update(dt);
+                if (game.over || now >= endAt) over();
+            } else if (state === 'watch') game.follow(dt);
+            c.save();
+            game.draw(c);
+            c.restore();
+            if (game.rival && state !== 'done') {
+                scoreEl.textContent = `${game.score} : ${game.rival.score}`;
+                c.fillStyle = COLOR.ink;
+                c.textAlign = 'center';
+                c.font = '700 14px "Noto Sans KR", sans-serif';
+                const left = Math.max(0, Math.ceil((endAt - now) / 1000));
+                c.fillText(state === 'watch' ? '상대가 끝나기를 기다려요' : `남은 시간 ${Math.min(60, left)}초${game.rival.done ? ' · 상대가 떨어졌어요!' : ''}`, W / 2, 98);
+            }
+            drawButtons(c, game);
+            frame = requestAnimationFrame(loop);
+        };
+        playing = { close, get game() { return game; }, get state() { return state; }, get view() { return view; } };
+        showPanel('<p>준비 중…</p>');
+        frame = requestAnimationFrame(loop);
+        tick();
+    }
+
+    // 대결할 친구 고르기
+    function pickRival() {
+        const list = Object.entries(db.users).filter(([id, u]) => u && u.role === 'student' && id !== currentUser).sort((a, b) => Number(a[0]) - Number(b[0]));
+        const root = document.createElement('div');
+        root.className = 'game-overlay key-overlay';
+        root.innerHTML = `<div class="key-box" role="dialog" aria-label="대결할 친구"><h4>누구와 겨룰까요?</h4><p class="muted">친구가 게임 화면을 열어 두면 신청이 보여요.</p>
+            <div class="rival-list">${list.map(([id, u]) => `<button type="button" data-rival="${esc(id)}"><canvas width="96" height="96" data-skin="${wornBy(id)}"></canvas><span>${esc(u.name)}</span></button>`).join('')}</div>
+            <div class="key-foot"><span></span><button type="button" data-done>닫기</button></div></div>`;
+        document.body.appendChild(root);
+        root.querySelectorAll('canvas[data-skin]').forEach(paintSkin);
+        root.addEventListener('click', e => {
+            const b = e.target.closest('button');
+            if (e.target !== root && !b) return;
+            root.remove();
+            if (b && b.dataset.rival) openDuel({ target: b.dataset.rival });
+        });
+    }
+
+    /* ---------- 스킨 상점 ---------- */
+    function paintSkin(canvas) {
+        const c = canvas.getContext('2d'), k = canvas.width / 64;
+        c.setTransform(k, 0, 0, k, 0, 0);
+        c.clearRect(0, 0, 64, 64);
+        hero(c, 32, 58, 1, 0, 0, canvas.dataset.skin);
+    }
+    async function takeSkin(id) {
+        const skin = skinOf(id), who = currentUser;
+        const have = ownedBy(userOf(who)).includes(id);
+        if (!have) {
+            if (blockedByOverdue()) return false;
+            if (!confirm(`'${skin.name}' 스킨을 ${skin.price}π에 살까요?\n지금 ${userOf(who).pi}π가 있어요.`)) return false;
+        }
+        const done = await runAction(() => {
+            const user = db.users[who];
+            if (ownedBy(user).includes(id)) { user.skin = id; return { ok: '' }; }   // 이미 있으면 갈아입기만
+            const locked = overdueMessage(who);
+            if (locked) return { stop: locked };
+            if (user.pi < skin.price) return { stop: `파이가 부족해요. (${skin.price}π, 지금 ${user.pi}π)` };
+            user.pi -= skin.price;
+            user.skins = [...(Array.isArray(user.skins) ? user.skins : []), id];
+            user.skin = id;
+            const promoted = addExp(who, skin.price, '스킨 구매');
+            return { ok: `'${skin.name}' 스킨을 샀어요! (${skin.price}π · 경험치 +${skin.price})` + promotionText(promoted) };
+        });
+        if (!done) return false;
+        if (typeof updateHeader === 'function') updateHeader();
+        if (done.ok) { party(); alert(done.ok); }
+        return true;
+    }
+    function openSkins() {
+        const root = document.createElement('div');
+        root.className = 'game-overlay key-overlay';
+        document.body.appendChild(root);
+        const paint = () => {
+            const user = userOf(currentUser), have = ownedBy(user), worn = mySkin();
+            root.innerHTML = `<div class="key-box" role="dialog" aria-label="스킨"><h4>스킨</h4><p class="muted">모든 게임과 대결에서 입어요. 점수에는 영향이 없어요. · 내 파이 <b>${user.pi}π</b></p>
+                <div class="skin-list">${SKINS.map(s => `<button type="button" class="${s.id === worn ? 'on' : ''}" data-skin-id="${s.id}" ${s.id === worn ? 'disabled' : ''}><canvas width="160" height="160" data-skin="${s.id}"></canvas><b>${s.name}</b><small>${s.id === worn ? '입는 중' : have.includes(s.id) ? '입기' : `${s.price}π`}</small></button>`).join('')}</div>
+                <div class="key-foot"><span></span><button type="button" data-done>닫기</button></div></div>`;
+            root.querySelectorAll('canvas[data-skin]').forEach(paintSkin);
+        };
+        let busy = false;
+        root.addEventListener('click', async e => {
+            const b = e.target.closest('button');
+            if (busy || (e.target !== root && !b)) return;
+            if (!b || 'done' in b.dataset) { root.remove(); paintRanks(); return; }
+            busy = true;
+            const scroll = root.firstElementChild.scrollTop;
+            try { await takeSkin(b.dataset.skinId); } finally { busy = false; }
+            if (!root.isConnected) return;
+            paint();
+            root.firstElementChild.scrollTop = scroll;
+        });
+        paint();
+        const spin = () => { if (!root.isConnected) return; root.querySelectorAll('canvas[data-skin]').forEach(paintSkin); requestAnimationFrame(spin); };
+        requestAnimationFrame(spin);
+    }
+
+    /* ---------- 받은 대결 신청 ---------- */
+    let invites = [];
+    const watching = () => {
+        const el = document.getElementById(target);
+        return target === 'gamesContent' && !!el && !!el.offsetParent && !!currentUser && !playing;
+    };
+    // 화면을 내려도 보이도록 맨 바깥에 띄운다
+    function paintInvites() {
+        let slot = document.getElementById('duelInvites');
+        if (!slot) {
+            slot = document.createElement('div');
+            slot.id = 'duelInvites';
+            slot.setAttribute('role', 'status');
+            slot.addEventListener('click', e => {
+                const b = e.target.closest('button'), id = b && (b.dataset.accept || b.dataset.refuse);
+                if (!id) return;
+                invites = invites.filter(v => v.id !== id);
+                if (b.dataset.accept) openDuel({ id }); else api('pvp_leave', { id }).catch(() => {});
+                paintInvites();
+            });
+            document.body.appendChild(slot);
+        }
+        if (!watching()) invites = [];
+        slot.innerHTML = invites.map(v => `<div class="invite"><span><b>${esc(v.name)}</b>이(가) 대결을 신청했어요!</span><button type="button" data-accept="${esc(v.id)}">받기</button><button type="button" class="small-btn" data-refuse="${esc(v.id)}">거절</button></div>`).join('');
+    }
+    // 게임 화면을 보고 있는 학생만 확인한다 (서버 요청을 아끼려고)
+    async function checkInvites() {
+        if (!watching()) { if (invites.length) paintInvites(); return; }
+        if (document.visibilityState !== 'visible') return;
+        const who = currentUser;
+        try {
+            const fresh = (await api('invites')).invites;
+            if (who !== currentUser) return;
+            invites = fresh;
+            paintInvites();
+        } catch (error) { /* 다음 차례에 다시 */ }
+    }
+    if (document.body) {
+        setInterval(checkInvites, 5000);
+        document.addEventListener('click', () => setTimeout(() => { if (invites.length && !watching()) paintInvites(); }, 0));
+    }
+
+    /* ---------- 맨 위의 움직이는 계단 ---------- */
+    function heroShow(canvas) {
+        const c = canvas.getContext('2d'), k = canvas.width / W;
+        const game = stairsGame();
+        const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let last = 0, wait = 0.6;
+        const frame = now => {
+            if (!canvas.isConnected) return;
+            const dt = Math.min(0.04, (now - last) / 1000 || 0);
+            last = now;
+            if (canvas.offsetParent && !playing) {
+                wait -= dt;
+                if (!still && wait <= 0) { game.auto(); wait = 0.32; }
+                game.update(dt);
+                c.setTransform(k, 0, 0, k, 0, -k * 235);
+                game.draw(c);
+            }
+            if (!still || wait > 0.5) requestAnimationFrame(frame);
+        };
+        requestAnimationFrame(frame);
+    }
+
     /* ---------- 랭킹 화면 ---------- */
-    let target = null, data = null, dataFor = null, tab = 'all', asked = 0;
+    let target = null, data = null, dataFor = null, tab = 'stairs', asked = 0;
 
     function leftText(ms) {
         const m = Math.max(0, Math.ceil(ms / 60000));
@@ -809,24 +1176,34 @@
         if (!el || !data) return;
         const staff = target === 'adminGamesContent';
         const info = gameOf(tab);
-        const rows = info ? data.games[tab] : data.overall;
-        const mine = info ? data.mine[tab] : data.myOverall;
+        const duel = tab === 'pvp';
+        const rows = duel ? data.pvp : info ? data.games[tab] : data.overall;
+        const mine = duel ? data.myPvp : info ? data.mine[tab] : data.myOverall;
+        const best = data.mine.stairs;
         const inTop = rows.some(r => r.account === currentUser);
         el.innerHTML = `
+            <div class="stairs-main">
+                <canvas width="720" height="420" data-hero></canvas>
+                <div class="stairs-info"><div><b>계단 오르기</b><small>${best ? `내 최고 ${best.score}계단 · ${best.rank}등` : staff ? '연습해 보기' : '첫 기록을 세워 보세요'}</small></div>
+                <button type="button" data-play="stairs">혼자 오르기</button></div>
+                ${staff ? '' : `<div class="stairs-menu"><button type="button" data-duel>바로 대결</button><button type="button" data-pick>친구와 대결</button><button type="button" data-skins>스킨</button></div>`}
+            </div>
             <div class="game-prizes">${data.prizes.map((p, i) => `<div>${i + 1}등<b>${p}π</b></div>`).join('')}</div>
             <p class="game-left">랭킹 초기화까지 <b>${leftText(data.endsAt - Date.now())}</b> · 상금은 종합 랭킹으로 줘요</p>
             <p class="game-tools"><button type="button" class="small-btn" data-keys>키 설정</button></p>
-            <div class="game-list">${GAMES.map(g => `
+            <h4 class="game-more">다른 게임</h4>
+            <div class="game-list">${GAMES.filter(g => g.id !== 'stairs').map(g => `
                 <button type="button" class="game-card" data-play="${g.id}"><canvas width="320" height="200" data-preview="${g.id}"></canvas>
                     <span><b>${g.name}</b><small>${data.mine[g.id] ? `${data.mine[g.id].score}${g.unit} · ${data.mine[g.id].rank}등` : staff ? '연습해 보기' : '아직 기록 없음'}</small></span></button>`).join('')}</div>
             <div class="card">
-                <div class="tab-bar">${[{ id: 'all', name: '종합' }, ...GAMES].map(g => `<button type="button" class="tab-btn ${tab === g.id ? 'active' : ''}" data-rank="${g.id}">${g.name}</button>`).join('')}</div>
-                ${rankRows(rows, info ? r => `${r.score}${info.unit}` : r => `${r.points}점`, staff && !!info)}
+                <div class="tab-bar">${[GAMES[0], { id: 'pvp', name: '대결' }, { id: 'all', name: '종합' }, ...GAMES.slice(1)].map(g => `<button type="button" class="tab-btn ${tab === g.id ? 'active' : ''}" data-rank="${g.id}">${g.name}</button>`).join('')}</div>
+                ${rankRows(rows, duel ? r => `${r.wins}승 ${r.losses}패` : info ? r => `${r.score}${info.unit}` : r => `${r.points}점`, staff && !!info)}
                 ${mine && !inTop ? `<p class="muted">나는 지금 ${mine.rank}등이에요.</p>` : ''}
-                ${info ? '' : '<p class="muted">게임마다 1등 10점, 2등 8점, 3등 6점, 4등 5점… 순으로 점수를 받아 모두 더해요. 여러 게임을 골고루 잘하면 유리해요.</p>'}
+                ${duel ? '<p class="muted">이번 회차에 많이 이긴 순서예요. 대결에는 파이가 걸려 있지 않아요.</p>' : info ? '' : '<p class="muted">게임마다 1등 10점, 2등 8점, 3등 6점, 4등 5점… 순으로 점수를 받아 모두 더해요. 여러 게임을 골고루 잘하면 유리해요.</p>'}
             </div>
             ${data.last && data.last.winners.length ? `<div class="card"><h4>지난 랭킹 수상자</h4>${rankRows(data.last.winners, r => `+${r.prize}π`)}</div>` : ''}`;
         el.querySelectorAll('canvas[data-preview]').forEach(preview);
+        heroShow(el.querySelector('[data-hero]'));
     }
 
     // 게임 카드의 그림: 진짜 게임의 첫 화면을 그려서 가운데만 보여준다
@@ -869,6 +1246,9 @@
                 if (!b) return;
                 if (b.dataset.play) openGame(b.dataset.play);
                 else if ('keys' in b.dataset) openKeySettings();
+                else if ('duel' in b.dataset) openDuel({});
+                else if ('pick' in b.dataset) pickRival();
+                else if ('skins' in b.dataset) openSkins();
                 else if (b.dataset.rank) { tab = b.dataset.rank; paintRanks(); }
                 else if (b.dataset.remove && confirm('이 기록을 지울까요?')) {
                     try { await api('remove', { game: tab, account: b.dataset.remove }); } catch (error) { alert(error.message); }
@@ -876,9 +1256,10 @@
                 }
             });
         }
-        if (dataFor !== currentUser) { data = null; el.innerHTML = '<p class="muted">불러오는 중…</p>'; }
+        if (dataFor !== currentUser) { data = null; invites = []; el.innerHTML = '<p class="muted">불러오는 중…</p>'; }
         else paintRanks();
         refreshRanks();
+        checkInvites();
     };
-    window.__games = { make: Object.fromEntries(GAMES.map(g => [g.id, g.make])), playing: () => playing, keys: { loadKeys, saveKeys, addKey, actionOf, codeOf } };
+    window.__games = { make: Object.fromEntries(GAMES.map(g => [g.id, g.make])), playing: () => playing, keys: { loadKeys, saveKeys, addKey, actionOf, codeOf }, skins: { list: SKINS, wornBy } };
 })();

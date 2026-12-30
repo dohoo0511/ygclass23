@@ -960,11 +960,25 @@ const CREATE_PLAYS = `CREATE TABLE IF NOT EXISTS game_plays (
   game TEXT NOT NULL,
   started_at INTEGER NOT NULL
 )`;
+// 1:1 대결. state: wait(상대 기다림) → play → done.  target 이 있으면 그 학생만 받을 수 있는 신청
+const CREATE_MATCHES = `CREATE TABLE IF NOT EXISTS game_matches (
+  id TEXT PRIMARY KEY,
+  period INTEGER NOT NULL,
+  seed INTEGER NOT NULL,
+  state TEXT NOT NULL,
+  target TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  start_at INTEGER NOT NULL,
+  a TEXT NOT NULL, a_score INTEGER NOT NULL, a_done INTEGER NOT NULL, a_at INTEGER NOT NULL,
+  b TEXT NOT NULL, b_score INTEGER NOT NULL, b_done INTEGER NOT NULL, b_at INTEGER NOT NULL,
+  winner TEXT NOT NULL
+)`;
 const gamesReady = new WeakSet();
 async function ensureGames(env) {
   if (gamesReady.has(env.DB)) return;
   await env.DB.prepare(CREATE_SCORES).run();
   await env.DB.prepare(CREATE_PLAYS).run();
+  await env.DB.prepare(CREATE_MATCHES).run();
   gamesReady.add(env.DB);
 }
 
@@ -1047,7 +1061,151 @@ function hasOverdueLoan(record, account, now) {
   return ((record.bank && record.bank.loans) || []).some((l) => l && l.status === "active" && l.studentId === account && now > l.dueAt);
 }
 
-// /api/data?game=ranks (GET) , ?game=start , ?game=submit , ?game=remove (관리자) (POST)
+/* ===================== 계단 오르기 1:1 대결 =====================
+   둘이 같은 계단(seed)을 60초 동안 오른다. 화면은 1초마다 자기 점수를 알리고 상대 점수를 받아 간다.
+   승패는 서버가 정한다: 떨어진 사람보다 높이 올라가면 바로 승리, 둘 다 끝나면 높은 쪽이 승리. 파이는 오가지 않는다 */
+const PVP_COUNTDOWN_MS = 4500;     // 상대를 찾은 뒤 시작까지 (두 화면이 모두 알아챌 시간)
+const PVP_PLAY_MS = 60 * 1000;
+const PVP_FRESH_MS = 8 * 1000;     // 이보다 오래 소식이 없으면 기다리다 나간 것으로 본다
+const PVP_LOST_MS = 10 * 1000;     // 대결 중 이보다 오래 소식이 없으면 그 점수로 끝난 것으로 본다
+
+const readMatch = (env, id) => env.DB.prepare("SELECT * FROM game_matches WHERE id = ?1").bind(id).first();
+
+// 상대가 기다리는 대결에 들어간다. 둘이 동시에 들어와도 한 명만 성공한다
+async function claimMatch(env, id, account, now) {
+  const start = now + PVP_COUNTDOWN_MS;
+  const res = await env.DB.prepare(
+    "UPDATE game_matches SET b = ?1, state = 'play', start_at = ?2, a_at = ?2, b_at = ?2 WHERE id = ?3 AND state = 'wait'"
+  ).bind(account, start, id).run();
+  return res.meta.changes === 1;
+}
+
+async function openMatch(env, account, target, now, period) {
+  const id = crypto.randomUUID();
+  await env.DB.prepare(
+    `INSERT INTO game_matches (id, period, seed, state, target, created_at, start_at, a, a_score, a_done, a_at, b, b_score, b_done, b_at, winner)
+     VALUES (?1, ?2, ?3, 'wait', ?4, ?5, 0, ?6, 0, 0, ?5, '', 0, 0, 0, '')`
+  ).bind(id, period, Math.floor(Math.random() * 2147483647), target, now, account).run();
+  return id;
+}
+
+async function settleMatch(env, m, now) {
+  if (!m || m.state !== "play") return m;
+  const timeUp = now > m.start_at + PVP_PLAY_MS + 2500;
+  const aOut = timeUp || m.a_done === 1 || now - m.a_at > PVP_LOST_MS;
+  const bOut = timeUp || m.b_done === 1 || now - m.b_at > PVP_LOST_MS;
+  let winner = null;
+  if (aOut && m.b_score > m.a_score) winner = m.b;
+  else if (bOut && m.a_score > m.b_score) winner = m.a;
+  else if (aOut && bOut) winner = "";   // 비김
+  if (winner === null) return m;
+  await env.DB.prepare("UPDATE game_matches SET state = 'done', winner = ?1 WHERE id = ?2 AND state = 'play'").bind(winner, m.id).run();
+  return readMatch(env, m.id);
+}
+
+function matchView(m, account, record, now) {
+  if (!m || (m.a !== account && m.b !== account)) return { state: "gone", now };
+  if (m.state === "wait") return { id: m.id, state: "wait", now };
+  const [me, other] = m.a === account ? ["a", "b"] : ["b", "a"];
+  const user = record.users[m[other]] || {};
+  return {
+    id: m.id, state: m.state, now, startAt: m.start_at, endAt: m.start_at + PVP_PLAY_MS, seed: m.seed,
+    me: { score: m[me + "_score"] },
+    rival: { account: m[other], name: user.name || m[other], skin: typeof user.skin === "string" ? user.skin : "", score: m[other + "_score"], done: m[other + "_done"] === 1 },
+    result: m.state !== "done" ? null : m.winner === "" ? "draw" : m.winner === account ? "win" : "lose",
+  };
+}
+
+async function handlePvp(env, mode, payload, account, record, now, period) {
+  const id = String(payload.id || "");
+  if (mode === "pvp_join") {
+    const target = String(payload.target || "");
+    if (target) {
+      const other = Object.prototype.hasOwnProperty.call(record.users, target) ? record.users[target] : null;
+      if (target === account || !other || other.role !== "student") return json({ error: "대결할 수 없는 상대예요." }, 400);
+      if ((await bannedList(env)).some((b) => b.id === target) || hasOverdueLoan(record, target, now)) return json({ error: "지금 대결할 수 없는 상대예요." }, 400);
+    }
+    // 하다 만 대결 정리: 기다리던 것은 지우고, 하던 것은 그 점수로 끝낸다
+    await env.DB.prepare("DELETE FROM game_matches WHERE period < ?1 OR (state = 'wait' AND (a = ?2 OR a_at < ?3))").bind(period - 1, account, now - PVP_PLAY_MS).run();
+    await env.DB.prepare("UPDATE game_matches SET a_done = 1 WHERE state = 'play' AND a = ?1").bind(account).run();
+    await env.DB.prepare("UPDATE game_matches SET b_done = 1 WHERE state = 'play' AND b = ?1").bind(account).run();
+
+    const open = ((await env.DB.prepare(
+      "SELECT id, a, target FROM game_matches WHERE state = 'wait' AND a <> ?1 AND (target = '' OR target = ?1) AND a_at > ?2 ORDER BY created_at, id"
+    ).bind(account, now - PVP_FRESH_MS).all()).results || [])
+      .filter((m) => (id ? m.id === id : target ? m.a === target && m.target === account : true));
+    for (const m of open) {
+      if (await claimMatch(env, m.id, account, now)) return json(matchView(await readMatch(env, m.id), account, record, now));
+    }
+    if (id) return json({ error: "이미 끝난 대결 신청이에요." }, 400);
+    return json({ id: await openMatch(env, account, target, now, period), state: "wait", now });
+  }
+
+  let m = await readMatch(env, id);
+  if (mode === "pvp_leave") {
+    if (m && m.state === "wait" && (m.a === account || m.target === account)) {
+      await env.DB.prepare("DELETE FROM game_matches WHERE id = ?1 AND state = 'wait'").bind(id).run();
+    } else if (m && m.state === "play" && (m.a === account || m.b === account)) {
+      const isA = m.a === account;
+      // 떨어지기 전에 나가면 진 것으로, 떨어진 뒤에 나가면 결과를 그대로 기다린다
+      if (!(isA ? m.a_done : m.b_done)) {
+        await env.DB.prepare("UPDATE game_matches SET state = 'done', winner = ?1 WHERE id = ?2 AND state = 'play'").bind(isA ? m.b : m.a, id).run();
+      }
+    }
+    return json({ ok: true });
+  }
+
+  if (mode === "pvp_tick") {
+    if (m && m.state === "wait" && m.a === account) {
+      await env.DB.prepare("UPDATE game_matches SET a_at = ?1 WHERE id = ?2").bind(now, id).run();
+      // 둘이 동시에 눌러 서로 기다리고 있으면, 늦게 만든 쪽이 먼저 만든 쪽으로 들어간다
+      if (m.target === "") {
+        const older = await env.DB.prepare(
+          "SELECT id FROM game_matches WHERE state = 'wait' AND target = '' AND a <> ?1 AND a_at > ?2 AND (created_at < ?3 OR (created_at = ?3 AND id < ?4)) ORDER BY created_at, id"
+        ).bind(account, now - PVP_FRESH_MS, m.created_at, id).first();
+        if (older) {
+          const gone = await env.DB.prepare("DELETE FROM game_matches WHERE id = ?1 AND state = 'wait'").bind(id).run();
+          if (gone.meta.changes === 1) {
+            const next = (await claimMatch(env, older.id, account, now)) ? older.id : await openMatch(env, account, "", now, period);
+            return json(matchView(await readMatch(env, next), account, record, now));
+          }
+        }
+      }
+      m = await readMatch(env, id);
+    } else if (m && m.state === "play" && (m.a === account || m.b === account)) {
+      const side = m.a === account ? "a" : "b";
+      const sec = Math.max(0, Math.min(now, m.start_at + PVP_PLAY_MS) - m.start_at) / 1000;
+      const most = sec > 0 ? Math.floor(GAMES.stairs.possible(sec)) : 0;
+      const score = Number.isInteger(payload.score) ? Math.max(0, Math.min(payload.score, most)) : 0;
+      // 점수는 오르기만 하고, 떨어진 뒤에는 더 오르지 않는다
+      await env.DB.prepare(
+        `UPDATE game_matches SET ${side}_score = MAX(${side}_score, ?1), ${side}_done = ?2, ${side}_at = MAX(${side}_at, ?3) WHERE id = ?4 AND state = 'play' AND ${side}_done = 0`
+      ).bind(score, payload.done === true ? 1 : 0, now, id).run();
+      m = await settleMatch(env, await readMatch(env, id), now);
+    }
+    return json(matchView(m, account, record, now));
+  }
+  return json({ error: "알 수 없는 요청이에요." }, 400);
+}
+
+// 이번 회차 대결 전적 (많이 이긴 순)
+async function pvpStandings(env, record, period) {
+  const rows = ((await env.DB.prepare("SELECT a, b, winner FROM game_matches WHERE period = ?1 AND state = 'done'").bind(period).all()).results) || [];
+  const banned = new Set((await bannedList(env)).map((b) => b.id));
+  const total = new Map();
+  for (const m of rows) {
+    for (const id of [m.a, m.b]) {
+      const user = record.users[id];
+      if (!user || user.role !== "student" || banned.has(id)) continue;
+      const t = total.get(id) || { account: id, name: user.name || id, wins: 0, losses: 0 };
+      if (m.winner === id) t.wins += 1; else if (m.winner !== "") t.losses += 1;
+      total.set(id, t);
+    }
+  }
+  return [...total.values()].sort((x, y) => y.wins - x.wins || x.losses - y.losses);
+}
+
+// /api/data?game=ranks , ?game=invites (GET) , ?game=pvp_join·pvp_tick·pvp_leave (POST) , , ?game=start , ?game=submit , ?game=remove (관리자) (POST)
 async function handleGame(request, env, mode, viewer) {
   if (!hasD1(env)) return json({ error: "게임 랭킹은 D1 저장소에서만 쓸 수 있어요." }, 400);
   if (!viewer) return json({ error: LOGIN_FAIL_MESSAGE, needLogin: true }, 401);
@@ -1065,14 +1223,21 @@ async function handleGame(request, env, mode, viewer) {
       if (i >= 0) mine[id] = { rank: i + 1, score: list[i].score };
     }
     const mi = overall.findIndex((r) => r.account === viewer.account);
+    const pvp = await pvpStandings(env, record, period);
+    const pi = pvp.findIndex((r) => r.account === viewer.account);
     const top = viewer.admin ? 50 : 10;
     return json({
       now, endsAt: gamePeriodEnd(period), prizes: GAME_PRIZES,
       games: Object.fromEntries(Object.entries(games).map(([id, list]) => [id, list.slice(0, top)])),
       overall: overall.slice(0, top).map(({ account, name, points }) => ({ account, name, points })),
       mine, myOverall: mi >= 0 ? { rank: mi + 1, points: overall[mi].points } : null,
+      pvp: pvp.slice(0, top), myPvp: pi >= 0 ? { rank: pi + 1, wins: pvp[pi].wins, losses: pvp[pi].losses } : null,
       last: (record.games && record.games.last) || null,
     });
+  }
+  if (mode === "invites" && request.method === "GET") {
+    const rows = ((await env.DB.prepare("SELECT id, a FROM game_matches WHERE state = 'wait' AND target = ?1 AND a_at > ?2 ORDER BY created_at").bind(viewer.account, now - PVP_FRESH_MS).all()).results) || [];
+    return json({ invites: rows.map((r) => ({ id: r.id, account: r.a, name: (record.users[r.a] || {}).name || r.a })) });
   }
   if (request.method !== "POST") return json({ error: "지원하지 않는 요청이에요." }, 405);
   let payload;
@@ -1092,6 +1257,8 @@ async function handleGame(request, env, mode, viewer) {
 
   if (me.role !== "student") return json({ error: "학생만 랭킹에 참여할 수 있어요.", practice: true }, 403);
   if (hasOverdueLoan(record, viewer.account, now)) return json({ error: "대출 상환 기한이 지나서 게임을 할 수 없어요. 먼저 대출을 갚아 주세요." }, 403);
+
+  if (mode.startsWith("pvp_")) return handlePvp(env, mode, payload, viewer.account, record, now, period);
 
   if (mode === "start") {
     const game = String(payload.game || "");
