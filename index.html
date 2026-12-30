@@ -643,12 +643,51 @@
         body:not(.logged-in) #loginPage.active { margin-top: -54px; position: relative; z-index: 2; }
         body:not(.logged-in) .notice-board { order: 2; margin: 14px 0 0; }
         body:not(.logged-in) .login-form { order: 1; background: #fff; }
+
+        /* ===================== 게임 랭킹전 ===================== */
+        .menu-card[data-tile="games"] { grid-column: span 6; order: 1; flex-direction: row !important; justify-content: flex-start !important; align-items: center !important; gap: 14px; min-height: 84px !important; }
+        .menu-card[data-tile="games"] .menu-icon { --c1: #FFCA28; --c2: #F4511E; }
+        .game-prizes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+        .game-prizes div { text-align: center; padding: 10px 4px; border-radius: 16px; background: #fff; border: 1px solid #FFE0B2; font-size: 12px; color: #8D6E63; }
+        .game-prizes div:first-child { background: linear-gradient(135deg, #FFA726, #FF5A36); color: #fff; border-color: transparent; }
+        .game-prizes b { display: block; font-size: 22px; }
+        .game-left { text-align: center; font-size: 13px; color: #8D6E63; margin: 0 0 14px; }
+        .game-left b { color: #E65100; }
+        .game-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 18px; }
+        button.game-card, button.game-card:hover { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 0; margin: 0; text-align: left; background: #fff; color: #4E342E; border: 1px solid #FFE0B2; border-radius: 20px; box-shadow: 0 8px 20px rgba(230,81,0,.14); }
+        .game-card canvas { display: block; width: 100%; aspect-ratio: 16 / 10; background: #FFF3E0; }
+        .game-card span { padding: 10px 12px 12px; }
+        .game-card b { display: block; font-size: 15px; }
+        .game-card small { color: #8D6E63; font-weight: 400; }
+        .rank-list { list-style: none; margin: 0; padding: 0; }
+        .rank-list li { display: flex; align-items: center; gap: 10px; padding: 9px 6px; border-bottom: 1px solid #FFEBD3; font-size: 14px; }
+        .rank-list li:last-child { border-bottom: none; }
+        .rank-list li.me { background: #FFF3E0; border-radius: 12px; font-weight: 700; }
+        .rank-no { flex: none; width: 28px; height: 28px; line-height: 28px; text-align: center; border-radius: 50%; background: #FFF3E0; font-weight: 700; font-size: 13px; }
+        .rank-list li:nth-child(1) .rank-no { background: linear-gradient(135deg, #FFE082, #FFB300); }
+        .rank-list li:nth-child(2) .rank-no { background: linear-gradient(135deg, #F5F5F5, #BDBDBD); }
+        .rank-list li:nth-child(3) .rank-no { background: linear-gradient(135deg, #F0C29A, #C98A56); }
+        .rank-name { flex: 1; min-width: 0; }
+        .rank-score { font-variant-numeric: tabular-nums; font-weight: 700; color: #E65100; }
+        .game-overlay { position: fixed; inset: 0; z-index: 180; display: flex; align-items: center; justify-content: center; background: rgba(62,32,10,.72); padding: 10px; touch-action: none; user-select: none; -webkit-user-select: none; }
+        .game-box { position: relative; width: min(100%, 400px, calc((100dvh - 20px) * .56)); background: #FFF8F0; border-radius: 24px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.4); }
+        .game-box canvas { display: block; width: 100%; touch-action: none; }
+        .game-hud { position: absolute; top: 12px; left: 14px; right: 10px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
+        .game-score { font-size: 34px; font-weight: 700; color: #fff; line-height: 1; text-shadow: 0 2px 8px rgba(90,35,0,.55); font-variant-numeric: tabular-nums; }
+        .game-hud button { pointer-events: auto; margin: 0; padding: 6px 12px; background: rgba(255,255,255,.9); color: #6D4C41; font-size: 13px; }
+        .game-panel { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; padding: 24px; background: rgba(255,248,240,.9); animation: rise .25s ease; }
+        .game-panel[hidden] { display: none; }
+        .game-panel h4 { margin: 0; font-size: 22px; color: #E65100; }
+        .game-panel p { margin: 0; font-size: 14px; color: #6D4C41; white-space: pre-line; }
+        .game-panel .final { font-size: 56px; font-weight: 700; color: #E65100; line-height: 1.1; }
+        .game-panel button { min-width: 180px; }
     </style>
 </head>
 <body>
 
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
     <symbol id="i-home" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></g></symbol>
+    <symbol id="i-game" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10a5 5 0 014.900 6l-.6 3a2.600 2.600 0 01-4.600 1L15 15H9l-1.700 2a2.600 2.600 0 01-4.600-1l-.6-3A5 5 0 017 7z"/><path d="M8 9.500v3M6.500 11h3M15.500 10h.01M17.500 12h.01"/></g></symbol>
     <symbol id="i-bell" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 21h4"/></g></symbol>
     <symbol id="i-gift" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="1.5"/><rect x="3" y="7" width="18" height="4" rx="1"/><path d="M12 7v14M12 7C10 2 4 4 7.5 7M12 7c2-5 8-3 4.5 0"/></g></symbol>
     <symbol id="i-dice" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 8.5h.01M12 12h.01M15.5 15.5h.01M15.5 8.5h.01M8.5 15.5h.01"/></g></symbol>
@@ -702,6 +741,7 @@
             <div class="menu-grid">
                 <button class="menu-card" data-tile="notices" onclick="openStudentSection('notices')"><span class="menu-icon"><svg><use href="#i-bell"/></svg></span><span class="menu-text"><b>알림</b><small>새 소식</small></span><span class="badge-count" id="noticeBadge"></span></button>
                 <button class="menu-card" data-tile="shop" onclick="openStudentSection('shop')"><span class="menu-icon"><svg><use href="#i-gift"/></svg></span><span class="menu-text"><b>쿠폰 상점</b><small>쿠폰을 사서 혜택 누리기</small></span></button>
+                <button class="menu-card" data-tile="games" onclick="openStudentSection('games')"><span class="menu-icon"><svg><use href="#i-game"/></svg></span><span class="menu-text"><b>게임 랭킹전</b><small>3일마다 1등 20π · 2등 10π · 3등 5π</small></span></button>
                 <button class="menu-card" data-tile="lotto" onclick="openStudentSection('lotto')"><span class="menu-icon"><svg><use href="#i-dice"/></svg></span><span class="menu-text"><b>로또</b><small>번호를 맞혀 상금</small></span></button>
                 <button class="menu-card" data-tile="randombox" onclick="openStudentSection('randombox')"><span class="menu-icon"><svg><use href="#i-chest"/></svg></span><span class="menu-text"><b>랜덤상자</b><small>두근두근 뽑기</small></span></button>
                 <button class="menu-card" data-tile="bank" onclick="openStudentSection('bank')"><span class="menu-icon"><svg><use href="#i-bank"/></svg></span><span class="menu-text"><b>은행</b><small>대출 · 적금 · 송금</small></span></button>
@@ -859,6 +899,16 @@
             </div>
         </div>
 
+        <!-- 게임 랭킹전 (내용은 games.js 가 그린다) -->
+        <div id="stu-games" class="section">
+            <div class="section-bar">
+                <button class="back-btn" onclick="openStudentSection('main')">← 메인</button>
+                <button class="small-btn" onclick="refreshStudentData()">새로고침</button>
+            </div>
+            <h3>게임 랭킹전</h3>
+            <div id="gamesContent"></div>
+        </div>
+
         <!-- 인벤토리 -->
         <div id="stu-inventory" class="section">
             <div class="section-bar">
@@ -907,8 +957,19 @@
                 <button class="menu-card" data-section="students" onclick="openAdminSection('students')"><span class="menu-icon"><svg><use href="#i-people"/></svg></span>학생 현황</button>
                 <button class="menu-card" data-section="stock" onclick="openAdminSection('stock')"><span class="menu-icon"><svg><use href="#i-chart"/></svg></span>주식 관리</button>
                 <button class="menu-card" data-section="shop" onclick="openAdminSection('shop')"><span class="menu-icon"><svg><use href="#i-ticket"/></svg></span>쿠폰 가격</button>
+                <button class="menu-card" data-section="games" onclick="openAdminSection('games')"><span class="menu-icon"><svg><use href="#i-game"/></svg></span>게임 랭킹</button>
                 <button class="menu-card" data-section="password" onclick="openAdminSection('password')"><span class="menu-icon"><svg><use href="#i-lock"/></svg></span>비밀번호 · 계정</button>
             </div>
+        </div>
+
+        <!-- 게임 랭킹 (보기, 이상한 기록 지우기) -->
+        <div id="adm-games" class="section">
+            <div class="section-bar">
+                <button class="back-btn" onclick="openAdminSection('main')">← 메인</button>
+                <button class="small-btn" onclick="refreshAdminData()">새로고침</button>
+            </div>
+            <h3>게임 랭킹</h3>
+            <div id="adminGamesContent"></div>
         </div>
 
         <!-- 공지사항 관리 -->
@@ -1092,7 +1153,7 @@
 
 </div>
 
-<nav id="studentTabbar" class="tabbar" hidden><button type="button" data-tab="main" onclick="openStudentSection('main')"><svg><use href="#i-home"/></svg><span>홈</span></button><button type="button" data-tab="shop" onclick="openStudentSection('shop')"><svg><use href="#i-gift"/></svg><span>상점</span></button><button type="button" data-tab="randombox" onclick="openStudentSection('randombox')"><svg><use href="#i-chest"/></svg><span>상자</span></button><button type="button" data-tab="bank" onclick="openStudentSection('bank')"><svg><use href="#i-bank"/></svg><span>은행</span></button><button type="button" data-tab="stock" onclick="openStudentSection('stock')"><svg><use href="#i-chart"/></svg><span>주식</span></button></nav>
+<nav id="studentTabbar" class="tabbar" hidden><button type="button" data-tab="main" onclick="openStudentSection('main')"><svg><use href="#i-home"/></svg><span>홈</span></button><button type="button" data-tab="shop" onclick="openStudentSection('shop')"><svg><use href="#i-gift"/></svg><span>상점</span></button><button type="button" data-tab="randombox" onclick="openStudentSection('randombox')"><svg><use href="#i-chest"/></svg><span>상자</span></button><button type="button" data-tab="games" onclick="openStudentSection('games')"><svg><use href="#i-game"/></svg><span>게임</span></button><button type="button" data-tab="bank" onclick="openStudentSection('bank')"><svg><use href="#i-bank"/></svg><span>은행</span></button><button type="button" data-tab="stock" onclick="openStudentSection('stock')"><svg><use href="#i-chart"/></svg><span>주식</span></button></nav>
 <nav id="adminTabbar" class="tabbar" hidden><button type="button" data-tab="main" onclick="openAdminSection('main')"><svg><use href="#i-home"/></svg><span>홈</span></button><button type="button" data-tab="grant" onclick="openAdminSection('grant')"><svg><use href="#i-coin"/></svg><span>지급</span></button><button type="button" data-tab="bank" onclick="openAdminSection('bank')"><svg><use href="#i-bank"/></svg><span>은행</span></button><button type="button" data-tab="students" onclick="openAdminSection('students')"><svg><use href="#i-people"/></svg><span>학생</span></button><button type="button" data-tab="usage" onclick="openAdminSection('usage')"><svg><use href="#i-ticket"/></svg><span>요청</span></button></nav>
 
 <!-- 처음 비밀번호를 바꾸기 전에는 화면을 쓸 수 없음 -->
@@ -1703,7 +1764,7 @@
     /* 대출 상환 기한이 지난 학생은 대출을 갚기 전까지 다른 기능을 쓰지 못한다.
        다만 '갚는 일' 과 '갚을 돈을 마련하는 일'(주식 팔기, 적금 해지), 보기만 하는 화면은 열어 둔다.
        이것까지 막으면 파이가 없는 학생은 갚을 방법이 없어 영영 풀려날 수 없다. */
-    const OVERDUE_LOCKED_SECTIONS = ['shop', 'lotto', 'randombox'];
+    const OVERDUE_LOCKED_SECTIONS = ['shop', 'lotto', 'randombox', 'games'];
     function overdueLoanOf(userId) {
         const loan = activeLoanOf(userId);
         return loan && Date.now() > loan.dueAt ? loan : null;
@@ -1863,7 +1924,7 @@
     // 저장할 때마다 '누가·언제·어떤 버전으로' 저장했는지 남김.
     // 되돌린 내용이 또 사라졌을 때, 예전 코드를 쓰는 기기가 덮어썼는지 바로 알 수 있음
     // (예전 코드는 이 값을 남기지 않으므로, lastSave 가 없거나 시각이 뒤로 가면 예전 기기가 범인)
-    const APP_VERSION = '2026-12-29-orange-app';
+    const APP_VERSION = '2026-12-30-games';
     // 서버가 이 번호로 예전 화면을 가려낸다. functions/api/data.js 의 MIN_CLIENT_BUILD 와 맞춰야 함
     const APP_BUILD = 35;
 
@@ -2512,6 +2573,7 @@
         randombox: renderRandomBoxSection,
         bank: renderBank,
         stock: renderStockSection,
+        games: () => { if (window.renderGames) window.renderGames('gamesContent'); },
         inventory: renderInventory,
         myinfo: renderMyInfo,
         notices: renderNoticeList
@@ -2605,7 +2667,7 @@
                 ${grade.benefit ? `<br>🎁 등급 혜택: ${grade.benefit}` : ''}
             </div>`;
         if (loan && Date.now() > loan.dueAt) {
-            html += `<div class="warn-box">⛔ 대출 상환 기한이 지나서 <b>대출을 갚기 전까지 쿠폰·로또·랜덤상자·주식 사기·적금 가입·송금을 쓸 수 없어요.</b><br>
+            html += `<div class="warn-box">⛔ 대출 상환 기한이 지나서 <b>대출을 갚기 전까지 쿠폰·로또·랜덤상자·게임·주식 사기·적금 가입·송금을 쓸 수 없어요.</b><br>
                 은행에서 갚아주세요. (남은 금액 ${loanRemaining(loan)}π · ${loanStatusText(loan)})<br>
                 <span style="font-size:0.9em;">갚을 돈이 모자라면 주식을 팔거나 적금을 해지할 수 있어요.</span></div>`;
         }
@@ -4023,6 +4085,7 @@
 
     const ADMIN_SECTION_RENDERERS = {
         password: renderPasswordSection,
+        games: () => { if (window.renderGames) window.renderGames('adminGamesContent'); },
         main: renderAccessBar,
         notice: renderNotice,
         usage: renderUsageRequests,
@@ -6641,6 +6704,7 @@
     }
     loadPublicNotice();
 </script>
+<script src="games.js?v=1"></script>
 <script>
 // 화면 효과 (보기 좋으라고 넣은 것. 데이터에는 손대지 않는다)
 (function () {

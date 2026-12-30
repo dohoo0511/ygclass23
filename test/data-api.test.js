@@ -809,7 +809,7 @@ const check = (name, cond) => results.push([name, !!cond]);
             '1': { name: '김일', role: 'student', pi: 10, password: 'one-pw' },
             '2': { name: '이이', role: 'student', pi: 20, password: 'two-pw' },
             mn1: { name: '매니저1', role: 'manager', password: 'mgr-pw', pi: 0 }
-        }, notice: '내일 준비물', lotto: {} };
+        }, notice: '내일 준비물', lotto: {}, games: { lastSettled: 99999 } };   // 게임 상금 지급은 games.test.js 에서 확인
         A.setRaw(3, start);
         const fn = (await import('file://' + tmpAuth)).onRequest;
         const as = (id, pw) => ({ 'X-Login-Id': encodeURIComponent(id), 'X-Login-Key': encodeURIComponent(pw), 'X-Account': id });

@@ -922,6 +922,212 @@ function memberGate(request, current) {
   return { ok, account, admin: ok && (user.role === "admin" || account === "admin") };
 }
 
+/* ===================== 미니게임 랭킹 =====================
+   점수는 학급 기록과 따로 표에 둔다 (서른 명이 동시에 게임을 해도 학급 기록 저장과 부딪히지 않게).
+   3일마다(한국 시간 0시 기준) 새 회차가 시작되고, 끝난 회차의 상금은 서버가 한 번만 준다.
+     시작(start): 서버가 시작 시각을 적은 표를 준다.  끝(submit): 표와 점수를 낸다.
+   걸린 시간으로는 나올 수 없는 점수는 받지 않는다. 화면을 고쳐 점수만 보내는 장난을 막는 최소한의 장치다. */
+const GAME_PERIOD_DAYS = 3;
+const GAME_PRIZES = [20, 10, 5];
+// 게임별 순위에 주는 점수. 이 점수를 모두 더한 것이 종합 랭킹이고, 상금은 종합 랭킹에만 준다
+const GAME_RANK_POINTS = [10, 8, 6, 5, 4, 3, 2];
+const GAME_JOIN_POINT = 1;
+// possible(초): 그 시간 안에 사람이 낼 수 있는 가장 높은 점수 (넉넉하게)
+const GAMES = {
+  stairs: { possible: (sec) => sec * 11 + 5 },
+  stack: { possible: (sec) => sec * 2.5 + 2 },
+  runner: { possible: (sec) => sec * 10.5 + 10 },
+  memory: { possible: (sec) => { let n = 0; let t = 0; while (n < 200 && t <= sec) { n++; t += n * 0.3 + 0.4; } return n; } },
+};
+const GAME_PLAY_MAX_MS = 60 * 60 * 1000;   // 한 판은 길어도 한 시간
+const GAME_KEEP_PERIODS = 20;
+
+const CREATE_SCORES = `CREATE TABLE IF NOT EXISTS game_scores (
+  period INTEGER NOT NULL,
+  game TEXT NOT NULL,
+  account TEXT NOT NULL,
+  score INTEGER NOT NULL,
+  at INTEGER NOT NULL,
+  PRIMARY KEY (period, game, account)
+)`;
+const CREATE_PLAYS = `CREATE TABLE IF NOT EXISTS game_plays (
+  token TEXT PRIMARY KEY,
+  account TEXT NOT NULL,
+  game TEXT NOT NULL,
+  started_at INTEGER NOT NULL
+)`;
+const gamesReady = new WeakSet();
+async function ensureGames(env) {
+  if (gamesReady.has(env.DB)) return;
+  await env.DB.prepare(CREATE_SCORES).run();
+  await env.DB.prepare(CREATE_PLAYS).run();
+  gamesReady.add(env.DB);
+}
+
+const GAME_PERIOD_MS = GAME_PERIOD_DAYS * 24 * 60 * 60 * 1000;
+const GAME_KST_MS = 9 * 60 * 60 * 1000;
+let gameNow = () => Date.now();
+export function __setGameClockForTest(fn) { gameNow = fn; }
+const gamePeriodOf = (ms) => Math.floor((ms + GAME_KST_MS) / GAME_PERIOD_MS);
+const gamePeriodEnd = (period) => (period + 1) * GAME_PERIOD_MS - GAME_KST_MS;
+
+// 한 회차의 게임별 순위와 종합 순위. 학생이 아니거나 정지된 계정은 뺀다
+async function gameStandings(env, record, period) {
+  await ensureGames(env);
+  const res = await env.DB.prepare(
+    "SELECT game, account, score, at FROM game_scores WHERE period = ?1 ORDER BY score DESC, at ASC"
+  ).bind(period).all();
+  const banned = new Set((await bannedList(env)).map((b) => b.id));
+  const users = (record && record.users) || {};
+  const games = {};
+  for (const id of Object.keys(GAMES)) games[id] = [];
+  const total = new Map();
+  for (const row of (res && res.results) || []) {
+    const user = Object.prototype.hasOwnProperty.call(users, row.account) ? users[row.account] : null;
+    if (!games[row.game] || !user || user.role !== "student" || banned.has(row.account)) continue;
+    const list = games[row.game];
+    const points = GAME_RANK_POINTS[list.length] || GAME_JOIN_POINT;
+    list.push({ account: row.account, name: user.name || row.account, score: row.score, points });
+    const t = total.get(row.account) || { account: row.account, name: user.name || row.account, points: 0, wins: 0, at: 0 };
+    t.points += points;
+    if (list.length === 1) t.wins += 1;
+    t.at = Math.max(t.at, row.at);
+    total.set(row.account, t);
+  }
+  // 점수가 같으면 1등을 많이 한 사람, 그것도 같으면 먼저 기록을 세운 사람
+  const overall = [...total.values()].sort((a, b) => b.points - a.points || b.wins - a.wins || a.at - b.at);
+  return { games, overall };
+}
+
+// 끝난 회차의 상금 지급. 지급 표시(games.lastSettled)와 파이를 한 번의 저장으로 함께 쓰므로 두 번 줄 수 없다
+async function settleGames(env, current) {
+  if (!hasD1(env) || !current || !current.users) return current;
+  const now = gameNow();
+  const last = gamePeriodOf(now) - 1;
+  const settled = current.games && Number.isInteger(current.games.lastSettled) ? current.games.lastSettled : null;
+  if (settled !== null && settled >= last) return current;
+
+  const next = { ...current, users: { ...current.users }, rev: revOf(current) + 1, games: { ...(current.games || {}), lastSettled: last } };
+  const detail = [];
+  // 처음 켰을 때는 지난 회차가 없다. 오래 아무도 안 들어왔어도 밀린 회차를 차례로 준다
+  for (let p = settled === null ? last + 1 : Math.max(settled + 1, last - GAME_KEEP_PERIODS + 1); p <= last; p++) {
+    const { overall } = await gameStandings(env, current, p);
+    const winners = overall.slice(0, GAME_PRIZES.length).map((w, i) => ({ account: w.account, name: w.name, points: w.points, prize: GAME_PRIZES[i] }));
+    next.games.last = { period: p, winners };
+    winners.forEach((w, i) => {
+      const user = { ...next.users[w.account] };
+      user.pi = (Number(user.pi) || 0) + w.prize;
+      user.notices = [{ t: now + i, k: "grant", a: w.prize, x: `게임 랭킹 ${i + 1}등` }, ...(Array.isArray(user.notices) ? user.notices : [])].slice(0, 10);
+      next.users[w.account] = user;
+      detail.push(`${w.account}(${w.name}) 게임 랭킹 ${i + 1}등 +${w.prize}π`);
+    });
+    if (winners.length > 0) {
+      const bank = { ...(next.bank || {}) };
+      const text = `🏆 게임 랭킹 상금: ${winners.map((w, i) => `${i + 1}등 ${w.name} ${w.prize}π`).join(" · ")}`;
+      bank.logs = [{ id: `game-${p}`, type: "grant", text, studentIds: winners.map((w) => w.account), createdAt: now, read: false }, ...(Array.isArray(bank.logs) ? bank.logs : [])].slice(0, 80);
+      next.bank = bank;
+    }
+  }
+  if (!(await writeRecordIfRev(env, next, revOf(current)))) return readLatest(env);   // 그 사이 누가 저장함 → 다음 요청 때 다시
+  if (detail.length > 0) await auditSafely(env, { kind: "game", account: "", name: "서버", detail });
+  try {
+    await ensureGames(env);
+    await env.DB.prepare("DELETE FROM game_scores WHERE period < ?1").bind(last - GAME_KEEP_PERIODS).run();
+  } catch (error) {
+    console.error("오래된 게임 점수를 지우지 못함:", error);   // 상금은 이미 저장됨
+  }
+  return next;
+}
+
+function hasOverdueLoan(record, account, now) {
+  return ((record.bank && record.bank.loans) || []).some((l) => l && l.status === "active" && l.studentId === account && now > l.dueAt);
+}
+
+// /api/data?game=ranks (GET) , ?game=start , ?game=submit , ?game=remove (관리자) (POST)
+async function handleGame(request, env, mode, viewer) {
+  if (!hasD1(env)) return json({ error: "게임 랭킹은 D1 저장소에서만 쓸 수 있어요." }, 400);
+  if (!viewer) return json({ error: LOGIN_FAIL_MESSAGE, needLogin: true }, 401);
+  await ensureGames(env);
+  const now = gameNow();
+  const period = gamePeriodOf(now);
+  const record = await settleGames(env, await readLatest(env));
+  const me = record.users[viewer.account] || {};
+
+  if (mode === "ranks" && request.method === "GET") {
+    const { games, overall } = await gameStandings(env, record, period);
+    const mine = {};
+    for (const [id, list] of Object.entries(games)) {
+      const i = list.findIndex((r) => r.account === viewer.account);
+      if (i >= 0) mine[id] = { rank: i + 1, score: list[i].score };
+    }
+    const mi = overall.findIndex((r) => r.account === viewer.account);
+    const top = viewer.admin ? 50 : 10;
+    return json({
+      now, endsAt: gamePeriodEnd(period), prizes: GAME_PRIZES,
+      games: Object.fromEntries(Object.entries(games).map(([id, list]) => [id, list.slice(0, top)])),
+      overall: overall.slice(0, top).map(({ account, name, points }) => ({ account, name, points })),
+      mine, myOverall: mi >= 0 ? { rank: mi + 1, points: overall[mi].points } : null,
+      last: (record.games && record.games.last) || null,
+    });
+  }
+  if (request.method !== "POST") return json({ error: "지원하지 않는 요청이에요." }, 405);
+  let payload;
+  try {
+    payload = await request.json();
+  } catch {
+    return json({ error: "요청 형식이 올바르지 않아요." }, 400);
+  }
+  payload = payload || {};
+
+  if (mode === "remove") {
+    if (!viewer.admin) return json({ error: "관리자만 쓸 수 있어요." }, 403);
+    await env.DB.prepare("DELETE FROM game_scores WHERE period = ?1 AND game = ?2 AND account = ?3")
+      .bind(period, String(payload.game || ""), String(payload.account || "")).run();
+    return json({ ok: true });
+  }
+
+  if (me.role !== "student") return json({ error: "학생만 랭킹에 참여할 수 있어요.", practice: true }, 403);
+  if (hasOverdueLoan(record, viewer.account, now)) return json({ error: "대출 상환 기한이 지나서 게임을 할 수 없어요. 먼저 대출을 갚아 주세요." }, 403);
+
+  if (mode === "start") {
+    const game = String(payload.game || "");
+    if (!Object.prototype.hasOwnProperty.call(GAMES, game)) return json({ error: "없는 게임이에요." }, 400);
+    const token = crypto.randomUUID();
+    await env.DB.prepare("DELETE FROM game_plays WHERE started_at < ?1").bind(now - GAME_PLAY_MAX_MS).run();
+    await env.DB.prepare("INSERT INTO game_plays (token, account, game, started_at) VALUES (?1, ?2, ?3, ?4)")
+      .bind(token, viewer.account, game, now).run();
+    return json({ token });
+  }
+
+  if (mode === "submit") {
+    const score = payload.score;
+    if (!Number.isInteger(score) || score < 0) return json({ error: "점수가 올바르지 않아요." }, 400);
+    // 표는 한 번만 쓸 수 있다 (지우면서 읽으므로 같은 표를 두 번 내도 한 번만 통과)
+    const play = await env.DB.prepare("DELETE FROM game_plays WHERE token = ?1 AND account = ?2 RETURNING game, started_at")
+      .bind(String(payload.token || ""), viewer.account).first();
+    if (!play || now - play.started_at > GAME_PLAY_MAX_MS) return json({ error: "게임 기록을 확인할 수 없어요. 다시 해 주세요." }, 400);
+    if (score > GAMES[play.game].possible((now - play.started_at) / 1000)) {
+      await auditSafely(env, { kind: "game_reject", account: viewer.account, name: userLabel(record.users, viewer.account), ...originOnly(request), detail: [`${play.game} ${score}점: 걸린 시간으로 나올 수 없는 점수`] });
+      return json({ error: "걸린 시간에 비해 점수가 너무 높아서 기록하지 않았어요." }, 400);
+    }
+    if (score > 0) {
+      await env.DB.prepare(
+        `INSERT INTO game_scores (period, game, account, score, at) VALUES (?1, ?2, ?3, ?4, ?5)
+         ON CONFLICT(period, game, account) DO UPDATE SET score = excluded.score, at = excluded.at WHERE excluded.score > game_scores.score`
+      ).bind(period, play.game, viewer.account, score, now).run();
+    }
+    const list = (await gameStandings(env, record, period)).games[play.game];
+    const i = list.findIndex((r) => r.account === viewer.account);
+    return json({ ok: true, best: i >= 0 ? list[i].score : 0, rank: i >= 0 ? i + 1 : null });
+  }
+  return json({ error: "알 수 없는 요청이에요." }, 400);
+}
+
+function originOnly(request) {
+  const { ip, device, ua } = requestOrigin(request);
+  return { ip, device, ua };
+}
+
 // 관리자가 아니면, 자기 것만 남기고 비밀번호를 지운 사본을 돌려준다
 function hidePasswords(record, viewer) {
   if (!record || !record.users || (viewer && viewer.admin)) return record;
@@ -1147,9 +1353,17 @@ export async function onRequest({ request, env }) {
       viewer = gate;
       // 백업·예전 버전·되돌리기는 관리자만
       const adminOnlyRead = request.method === "GET" && ["backups", "backup", "versions", "version"].some(k => url.searchParams.has(k));
-      if ((adminOnlyRead || request.method === "POST") && !gate.admin) {
+      if ((adminOnlyRead || (request.method === "POST" && !url.searchParams.has("game"))) && !gate.admin) {
         return json({ error: "관리자만 쓸 수 있어요." }, 403);
       }
+    }
+  }
+
+  if (url.searchParams.has("game")) {
+    try {
+      return await handleGame(request, env, url.searchParams.get("game"), viewer);
+    } catch (error) {
+      return json({ error: error.message }, 502);
     }
   }
 
@@ -1190,7 +1404,15 @@ export async function onRequest({ request, env }) {
         if (!res.ok) throw new Error(`해당 버전을 읽지 못했어요 (${res.status})`);
         return json(await res.json());
       }
-      const record = await readLatest(env);
+      let record = await readLatest(env);
+      // 끝난 게임 회차가 있으면 상금을 먼저 준다. 실패해도 읽기는 막지 않는다
+      if (viewer) {
+        try {
+          record = await settleGames(env, record);
+        } catch (error) {
+          console.error("게임 상금 지급 실패:", error);
+        }
+      }
       return json({ record: REQUIRE_LOGIN ? hidePasswords(record, viewer) : record, rev: revOf(record) });
     } catch (error) {
       return json({ error: error.message }, 502);
@@ -1233,6 +1455,10 @@ export async function onRequest({ request, env }) {
       return json({ error: "conflict", rev: currentRev, record: REQUIRE_LOGIN ? hidePasswords(current, viewer) : current }, 409);
     }
     const saved = { ...(REQUIRE_LOGIN && viewer ? keepSecrets(current, record, viewer) : record), rev: currentRev + 1 };
+    // 게임 상금 지급 표시는 서버만 바꾼다 (화면이 지워서 상금을 또 받는 일을 막음)
+    if (REQUIRE_LOGIN && viewer) {
+      if (current.games === undefined) delete saved.games; else saved.games = current.games;
+    }
     // 새 학기 초기화를 처음 저장하는 순간, 직전 자료를 따로 보관한다 (되돌리거나 확인할 수 있게)
     if (saved.seasonReset && !current.seasonReset) {
       try {
