@@ -449,10 +449,11 @@ const check = (name, cond) => results.push([name, !!cond]);
         alerts = []; setInputs({});
         await openScreen();
         beforeNextSave = () => { server.rev += 1; };
+        const revBefore = server.rev;
         await app.box5();
         beforeNextSave = null;
-        const g2 = gained({ pi: 500, inventory: [], lottoTickets: [] });
-        check('5개 열기: 겹쳐도 결과가 저장된다', g2.pi !== 0 || g2.items > 0 || g2.lotto > 0);
+        // 낸 돈만큼 그대로 딸 수도 있어서, 받은 것이 아니라 저장됐는지로 본다 (끼어든 저장 1 + 내 저장 1)
+        check('5개 열기: 겹쳐도 결과가 저장된다', server.rev === revBefore + 2);
 
         // 끝내 저장이 안 되면 하나도 열지 않은 것으로 둔다
         server = freshServer(20, 500);

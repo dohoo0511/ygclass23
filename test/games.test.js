@@ -74,7 +74,7 @@ const check = (name, ok) => results.push([name, !!ok]);
     check('더 높은 점수가 1등', r.body.rank === 1);
     r = await play('1', 'stairs', 9999, 10);
     check('시간으로 나올 수 없는 점수는 거부', r.status === 400);
-    for (const [g, bad] of [['stack', 60], ['runner', 300], ['memory', 30]]) {
+    for (const [g, bad] of [['stack', 60], ['runner', 300], ['memory', 30], ['fly', 30], ['dodge', 300], ['mole', 100], ['number', 100]]) {
         r = await play('1', g, bad, 10);
         check(`${g}: 10초에 ${bad}점은 거부`, r.status === 400);
     }
@@ -120,6 +120,8 @@ const check = (name, ok) => results.push([name, !!ok]);
     mine.lastSave = { build: BUILD };
     await call('PUT', '', { baseRev: mine.rev, record: mine }, '3');
     check('지급 표시를 지워도 상금을 또 받지 못함', await pi('3') === 30);
+
+    for (const [g, ok] of [['fly', 20], ['dodge', 250], ['mole', 40], ['number', 60]]) check(`${g}: 30초에 ${ok}점은 받음`, (await play('2', g, ok, 31)).status === 200);
 
     // 연체 · 정지
     const adm = (await call('GET', '', null, 'admin')).body.record;

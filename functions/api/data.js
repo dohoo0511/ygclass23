@@ -938,6 +938,10 @@ const GAMES = {
   stack: { possible: (sec) => sec * 2.5 + 2 },
   runner: { possible: (sec) => sec * 10.5 + 10 },
   memory: { possible: (sec) => { let n = 0; let t = 0; while (n < 200 && t <= sec) { n++; t += n * 0.3 + 0.4; } return n; } },
+  fly: { possible: (sec) => sec * 1.05 + 1 },
+  dodge: { possible: (sec) => sec * 10.5 + 10 },
+  mole: { possible: (sec) => Math.min(sec * 6 + 3, 140) },      // 30초짜리
+  number: { possible: (sec) => Math.min(sec * 6 + 3, 180) },    // 30초짜리
 };
 const GAME_PLAY_MAX_MS = 60 * 60 * 1000;   // 한 판은 길어도 한 시간
 const GAME_KEEP_PERIODS = 20;

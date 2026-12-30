@@ -1,4 +1,4 @@
-// 게임 랭킹전: 미니게임 네 개와 랭킹 화면.
+// 게임 랭킹전: 미니게임들과 랭킹 화면.
 // index.html 의 로그인 정보(currentUser, auditHeaders, DATA_ENDPOINT, esc)를 그대로 쓴다.
 // 점수 확인·순위·상금 지급은 모두 서버(functions/api/data.js 의 handleGame)가 한다.
 (function () {
@@ -19,7 +19,7 @@
         c.roundRect(x, y, w, h, r);
         c.fill();
     }
-    // 네 게임에 모두 나오는 주인공 (x 는 가운데, y 는 발밑)
+    // 여러 게임에 나오는 주인공 (x 는 가운데, y 는 발밑)
     function hero(c, x, y, face = 1, squash = 0, tilt = 0) {
         c.save();
         c.translate(x, y);
@@ -265,12 +265,225 @@
         return g;
     }
 
+    /* ---------- 하늘 날기 ---------- */
+    function flyGame(demo) {
+        const HOLE = () => Math.max(138, 186 - g.score * 1.2);
+        const walls = [];
+        let y = 300, vy = 0, t = 0, wait = demo ? 0 : 0.9;
+        const g = {
+            score: 0, over: false,
+            input() { if (!g.over) { vy = -345; if (!t) t = 0.001; } },
+            update(dt) {
+                t += dt;
+                if (t < 0.9 && vy === 0) return;   // 시작하고 잠깐은 떠 있는다
+                vy = Math.min(400, vy + 980 * dt);
+                y += vy * dt;
+                const v = Math.min(215, 150 + g.score * 1.6);
+                wait -= dt * v / 150;
+                if (wait <= 0) { { const from = walls.length ? walls[walls.length - 1].gap : 230; walls.push({ x: W + 30, gap: rand(Math.max(120, from - 140), Math.min(385, from + 140)), hole: HOLE() }); } wait = 1.45; }
+                walls.forEach(w => {
+                    w.x -= v * dt;
+                    if (!w.done && w.x + 54 < 94) { w.done = true; g.score++; }
+                });
+                while (walls.length && walls[0].x < -70) walls.shift();
+                if (y < 40) { y = 40; vy = Math.max(0, vy); }   // 천장은 막히기만 한다
+                if (y > 552 || walls.some(w => w.x < 94 + 12 && w.x + 54 > 94 - 12 && (y - 31 < w.gap || y - 3 > w.gap + w.hole))) g.over = true;
+            },
+            draw(c) {
+                sky(c, '#FFA95C', '#FFE9CF');
+                c.fillStyle = 'rgba(255,255,255,.4)';
+                for (let i = 0; i < 4; i++) { const x = ((i * 130 - t * 26) % 520 + 520) % 520 - 80; c.beginPath(); c.arc(x, 90 + i * 95, 24, 0, 7); c.arc(x + 28, 96 + i * 95, 18, 0, 7); c.fill(); }
+                (demo ? [{ x: 200, gap: 215, hole: 150 }] : walls).forEach(w => {
+                    [[-20, w.gap + 20, w.gap - 22], [w.gap + w.hole, H, w.gap + w.hole]].forEach(([top, h, cap]) => {
+                        box(c, w.x + 4, top, 46, h, 4, '#8D5B3E');
+                        box(c, w.x, cap, 54, 22, 7, COLOR.red);
+                    });
+                });
+                c.fillStyle = COLOR.orange; c.fillRect(0, 552, W, 48);
+                const flap = Math.sin(t * 24) * 7;
+                box(c, 66, y - 28 + flap, 16, 12, 6, COLOR.white);
+                hero(c, 94, y, 1, 0, Math.max(-0.35, Math.min(0.7, vy / 900)));
+            }
+        };
+        return g;
+    }
+
+    /* ---------- 떨어지는 것 피하기 ---------- */
+    function dodgeGame(demo) {
+        const GY = 520;
+        let t = 0, x = W / 2, dir = 0, aim = null, face = 1, wait = 0.4;
+        const rocks = demo ? [{ x: 110, y: 370, r: 15 }, { x: 235, y: 420, r: 19 }, { x: 300, y: 345, r: 12 }] : [];
+        const g = {
+            score: 0, over: false,
+            input() {},
+            pointer(px) { aim = px; },
+            key(d) { dir = d; },
+            update(dt) {
+                t += dt;
+                let move = dir;
+                if (aim !== null) move = Math.abs(aim - x) < 5 ? 0 : Math.sign(aim - x);
+                if (move) face = move;
+                x = Math.max(18, Math.min(W - 18, x + move * 290 * dt));
+                wait -= dt;
+                if (wait <= 0) {
+                    // 세 개 중 하나는 지금 서 있는 곳을 노려서, 가만히 있을 수 없게 한다
+                    rocks.push({ x: Math.random() < 0.33 ? x : rand(14, W - 14), y: -20, r: rand(11, 20), v: rand(200, 270) + t * 4 });
+                    wait = Math.max(0.13, 0.56 - t * 0.008);
+                }
+                rocks.forEach(r => { r.y += r.v * dt; });
+                for (let i = rocks.length - 1; i >= 0; i--) if (rocks[i].y > GY + 10) rocks.splice(i, 1);
+                g.score = Math.floor(t * 10);
+                if (rocks.some(r => Math.hypot(Math.max(Math.abs(r.x - x) - 11, 0), Math.max(Math.abs(r.y - (GY - 20)) - 12, 0)) < r.r - 2)) g.over = true;
+            },
+            draw(c) {
+                sky(c, '#F4814A', '#FFE0B2');
+                c.fillStyle = '#A1683F'; c.fillRect(0, GY, W, H - GY);
+                c.fillStyle = COLOR.orange; c.fillRect(0, GY, W, 10);
+                rocks.forEach(r => {
+                    c.fillStyle = 'rgba(255,255,255,.3)'; c.beginPath(); c.moveTo(r.x - r.r * 0.7, r.y); c.lineTo(r.x, r.y - r.r * 3); c.lineTo(r.x + r.r * 0.7, r.y); c.fill();
+                    c.fillStyle = '#5D4037'; c.beginPath(); c.arc(r.x, r.y, r.r, 0, 7); c.fill();
+                    c.fillStyle = 'rgba(255,255,255,.3)'; c.beginPath(); c.arc(r.x - r.r * 0.3, r.y - r.r * 0.35, r.r * 0.28, 0, 7); c.fill();
+                });
+                hero(c, x, GY, face, dir || aim !== null ? Math.sin(t * 22) * 0.06 : 0);
+            }
+        };
+        return g;
+    }
+
+    // 제한 시간 막대 (두더지 잡기, 숫자 누르기)
+    function timeBar(c, left, total) {
+        box(c, 60, 66, W - 120, 12, 6, 'rgba(78,52,46,.25)');
+        if (left > 0) box(c, 60, 66, Math.max(8, (W - 120) * Math.min(1, left / total)), 12, 6, left > 6 ? COLOR.orange : '#E53935');
+    }
+
+    /* ---------- 두더지 잡기 ---------- */
+    function moleGame(demo) {
+        const TIME = 30;
+        const holes = Array.from({ length: 9 }, (_, i) => ({ x: 70 + (i % 3) * 110, y: 215 + Math.floor(i / 3) * 125, kind: null, age: 0, life: 1, hit: 0 }));
+        if (demo) { Object.assign(holes[0], { kind: 'mole', age: 0.5 }); Object.assign(holes[2], { kind: 'gold', age: 0.5 }); Object.assign(holes[4], { kind: 'bomb', age: 0.5 }); }
+        const pops = [];
+        let t = 0, wait = 0.5;
+        const g = {
+            score: 0, over: false,
+            input(_, px, py) {
+                const h = holes.find(o => o.kind && !o.hit && Math.abs(px - o.x) < 52 && py > o.y - 78 && py < o.y + 34);
+                if (!h || g.over) return;
+                h.hit = 0.001;
+                const gain = h.kind === 'bomb' ? -3 : h.kind === 'gold' ? 3 : 1;
+                g.score = Math.max(0, g.score + gain);
+                pops.push({ x: h.x, y: h.y - 70, a: 0, text: (gain > 0 ? '+' : '') + gain, bad: gain < 0 });
+            },
+            update(dt) {
+                t += dt;
+                if (t >= TIME) { t = TIME; g.over = true; return; }
+                wait -= dt;
+                const free = holes.filter(h => !h.kind);
+                if (wait <= 0 && free.length) {
+                    const r = Math.random();
+                    Object.assign(free[Math.floor(Math.random() * free.length)], { kind: r < 0.16 ? 'bomb' : r < 0.25 ? 'gold' : 'mole', age: 0, hit: 0, life: (r >= 0.16 && r < 0.25 ? 0.75 : 1) * Math.max(0.75, 1.35 - t * 0.02) });
+                    wait = Math.max(0.34, 0.75 - t * 0.014);
+                }
+                holes.forEach(h => {
+                    if (!h.kind) return;
+                    h.age += dt;
+                    if (h.hit) h.hit += dt;
+                    if (h.age > h.life || h.hit > 0.18) h.kind = null;
+                });
+                pops.forEach(o => { o.a += dt; });
+                while (pops.length && pops[0].a > 0.7) pops.shift();
+            },
+            draw(c) {
+                sky(c, '#FFCC80', '#C98B52');
+                if (!demo) timeBar(c, TIME - t, TIME);
+                holes.forEach(h => {
+                    c.fillStyle = '#6D4323'; c.beginPath(); c.ellipse(h.x, h.y, 46, 17, 0, 0, 7); c.fill();
+                    if (h.kind) {
+                        const up = h.hit ? Math.max(0, 1 - h.hit * 6) : Math.min(1, h.age * 9, demo ? 1 : (h.life - h.age) * 9);
+                        c.save();
+                        c.beginPath(); c.rect(h.x - 52, h.y - 100, 104, 104); c.clip();
+                        const y = h.y + 66 - up * 62;
+                        if (h.kind === 'bomb') {
+                            c.fillStyle = '#3E2723'; c.beginPath(); c.arc(h.x, y - 26, 29, 0, 7); c.fill();
+                            c.strokeStyle = '#8D6E63'; c.lineWidth = 4; c.beginPath(); c.moveTo(h.x + 14, y - 50); c.quadraticCurveTo(h.x + 24, y - 66, h.x + 32, y - 58); c.stroke();
+                            c.fillStyle = COLOR.gold; c.beginPath(); c.arc(h.x + 32, y - 58, 6, 0, 7); c.fill();
+                        } else {
+                            box(c, h.x - 31, y - 58, 62, 90, 28, h.kind === 'gold' ? COLOR.gold : '#A1683F');
+                            c.fillStyle = COLOR.ink; c.beginPath(); c.arc(h.x - 11, y - 34, 4, 0, 7); c.arc(h.x + 11, y - 34, 4, 0, 7); c.fill();
+                            c.fillStyle = COLOR.red; c.beginPath(); c.ellipse(h.x, y - 23, 7, 5, 0, 0, 7); c.fill();
+                        }
+                        c.restore();
+                    }
+                    c.fillStyle = '#A56A3A'; c.beginPath(); c.ellipse(h.x, h.y + 9, 50, 14, 0, 0, Math.PI); c.fill();
+                });
+                c.textAlign = 'center';
+                c.font = '700 24px "Noto Sans KR", sans-serif';
+                pops.forEach(o => { c.globalAlpha = 1 - o.a / 0.7; c.fillStyle = o.bad ? '#C62828' : '#fff'; c.fillText(o.text, o.x, o.y - o.a * 40); });
+                c.globalAlpha = 1;
+            }
+        };
+        return g;
+    }
+
+    /* ---------- 숫자 순서대로 누르기 ---------- */
+    function numberGame() {
+        const TIME = 30, S = 62, X = 21, Y = 150;
+        let cells, want, t = 0, bad = -1, badFor = 0;
+        const deal = () => {
+            cells = Array.from({ length: 25 }, (_, i) => i + 1);
+            for (let i = 24; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [cells[i], cells[j]] = [cells[j], cells[i]]; }
+            want = 1;
+        };
+        deal();
+        const g = {
+            score: 0, over: false,
+            input(_, px, py) {
+                const col = Math.floor((px - X) / (S + 2)), row = Math.floor((py - Y) / (S + 2));
+                if (g.over || col < 0 || col > 4 || row < 0 || row > 4) return;
+                const i = row * 5 + col;
+                if (cells[i] < want) return;   // 이미 누른 칸
+                if (cells[i] !== want) { bad = i; badFor = 0.25; t += 1; return; }
+                g.score++;
+                if (++want > 25) deal();
+            },
+            update(dt) {
+                t += dt;
+                badFor -= dt;
+                if (t >= TIME) { t = TIME; g.over = true; }
+            },
+            draw(c) {
+                sky(c, '#FFB74D', '#FFF3E0');
+                timeBar(c, TIME - t, TIME);
+                c.textAlign = 'center';
+                c.fillStyle = COLOR.ink;
+                c.font = '700 20px "Noto Sans KR", sans-serif';
+                c.fillText(`다음 숫자  ${want}`, W / 2, 122);
+                cells.forEach((n, i) => {
+                    const x = X + (i % 5) * (S + 2), y = Y + Math.floor(i / 5) * (S + 2), gone = n < want;
+                    box(c, x, y, S, S, 14, gone ? 'rgba(255,255,255,.3)' : i === bad && badFor > 0 ? '#EF5350' : COLOR.white);
+                    if (gone) return;
+                    c.fillStyle = i === bad && badFor > 0 ? '#fff' : COLOR.deep;
+                    c.font = '700 24px "Noto Sans KR", sans-serif';
+                    c.fillText(n, x + S / 2, y + S / 2 + 9);
+                });
+            }
+        };
+        return g;
+    }
+
     const GAMES = [
-        { id: 'stairs', name: '계단 오르기', unit: '계단', make: stairsGame, how: '다음 계단이 보는 쪽이면 [오르기],\n반대쪽이면 [방향 바꾸기]를 누르세요.\n막대가 다 줄어들면 끝나요.', keys: '키보드: ← 방향 바꾸기, → 오르기' },
+        { id: 'stairs', name: '계단 오르기', unit: '계단', make: stairsGame, how: '다음 계단이 보는 쪽이면 [오르기],\n반대쪽이면 [방향 바꾸기]를 누르세요.\n막대가 다 줄어들면 끝나요.', keys: '키보드: 오르기 J · I · O, 방향 바꾸기 E · F' },
         { id: 'stack', name: '블록 쌓기', unit: '층', make: stackGame, how: '움직이는 블록이 딱 맞을 때 누르세요.\n어긋난 만큼 잘려 나가요.', keys: '키보드: 스페이스' },
         { id: 'runner', name: '점프 달리기', unit: '점', make: runnerGame, how: '눌러서 장애물을 뛰어넘으세요.\n공중에서 한 번 더 뛸 수 있어요.', keys: '키보드: 스페이스' },
-        { id: 'memory', name: '순서 기억하기', unit: '단계', make: memoryGame, how: '불이 켜지는 순서를 기억했다가\n그대로 누르세요. 갈수록 길어져요.', keys: '' }
+        { id: 'memory', name: '순서 기억하기', unit: '단계', make: memoryGame, how: '불이 켜지는 순서를 기억했다가\n그대로 누르세요. 갈수록 길어져요.', keys: '' },
+        { id: 'fly', name: '하늘 날기', unit: '개', make: flyGame, how: '누를 때마다 한 번 날아올라요.\n기둥 사이를 지나가세요.', keys: '키보드: 스페이스' },
+        { id: 'dodge', name: '돌 피하기', unit: '점', make: dodgeGame, how: '손가락을 댄 쪽으로 움직여요.\n떨어지는 돌을 오래 피하세요.', keys: '키보드: ← →' },
+        { id: 'mole', name: '두더지 잡기', unit: '점', make: moleGame, how: '30초 동안 두더지를 잡으세요.\n금색은 +3점, 폭탄은 -3점이에요.', keys: '' },
+        { id: 'number', name: '숫자 누르기', unit: '개', make: numberGame, how: '30초 동안 1부터 순서대로 누르세요.\n틀리면 시간이 1초 줄어요.', keys: '' }
     ];
+    // 누른 자리가 중요한 게임은 키보드로 하지 않는다
+    const TOUCH_ONLY = ['memory', 'mole', 'number'];
+    // 한글 자판이 켜져 있어도 되도록 글자가 아니라 자판 자리(code)로 확인한다
+    const STAIR_KEYS = { KeyJ: 1, KeyI: 1, KeyO: 1, KeyE: 0, KeyF: 0 };
     const gameOf = id => GAMES.find(g => g.id === id);
 
     /* ---------- 서버와 주고받기 ---------- */
@@ -344,6 +557,7 @@
                 if (!practice) { state = 'ready'; showPanel(`<h4>시작할 수 없어요</h4><p>${esc(error.message)}</p><button type="button" data-act="start">다시 시도</button>`); return; }
             }
             if (!playing) return;
+            held = 0;
             game = info.make();
             shown = -1;
             panel.hidden = true;
@@ -374,6 +588,7 @@
             if (state === 'play' && game.score > 0 && !confirm('그만하면 이번 점수는 기록되지 않아요. 나갈까요?')) return;
             cancelAnimationFrame(frame);
             document.removeEventListener('keydown', onKey);
+            document.removeEventListener('keyup', onKeyUp);
             document.body.style.overflow = '';
             root.remove();
             playing = null;
@@ -382,26 +597,48 @@
 
         function onKey(e) {
             if (e.key === 'Escape') { close(); return; }
-            if (state !== 'play') return;
-            const side = e.key === 'ArrowLeft' ? 0 : ['ArrowRight', 'ArrowUp', ' '].includes(e.key) ? 1 : -1;
-            if (side < 0) return;
+            if (state !== 'play' || TOUCH_ONLY.includes(id)) return;
+            if (id === 'stairs') {
+                if (!(e.code in STAIR_KEYS)) return;
+                e.preventDefault();
+                if (!e.repeat) game.input(STAIR_KEYS[e.code]);
+                return;
+            }
+            if (id === 'dodge') {
+                const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+                if (d) { e.preventDefault(); held = d; game.key(d); }
+                return;
+            }
+            if (e.key !== ' ' && e.key !== 'ArrowUp') return;
             e.preventDefault();
-            if (!e.repeat && id !== 'memory') game.input(side, 0, 0);
+            if (!e.repeat) game.input(1, 0, 0);
+        }
+        let held = 0;
+        function onKeyUp(e) {
+            const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+            if (d && d === held) { held = 0; if (game.key) game.key(0); }
         }
 
         canvas.addEventListener('pointerdown', e => {
             e.preventDefault();
             if (state !== 'play') return;
-            const r = canvas.getBoundingClientRect();
-            const x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
+            const [x, y] = spot(e);
+            if (game.pointer) game.pointer(x);
             game.input(x < W / 2 ? 0 : 1, x, y);
         });
+        const spot = e => {
+            const r = canvas.getBoundingClientRect();
+            return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H];
+        };
+        canvas.addEventListener('pointermove', e => { if (state === 'play' && game.pointer && e.buttons) game.pointer(spot(e)[0]); });
+        ['pointerup', 'pointercancel'].forEach(type => canvas.addEventListener(type, () => { if (game.pointer) game.pointer(null); }));
         root.addEventListener('click', e => {
             const act = e.target.closest('[data-act]');
             if (!act) return;
             if (act.dataset.act === 'start') start(); else close();
         });
         document.addEventListener('keydown', onKey);
+        document.addEventListener('keyup', onKeyUp);
         document.body.style.overflow = 'hidden';
 
         const loop = now => {
@@ -467,7 +704,7 @@
         const game = gameOf(id).make(true);
         const k = 320 / W;
         c.scale(k, k);
-        c.translate(0, -({ stairs: 235, stack: 330, runner: 262, memory: 205 }[id]));
+        c.translate(0, -({ stairs: 235, stack: 330, runner: 262, memory: 205, fly: 205, dodge: 320, mole: 120, number: 150 }[id]));
         if (id === 'stack') for (let i = 0; i < 60; i++) game.update(0.02);
         try { game.draw(c); } catch (error) { console.error(error); }
     }
