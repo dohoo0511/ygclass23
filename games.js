@@ -490,22 +490,131 @@
     }
 
     const GAMES = [
-        { id: 'stairs', name: '계단 오르기', unit: '계단', make: stairsGame, how: '다음 계단이 보는 쪽이면 [오르기],\n반대쪽이면 [방향 바꾸기]를 누르세요.\n막대가 다 줄어들면 끝나요.', keys: '키보드: 오르기 J · I · O, 방향 바꾸기 E · F' },
-        { id: 'stack', name: '블록 쌓기', unit: '층', make: stackGame, how: '움직이는 블록이 딱 맞을 때 누르세요.\n어긋난 만큼 잘려 나가요.', keys: '키보드: 스페이스' },
-        { id: 'runner', name: '점프 달리기', unit: '점', make: runnerGame, how: '눌러서 장애물을 뛰어넘으세요.\n공중에서 한 번 더 뛸 수 있어요.', keys: '키보드: 스페이스' },
-        { id: 'memory', name: '순서 기억하기', unit: '단계', make: memoryGame, how: '불이 켜지는 순서를 기억했다가\n그대로 누르세요. 갈수록 길어져요.', keys: '' },
-        { id: 'fly', name: '하늘 날기', unit: '개', make: flyGame, how: '누를 때마다 한 번 날아올라요.\n기둥 사이를 지나가세요.', keys: '키보드: 스페이스' },
-        { id: 'dodge', name: '돌 피하기', unit: '점', make: dodgeGame, how: '손가락을 댄 쪽으로 움직여요.\n떨어지는 돌을 오래 피하세요.', keys: '키보드: ← →' },
-        { id: 'mole', name: '두더지 잡기', unit: '점', make: moleGame, how: '30초 동안 두더지를 잡으세요.\n금색은 +3점, 폭탄은 -3점이에요.', keys: '' },
-        { id: 'number', name: '숫자 누르기', unit: '개', make: numberGame, how: '30초 동안 1부터 순서대로 누르세요.\n틀리면 시간이 1초 줄어요.', keys: '' }
+        { id: 'stairs', name: '계단 오르기', unit: '계단', make: stairsGame, how: '다음 계단이 보는 쪽이면 [오르기],\n반대쪽이면 [방향 바꾸기]를 누르세요.\n막대가 다 줄어들면 끝나요.' },
+        { id: 'stack', name: '블록 쌓기', unit: '층', make: stackGame, how: '움직이는 블록이 딱 맞을 때 누르세요.\n어긋난 만큼 잘려 나가요.' },
+        { id: 'runner', name: '점프 달리기', unit: '점', make: runnerGame, how: '눌러서 장애물을 뛰어넘으세요.\n공중에서 한 번 더 뛸 수 있어요.' },
+        { id: 'memory', name: '순서 기억하기', unit: '단계', make: memoryGame, how: '불이 켜지는 순서를 기억했다가\n그대로 누르세요. 갈수록 길어져요.' },
+        { id: 'fly', name: '하늘 날기', unit: '개', make: flyGame, how: '누를 때마다 한 번 날아올라요.\n기둥 사이를 지나가세요.' },
+        { id: 'dodge', name: '돌 피하기', unit: '점', make: dodgeGame, how: '손가락을 댄 쪽으로 움직여요.\n떨어지는 돌을 오래 피하세요.' },
+        { id: 'mole', name: '두더지 잡기', unit: '점', make: moleGame, how: '30초 동안 두더지를 잡으세요.\n금색은 +3점, 폭탄은 -3점이에요.' },
+        { id: 'number', name: '숫자 누르기', unit: '개', make: numberGame, how: '30초 동안 1부터 순서대로 누르세요.\n틀리면 시간이 1초 줄어요.' }
     ];
     // 누른 자리가 중요한 게임은 키보드로 하지 않는다
     const TOUCH_ONLY = ['memory', 'mole', 'number'];
-    // 한글 자판이 켜져 있어도 되도록 글자가 아니라 자판 자리(code)로 확인한다
-    const STAIR_KEYS = { KeyJ: 1, KeyI: 1, KeyO: 1, KeyE: 0, KeyF: 0 };
-    // 자판 자리를 알려주지 않는 기기에서는 글자로 확인한다 (한글 자판의 같은 자리 포함)
-    const STAIR_LETTERS = { j: 'KeyJ', 'ㅓ': 'KeyJ', i: 'KeyI', 'ㅑ': 'KeyI', o: 'KeyO', 'ㅐ': 'KeyO', 'ㅒ': 'KeyO', e: 'KeyE', 'ㄷ': 'KeyE', 'ㄸ': 'KeyE', f: 'KeyF', 'ㄹ': 'KeyF' };
-    const stairKey = e => (e.code in STAIR_KEYS ? e.code : STAIR_LETTERS[String(e.key).toLowerCase()]);
+
+    /* ---------- 키 설정 ----------
+       키는 글자가 아니라 자판 자리(code)로 기억한다. 그래서 한글 자판이 켜져 있어도 그대로 된다.
+       바꾼 설정은 이 기기에 계정마다 따로 저장된다 */
+    const KEY_GROUPS = [
+        { id: 'stairs', name: '계단 오르기', games: ['stairs'], actions: [
+            { id: 'climb', name: '오르기', keys: ['KeyJ', 'KeyI', 'KeyO'] }, { id: 'turn', name: '방향 바꾸기', keys: ['KeyE', 'KeyF'] }] },
+        { id: 'tap', name: '블록 쌓기 · 점프 달리기 · 하늘 날기', games: ['stack', 'runner', 'fly'], actions: [
+            { id: 'tap', name: '누르기', keys: ['Space', 'ArrowUp'] }] },
+        { id: 'dodge', name: '돌 피하기', games: ['dodge'], actions: [
+            { id: 'left', name: '왼쪽', keys: ['ArrowLeft'] }, { id: 'right', name: '오른쪽', keys: ['ArrowRight'] }] }
+    ];
+    const KEY_OK = /^(Key[A-Z]|Digit\d|Numpad(\d|Add|Subtract|Multiply|Divide|Decimal)|Arrow(Left|Right|Up|Down)|Space|Comma|Period|Slash|Semicolon|Quote|BracketLeft|BracketRight|Minus|Equal|Backslash|Backquote)$/;
+    const KEY_MAX = 5;
+    const KEY_NAMES = { Space: '스페이스', ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', Comma: ',', Period: '.', Slash: '/', Semicolon: ';', Quote: "'", BracketLeft: '[', BracketRight: ']', Minus: '-', Equal: '=', Backslash: '\\', Backquote: '`',
+        NumpadAdd: '숫자판 +', NumpadSubtract: '숫자판 -', NumpadMultiply: '숫자판 *', NumpadDivide: '숫자판 /', NumpadDecimal: '숫자판 .' };
+    const keyName = code => KEY_NAMES[code] || code.replace(/^Key|^Digit/, '').replace(/^Numpad/, '숫자판 ');
+    // 자판 자리를 알려주지 않는 기기에서는 글자로 알아낸다
+    const JAMO = { 'ㅂ': 'Q', 'ㅈ': 'W', 'ㄷ': 'E', 'ㄱ': 'R', 'ㅅ': 'T', 'ㅛ': 'Y', 'ㅕ': 'U', 'ㅑ': 'I', 'ㅐ': 'O', 'ㅔ': 'P', 'ㅁ': 'A', 'ㄴ': 'S', 'ㅇ': 'D', 'ㄹ': 'F', 'ㅎ': 'G', 'ㅗ': 'H', 'ㅓ': 'J', 'ㅏ': 'K', 'ㅣ': 'L', 'ㅋ': 'Z', 'ㅌ': 'X', 'ㅊ': 'C', 'ㅍ': 'V', 'ㅠ': 'B', 'ㅜ': 'N', 'ㅡ': 'M', 'ㅃ': 'Q', 'ㅉ': 'W', 'ㄸ': 'E', 'ㄲ': 'R', 'ㅆ': 'T', 'ㅒ': 'O', 'ㅖ': 'P' };
+    function codeOf(e) {
+        if (e.code) return e.code;
+        const k = String(e.key || '');
+        if (k === ' ') return 'Space';
+        if (/^[a-z]$/i.test(k)) return 'Key' + k.toUpperCase();
+        if (/^\d$/.test(k)) return 'Digit' + k;
+        return JAMO[k] ? 'Key' + JAMO[k] : k;
+    }
+
+    const keyStore = () => `ygclass23_game_keys_${currentUser}`;
+    const defaultKeys = () => Object.fromEntries(KEY_GROUPS.flatMap(g => g.actions.map(a => [a.id, [...a.keys]])));
+    // 저장된 설정을 읽는다. 망가졌거나 빠진 것은 처음 키로 채운다
+    function loadKeys() {
+        const keys = defaultKeys();
+        let saved = null;
+        try { saved = JSON.parse(localStorage.getItem(keyStore())); } catch (error) { /* 저장을 못 쓰는 브라우저 */ }
+        if (!saved || typeof saved !== 'object') return keys;
+        KEY_GROUPS.forEach(g => {
+            const used = new Set();
+            const next = g.actions.map(a => (Array.isArray(saved[a.id]) ? saved[a.id] : []).filter(c => typeof c === 'string' && KEY_OK.test(c) && !used.has(c) && used.add(c)).slice(0, KEY_MAX));
+            if (next.every(list => list.length)) g.actions.forEach((a, i) => { keys[a.id] = next[i]; });
+        });
+        return keys;
+    }
+    function saveKeys(keys) {
+        try { localStorage.setItem(keyStore(), JSON.stringify(keys)); return true; } catch (error) { return false; }
+    }
+    // 이 게임에서 이 키가 하는 일 (없으면 undefined)
+    function actionOf(keys, gameId, code) {
+        const g = KEY_GROUPS.find(x => x.games.includes(gameId));
+        const a = g && g.actions.find(x => keys[x.id].includes(code));
+        return a && a.id;
+    }
+    // 키를 더한다. 같은 게임의 다른 동작이 쓰던 키면 옮겨 온다. 안 되면 이유를 돌려준다
+    function addKey(keys, actionId, code) {
+        if (!KEY_OK.test(code)) return '그 키는 쓸 수 없어요. 글자, 숫자, 방향키, 스페이스 중에서 골라 주세요.';
+        const g = KEY_GROUPS.find(x => x.actions.some(a => a.id === actionId));
+        if (keys[actionId].includes(code)) return '';
+        if (keys[actionId].length >= KEY_MAX) return `키는 ${KEY_MAX}개까지 정할 수 있어요.`;
+        const other = g.actions.find(a => a.id !== actionId && keys[a.id].includes(code));
+        if (other && keys[other.id].length === 1) return `[${keyName(code)}]는 '${other.name}'의 하나뿐인 키예요. 그쪽에 다른 키를 먼저 더해 주세요.`;
+        if (other) keys[other.id] = keys[other.id].filter(c => c !== code);
+        keys[actionId].push(code);
+        return '';
+    }
+    function keysText(gameId) {
+        const g = KEY_GROUPS.find(x => x.games.includes(gameId));
+        if (!g) return '';
+        const keys = loadKeys();
+        return '키보드: ' + g.actions.map(a => `${g.actions.length > 1 ? a.name + ' ' : ''}${keys[a.id].map(keyName).join(' · ')}`).join(', ');
+    }
+
+    function openKeySettings(onClose) {
+        const keys = loadKeys();
+        let waiting = null, note = '';
+        const root = document.createElement('div');
+        root.className = 'game-overlay key-overlay';
+        document.body.appendChild(root);
+        const paint = () => {
+            root.innerHTML = `<div class="key-box" role="dialog" aria-label="키 설정">
+                <h4>키 설정</h4>
+                <p class="muted">컴퓨터 키보드로 할 때 쓰는 키예요. 이 기기에 내 계정으로 저장돼요.</p>
+                ${KEY_GROUPS.map(g => `<section><b>${g.name}</b>${g.actions.map(a => `
+                    <div class="key-row"><span>${a.name}</span><div>${keys[a.id].map(c => `<button type="button" class="key-chip" data-del="${a.id}" data-code="${c}" aria-label="${esc(keyName(c))} 지우기" ${keys[a.id].length === 1 ? 'disabled' : ''}>${esc(keyName(c))}<i>×</i></button>`).join('')}<button type="button" class="key-add ${waiting === a.id ? 'on' : ''}" data-add="${a.id}">${waiting === a.id ? '키를 누르세요…' : '+ 추가'}</button></div></div>`).join('')}</section>`).join('')}
+                <p class="key-note" role="status">${esc(note)}</p>
+                <div class="key-foot"><button type="button" class="small-btn" data-reset>처음 키로</button><button type="button" data-done>완료</button></div></div>`;
+        };
+        const save = () => { if (!saveKeys(keys)) note = '이 브라우저에서는 저장할 수 없어요. 지금 창에서도 바뀌지 않아요.'; };
+        const close = () => { document.removeEventListener('keydown', onKey, true); root.remove(); if (onClose) onClose(); };
+        // 뒤에 있는 게임 창보다 먼저 받아서, 여기서 누른 키가 게임으로 가지 않게 한다
+        function onKey(e) {
+            e.stopPropagation();
+            if (e.key === 'Escape') { e.preventDefault(); if (waiting) { waiting = null; note = ''; paint(); } else close(); return; }
+            if (!waiting) return;
+            e.preventDefault();
+            if (e.repeat) return;
+            note = addKey(keys, waiting, codeOf(e));
+            if (!note) { waiting = null; save(); }
+            paint();
+        }
+        root.addEventListener('click', e => {
+            if (e.target === root) { close(); return; }
+            const b = e.target.closest('button');
+            if (!b) return;
+            note = '';
+            if ('done' in b.dataset) { close(); return; }
+            if ('reset' in b.dataset) { Object.assign(keys, defaultKeys()); waiting = null; save(); note = note || '처음 키로 되돌렸어요.'; }
+            else if (b.dataset.add) waiting = waiting === b.dataset.add ? null : b.dataset.add;
+            else if (b.dataset.del && keys[b.dataset.del].length > 1) { keys[b.dataset.del] = keys[b.dataset.del].filter(c => c !== b.dataset.code); waiting = null; save(); }
+            paint();
+        });
+        document.addEventListener('keydown', onKey, true);
+        paint();
+    }
+
     const gameOf = id => GAMES.find(g => g.id === id);
 
     /* ---------- 서버와 주고받기 ---------- */
@@ -564,7 +673,7 @@
             if (game.score !== shown) { shown = game.score; scoreEl.textContent = shown; }
         };
         const showPanel = html => { panel.innerHTML = html; panel.hidden = false; };
-        const ready = () => showPanel(`<h4>${info.name}</h4><p>${info.how}</p>${info.keys ? `<p><small>${info.keys}</small></p>` : ''}<button type="button" data-act="start">시작</button>`);
+        const ready = () => showPanel(`<h4>${info.name}</h4><p>${info.how}</p>${keysText(id) ? `<p><small>${esc(keysText(id))}</small></p>` : ''}<button type="button" data-act="start">시작</button>${keysText(id) ? '<button type="button" class="small-btn" data-act="keys">키 바꾸기</button>' : ''}`);
 
         async function start() {
             if (state === 'starting' || state === 'play' || state === 'saving') return;
@@ -579,7 +688,7 @@
                 if (!practice) { state = 'ready'; showPanel(`<h4>시작할 수 없어요</h4><p>${esc(error.message)}</p><button type="button" data-act="start">다시 시도</button>`); return; }
             }
             if (!playing) return;
-            held = 0;
+            keys = loadKeys();
             down.clear();
             game = info.make();
             shown = -1;
@@ -621,30 +730,22 @@
         function onKey(e) {
             if (e.key === 'Escape') { close(); return; }
             if (state !== 'play' || TOUCH_ONLY.includes(id)) return;
-            if (id === 'stairs') {
-                const code = stairKey(e);
-                if (!code) return;
-                e.preventDefault();
-                // 다른 키를 누른 채 눌러도 받는다. 꾹 누르고 있어서 되풀이되는 신호만 거른다
-                if (!e.repeat || !down.has(code)) game.input(STAIR_KEYS[code]);
-                down.add(code);
-                return;
-            }
-            if (id === 'dodge') {
-                const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
-                if (d) { e.preventDefault(); held = d; game.key(d); }
-                return;
-            }
-            if (e.key !== ' ' && e.key !== 'ArrowUp') return;
+            const code = codeOf(e), act = actionOf(keys, id, code);
+            if (!act) return;
             e.preventDefault();
-            if (!e.repeat) game.input(1, 0, 0);
+            // 다른 키를 누른 채 눌러도 받는다. 꾹 누르고 있어서 되풀이되는 신호만 거른다
+            const fresh = !e.repeat || !down.has(code);
+            down.delete(code);
+            down.add(code);
+            if (id === 'dodge') game.key(heading());
+            else if (fresh) game.input(act === 'turn' ? 0 : 1, 0, 0);
         }
-        let held = 0;
-        const down = new Set();
+        const down = new Set();   // 누르고 있는 키 (나중에 누른 것이 뒤에)
+        let keys = loadKeys();
+        // 돌 피하기: 양쪽을 다 누르고 있으면 나중에 누른 쪽으로
+        const heading = () => { const c = [...down].pop(); return c ? (actionOf(keys, id, c) === 'left' ? -1 : 1) : 0; };
         function onKeyUp(e) {
-            down.delete(stairKey(e));
-            const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
-            if (d && d === held) { held = 0; if (game.key) game.key(0); }
+            if (down.delete(codeOf(e)) && game.key) game.key(heading());
         }
 
         canvas.addEventListener('pointerdown', e => {
@@ -663,7 +764,9 @@
         root.addEventListener('click', e => {
             const act = e.target.closest('[data-act]');
             if (!act) return;
-            if (act.dataset.act === 'start') start(); else close();
+            if (act.dataset.act === 'start') start();
+            else if (act.dataset.act === 'keys') openKeySettings(ready);
+            else close();
         });
         document.addEventListener('keydown', onKey);
         document.addEventListener('keyup', onKeyUp);
@@ -712,6 +815,7 @@
         el.innerHTML = `
             <div class="game-prizes">${data.prizes.map((p, i) => `<div>${i + 1}등<b>${p}π</b></div>`).join('')}</div>
             <p class="game-left">랭킹 초기화까지 <b>${leftText(data.endsAt - Date.now())}</b> · 상금은 종합 랭킹으로 줘요</p>
+            <p class="game-tools"><button type="button" class="small-btn" data-keys>키 설정</button></p>
             <div class="game-list">${GAMES.map(g => `
                 <button type="button" class="game-card" data-play="${g.id}"><canvas width="320" height="200" data-preview="${g.id}"></canvas>
                     <span><b>${g.name}</b><small>${data.mine[g.id] ? `${data.mine[g.id].score}${g.unit} · ${data.mine[g.id].rank}등` : staff ? '연습해 보기' : '아직 기록 없음'}</small></span></button>`).join('')}</div>
@@ -764,6 +868,7 @@
                 const b = e.target.closest('button');
                 if (!b) return;
                 if (b.dataset.play) openGame(b.dataset.play);
+                else if ('keys' in b.dataset) openKeySettings();
                 else if (b.dataset.rank) { tab = b.dataset.rank; paintRanks(); }
                 else if (b.dataset.remove && confirm('이 기록을 지울까요?')) {
                     try { await api('remove', { game: tab, account: b.dataset.remove }); } catch (error) { alert(error.message); }
@@ -775,5 +880,5 @@
         else paintRanks();
         refreshRanks();
     };
-    window.__games = { make: Object.fromEntries(GAMES.map(g => [g.id, g.make])), playing: () => playing };
+    window.__games = { make: Object.fromEntries(GAMES.map(g => [g.id, g.make])), playing: () => playing, keys: { loadKeys, saveKeys, addKey, actionOf, codeOf } };
 })();

@@ -659,6 +659,23 @@
         .game-card span { padding: 10px 12px 12px; }
         .game-card b { display: block; font-size: 15px; }
         .game-card small { color: #8D6E63; font-weight: 400; }
+        .game-tools { text-align: right; margin: -6px 0 10px; }
+        .key-overlay { z-index: 190; touch-action: auto; }
+        .key-box { width: min(100%, 440px); max-height: 100%; overflow-y: auto; background: #FFF8F0; border-radius: 24px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.4); }
+        .key-box h4 { margin: 0; font-size: 20px; color: #E65100; }
+        .key-box section { background: #fff; border: 1px solid #FFE0B2; border-radius: 16px; padding: 12px 14px; margin-top: 10px; font-size: 14px; }
+        .key-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+        .key-row > span { flex: none; width: 74px; color: #8D6E63; font-size: 13px; }
+        .key-row > div { display: flex; flex-wrap: wrap; gap: 6px; }
+        button.key-chip, button.key-chip:hover { margin: 0; padding: 6px 10px; min-width: 40px; background: #FFF3E0; color: #4E342E; border: 1px solid #FFCC80; border-bottom-width: 3px; border-radius: 10px; box-shadow: none; transform: none; font-weight: 700; }
+        .key-chip i { font-style: normal; color: #E65100; margin-left: 6px; }
+        .key-chip:disabled { opacity: 1; cursor: default; }
+        .key-chip:disabled i { display: none; }
+        button.key-add, button.key-add:hover { margin: 0; padding: 6px 10px; background: none; color: #E65100; border: 1px dashed #FFB74D; border-radius: 10px; box-shadow: none; transform: none; }
+        button.key-add.on { background: #FB8C00; color: #fff; border-style: solid; }
+        .key-note { min-height: 20px; margin: 10px 0 0; font-size: 13px; color: #C62828; }
+        .key-foot { display: flex; justify-content: space-between; margin-top: 6px; }
+        .key-foot button { margin: 0; }
         .rank-list { list-style: none; margin: 0; padding: 0; }
         .rank-list li { display: flex; align-items: center; gap: 10px; padding: 9px 6px; border-bottom: 1px solid #FFEBD3; font-size: 14px; }
         .rank-list li:last-child { border-bottom: none; }
@@ -1924,7 +1941,7 @@
     // 저장할 때마다 '누가·언제·어떤 버전으로' 저장했는지 남김.
     // 되돌린 내용이 또 사라졌을 때, 예전 코드를 쓰는 기기가 덮어썼는지 바로 알 수 있음
     // (예전 코드는 이 값을 남기지 않으므로, lastSave 가 없거나 시각이 뒤로 가면 예전 기기가 범인)
-    const APP_VERSION = '2026-12-30-games8b';
+    const APP_VERSION = '2026-12-30-game-keys';
     // 서버가 이 번호로 예전 화면을 가려낸다. functions/api/data.js 의 MIN_CLIENT_BUILD 와 맞춰야 함
     const APP_BUILD = 35;
 
@@ -6704,7 +6721,7 @@
     }
     loadPublicNotice();
 </script>
-<script src="games.js?v=3"></script>
+<script src="games.js?v=4"></script>
 <script>
 // 화면 효과 (보기 좋으라고 넣은 것. 데이터에는 손대지 않는다)
 (function () {

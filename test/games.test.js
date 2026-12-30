@@ -72,6 +72,30 @@ const check = (name, ok) => results.push([name, !!ok]);
     for (let i = 0; i < 20 && !g.over; i++) { g.input(0); g.input(0); wait(g, 0.12); }
     check('계단: 아무 키나 마구 눌러서는 못 오름', g.over);
     Math.random = real;
+
+    /* 키 설정 */
+    const box = {};
+    global.localStorage = { getItem: k => (k in box ? box[k] : null), setItem: (k, v) => { box[k] = v; } };
+    global.currentUser = '1';
+    const K = global.__games.keys;
+    let keys = K.loadKeys();
+    check('키: 처음 키는 J·I·O / E·F', K.actionOf(keys, 'stairs', 'KeyO') === 'climb' && K.actionOf(keys, 'stairs', 'KeyF') === 'turn' && !K.actionOf(keys, 'stairs', 'Space'));
+    check('키: 새 키를 더할 수 있음', K.addKey(keys, 'climb', 'KeyL') === '' && K.actionOf(keys, 'stairs', 'KeyL') === 'climb');
+    check('키: 같은 게임의 다른 동작이 쓰던 키는 옮겨 옴', K.addKey(keys, 'climb', 'KeyF') === '' && K.actionOf(keys, 'stairs', 'KeyF') === 'climb' && keys.turn.join() === 'KeyE');
+    check('키: 다른 동작의 하나뿐인 키는 못 가져옴', K.addKey(keys, 'turn', 'KeyJ') === '' && K.addKey(keys, 'left', 'ArrowRight') !== '' && keys.right.length === 1);
+    check('키: 게임이 다르면 같은 키를 써도 됨', K.addKey(keys, 'tap', 'KeyE') === '' && K.actionOf(keys, 'fly', 'KeyE') === 'tap' && K.actionOf(keys, 'stairs', 'KeyE') === 'turn');
+    check('키: Esc·Tab·Shift·F5 는 못 씀', ['Escape', 'Tab', 'ShiftLeft', 'F5', '', '<b>'].every(c => K.addKey(keys, 'tap', c) !== ''));
+    K.saveKeys(keys);
+    check('키: 저장하면 다음에도 그대로', JSON.stringify(K.loadKeys()) === JSON.stringify(keys));
+    global.currentUser = '2';
+    check('키: 다른 계정에는 영향 없음', K.loadKeys().climb.join() === 'KeyJ,KeyI,KeyO');
+    for (const bad of ['{', 'null', '{"climb":[]}', '{"climb":["KeyA"],"turn":["KeyA"]}', '{"climb":"x","turn":[1]}']) {
+        box.ygclass23_game_keys_2 = bad;
+        const k = K.loadKeys();
+        check(`키: 망가진 설정(${bad})이면 처음 키로`, k.climb.length === 3 && k.turn.length === 2 && k.tap.length === 2);
+    }
+    check('키: 한글만 알려주는 기기에서도 같은 자리', K.codeOf({ code: '', key: 'ㅓ' }) === 'KeyJ' && K.codeOf({ code: 'KeyJ', key: 'ㅓ' }) === 'KeyJ' && K.codeOf({ key: ' ' }) === 'Space');
+    delete global.localStorage;
 }
 
 (async () => {
