@@ -973,12 +973,34 @@ const CREATE_MATCHES = `CREATE TABLE IF NOT EXISTS game_matches (
   b TEXT NOT NULL, b_score INTEGER NOT NULL, b_done INTEGER NOT NULL, b_at INTEGER NOT NULL,
   winner TEXT NOT NULL
 )`;
+// 여럿이 대결하는 방. ready_at: 둘 이상 모인 시각 (그때부터 잠시 뒤 저절로 시작)
+const CREATE_ROOMS = `CREATE TABLE IF NOT EXISTS game_rooms (
+  id TEXT PRIMARY KEY,
+  period INTEGER NOT NULL,
+  seed INTEGER NOT NULL,
+  state TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  ready_at INTEGER NOT NULL,
+  start_at INTEGER NOT NULL,
+  winner TEXT NOT NULL
+)`;
+const CREATE_ROOM_PLAYERS = `CREATE TABLE IF NOT EXISTS game_room_players (
+  room TEXT NOT NULL,
+  account TEXT NOT NULL,
+  score INTEGER NOT NULL,
+  done INTEGER NOT NULL,
+  at INTEGER NOT NULL,
+  joined_at INTEGER NOT NULL,
+  PRIMARY KEY (room, account)
+)`;
 const gamesReady = new WeakSet();
 async function ensureGames(env) {
   if (gamesReady.has(env.DB)) return;
   await env.DB.prepare(CREATE_SCORES).run();
   await env.DB.prepare(CREATE_PLAYS).run();
   await env.DB.prepare(CREATE_MATCHES).run();
+  await env.DB.prepare(CREATE_ROOMS).run();
+  await env.DB.prepare(CREATE_ROOM_PLAYERS).run();
   gamesReady.add(env.DB);
 }
 
@@ -1116,6 +1138,147 @@ function matchView(m, account, record, now) {
   };
 }
 
+// 하다 만 대결 정리: 기다리던 것은 지우고, 하던 것은 그 점수로 끝낸다. 지난 회차 기록도 지운다
+async function clearOldPvp(env, account, now, period) {
+  await env.DB.prepare("DELETE FROM game_matches WHERE period < ?1 OR (state = 'wait' AND (a = ?2 OR a_at < ?3))").bind(period - 1, account, now - PVP_PLAY_MS).run();
+  await env.DB.prepare("UPDATE game_matches SET a_done = 1 WHERE state = 'play' AND a = ?1").bind(account).run();
+  await env.DB.prepare("UPDATE game_matches SET b_done = 1 WHERE state = 'play' AND b = ?1").bind(account).run();
+  await env.DB.prepare("DELETE FROM game_room_players WHERE account = ?1 AND room IN (SELECT id FROM game_rooms WHERE state = 'wait')").bind(account).run();
+  await env.DB.prepare("UPDATE game_room_players SET done = 1 WHERE account = ?1 AND done = 0").bind(account).run();
+  await env.DB.prepare("DELETE FROM game_room_players WHERE room IN (SELECT id FROM game_rooms WHERE period < ?1)").bind(period - 1).run();
+  await env.DB.prepare(
+    "DELETE FROM game_rooms WHERE period < ?1 OR (state = 'wait' AND created_at < ?2 AND id NOT IN (SELECT room FROM game_room_players))"
+  ).bind(period - 1, now - PVP_PLAY_MS).run();
+}
+
+/* ---------- 여럿이 대결 ----------
+   방 하나에 2~8명. 먼저 온 사람이 [시작]을 누르거나, 둘이 모이고 20초가 지나거나, 꽉 차면 시작한다 */
+const ROOM_MAX = 8;
+const ROOM_AUTO_MS = 20 * 1000;
+
+const readRoom = (env, id) => env.DB.prepare("SELECT * FROM game_rooms WHERE id = ?1").bind(id).first();
+async function roomPlayers(env, id) {
+  return ((await env.DB.prepare("SELECT * FROM game_room_players WHERE room = ?1 ORDER BY joined_at, account").bind(id).all()).results) || [];
+}
+// 사람이 기다리고 있고 자리가 남은 방 (먼저 만든 것부터)
+async function openRooms(env, now) {
+  return ((await env.DB.prepare(
+    `SELECT r.id, r.created_at, COUNT(*) AS n FROM game_rooms r JOIN game_room_players p ON p.room = r.id
+     WHERE r.state = 'wait' AND p.at > ?1 GROUP BY r.id, r.created_at HAVING COUNT(*) < ${ROOM_MAX} ORDER BY r.created_at, r.id`
+  ).bind(now - PVP_FRESH_MS).all()).results) || [];
+}
+// 시작했거나 꽉 찬 방에는 들어가지 못한다 (확인과 들어가기가 한 문장이라, 동시에 눌러도 8명을 넘지 않는다)
+async function enterRoom(env, id, account, now) {
+  const res = await env.DB.prepare(
+    `INSERT OR IGNORE INTO game_room_players (room, account, score, done, at, joined_at)
+     SELECT ?1, ?2, 0, 0, ?3, ?3 WHERE EXISTS (SELECT 1 FROM game_rooms WHERE id = ?1 AND state = 'wait')
+     AND (SELECT COUNT(*) FROM game_room_players WHERE room = ?1) < ${ROOM_MAX}`
+  ).bind(id, account, now).run();
+  return res.meta.changes === 1;
+}
+async function startRoom(env, id, now) {
+  const start = now + PVP_COUNTDOWN_MS;
+  const res = await env.DB.prepare(
+    "UPDATE game_rooms SET state = 'play', start_at = ?1 WHERE id = ?2 AND state = 'wait' AND (SELECT COUNT(*) FROM game_room_players WHERE room = ?2) >= 2"
+  ).bind(start, id).run();
+  if (res.meta.changes === 1) await env.DB.prepare("UPDATE game_room_players SET at = ?1 WHERE room = ?2").bind(start, id).run();
+}
+
+async function settleRoom(env, room, players, now) {
+  if (room.state !== "play") return room;
+  const timeUp = now > room.start_at + PVP_PLAY_MS + 2500;
+  const alive = timeUp ? [] : players.filter((p) => !p.done && now - p.at <= PVP_LOST_MS);
+  const best = Math.max(...players.map((p) => p.score));
+  const top = players.filter((p) => p.score === best);
+  // 혼자 남아 이미 가장 높으면 더 기다릴 것이 없다
+  const settled = alive.length === 0 || (alive.length === 1 && top.length === 1 && top[0] === alive[0]);
+  if (!settled) return room;
+  await env.DB.prepare("UPDATE game_rooms SET state = 'done', winner = ?1 WHERE id = ?2 AND state = 'play'")
+    .bind(top.length === 1 && best > 0 ? top[0].account : "", room.id).run();
+  return readRoom(env, room.id);
+}
+
+function roomView(room, players, account, record, now) {
+  if (!room || !players.some((p) => p.account === account)) return { state: "gone", now };
+  const list = players.map((p) => {
+    const user = record.users[p.account] || {};
+    return {
+      account: p.account, name: user.name || p.account, skin: typeof user.skin === "string" ? user.skin : "",
+      score: Math.max(0, p.score), left: p.score < 0, done: p.done === 1, place: 1 + players.filter((o) => o.score > p.score).length,
+    };
+  });
+  const view = { id: room.id, state: room.state, now, max: ROOM_MAX, players: list };
+  if (room.state === "wait") return { ...view, host: players[0].account, autoAt: room.ready_at ? room.ready_at + ROOM_AUTO_MS : 0 };
+  list.sort((a, b) => a.place - b.place);
+  return { ...view, startAt: room.start_at, endAt: room.start_at + PVP_PLAY_MS, seed: room.seed };
+}
+
+async function handleRoom(env, mode, payload, account, record, now, period) {
+  let id = String(payload.id || "");
+  const show = async () => json(roomView(await readRoom(env, id), await roomPlayers(env, id), account, record, now));
+
+  if (mode === "room_join") {
+    await clearOldPvp(env, account, now, period);
+    for (const room of await openRooms(env, now)) {
+      if (await enterRoom(env, room.id, account, now)) { id = room.id; return show(); }
+    }
+    id = crypto.randomUUID();
+    await env.DB.prepare("INSERT INTO game_rooms (id, period, seed, state, created_at, ready_at, start_at, winner) VALUES (?1, ?2, ?3, 'wait', ?4, 0, 0, '')")
+      .bind(id, period, Math.floor(Math.random() * 2147483647), now).run();
+    await enterRoom(env, id, account, now);
+    return show();
+  }
+
+  let room = await readRoom(env, id);
+  let players = room ? await roomPlayers(env, id) : [];
+  const mine = players.find((p) => p.account === account);
+  if (!mine) return json(mode === "room_leave" ? { ok: true } : { state: "gone", now });
+
+  if (mode === "room_leave") {
+    if (room.state === "wait") await env.DB.prepare("DELETE FROM game_room_players WHERE room = ?1 AND account = ?2").bind(id, account).run();
+    // 떨어지기 전에 나가면 꼴찌 (-1)
+    else if (room.state === "play") await env.DB.prepare("UPDATE game_room_players SET score = -1, done = 1 WHERE room = ?1 AND account = ?2 AND done = 0").bind(id, account).run();
+    return json({ ok: true });
+  }
+  if (mode === "room_start") {
+    if (players[0].account !== account) return json({ error: "먼저 온 친구만 시작할 수 있어요." }, 403);
+    await startRoom(env, id, now);
+    return show();
+  }
+  if (mode !== "room_tick") return json({ error: "알 수 없는 요청이에요." }, 400);
+
+  if (room.state === "wait") {
+    await env.DB.prepare("UPDATE game_room_players SET at = ?1 WHERE room = ?2 AND account = ?3").bind(now, id, account).run();
+    // 소식이 끊긴 사람은 방에서 뺀다 (그 사이 시작했으면 그대로 둔다)
+    await env.DB.prepare("DELETE FROM game_room_players WHERE room = ?1 AND at < ?2 AND EXISTS (SELECT 1 FROM game_rooms WHERE id = ?1 AND state = 'wait')")
+      .bind(id, now - PVP_FRESH_MS).run();
+    players = await roomPlayers(env, id);
+    if (players.length === 1) {
+      if (room.ready_at) await env.DB.prepare("UPDATE game_rooms SET ready_at = 0 WHERE id = ?1").bind(id).run();
+      // 동시에 눌러 방이 둘로 나뉘었으면, 혼자인 쪽이 먼저 만든 방으로 옮긴다
+      const older = (await openRooms(env, now)).find((r) => r.id !== id && (r.created_at < room.created_at || (r.created_at === room.created_at && r.id < id)));
+      if (older && (await enterRoom(env, older.id, account, now))) {
+        await env.DB.prepare("DELETE FROM game_room_players WHERE room = ?1 AND account = ?2").bind(id, account).run();
+        id = older.id;
+      }
+    } else if (!room.ready_at) {
+      await env.DB.prepare("UPDATE game_rooms SET ready_at = ?1 WHERE id = ?2 AND ready_at = 0").bind(now, id).run();
+    }
+    if (players.length >= ROOM_MAX || (players.length > 1 && room.ready_at && now >= room.ready_at + ROOM_AUTO_MS)) await startRoom(env, id, now);
+    return show();
+  }
+  if (room.state === "play") {
+    const sec = Math.max(0, Math.min(now, room.start_at + PVP_PLAY_MS) - room.start_at) / 1000;
+    const most = sec > 0 ? Math.floor(GAMES.stairs.possible(sec)) : 0;
+    const score = Number.isInteger(payload.score) ? Math.max(0, Math.min(payload.score, most)) : 0;
+    await env.DB.prepare("UPDATE game_room_players SET score = MAX(score, ?1), done = ?2, at = MAX(at, ?3) WHERE room = ?4 AND account = ?5 AND done = 0")
+      .bind(score, payload.done === true ? 1 : 0, now, id, account).run();
+    players = await roomPlayers(env, id);
+    room = await settleRoom(env, room, players, now);
+  }
+  return json(roomView(room, players, account, record, now));
+}
+
 async function handlePvp(env, mode, payload, account, record, now, period) {
   const id = String(payload.id || "");
   if (mode === "pvp_join") {
@@ -1125,10 +1288,7 @@ async function handlePvp(env, mode, payload, account, record, now, period) {
       if (target === account || !other || other.role !== "student") return json({ error: "대결할 수 없는 상대예요." }, 400);
       if ((await bannedList(env)).some((b) => b.id === target) || hasOverdueLoan(record, target, now)) return json({ error: "지금 대결할 수 없는 상대예요." }, 400);
     }
-    // 하다 만 대결 정리: 기다리던 것은 지우고, 하던 것은 그 점수로 끝낸다
-    await env.DB.prepare("DELETE FROM game_matches WHERE period < ?1 OR (state = 'wait' AND (a = ?2 OR a_at < ?3))").bind(period - 1, account, now - PVP_PLAY_MS).run();
-    await env.DB.prepare("UPDATE game_matches SET a_done = 1 WHERE state = 'play' AND a = ?1").bind(account).run();
-    await env.DB.prepare("UPDATE game_matches SET b_done = 1 WHERE state = 'play' AND b = ?1").bind(account).run();
+    await clearOldPvp(env, account, now, period);
 
     const open = ((await env.DB.prepare(
       "SELECT id, a, target FROM game_matches WHERE state = 'wait' AND a <> ?1 AND (target = '' OR target = ?1) AND a_at > ?2 ORDER BY created_at, id"
@@ -1202,10 +1362,19 @@ async function pvpStandings(env, record, period) {
       total.set(id, t);
     }
   }
+  // 여럿이 대결은 1등만 1승으로 센다 (나머지를 패로 세면 여럿이 할수록 불리해서)
+  const rooms = ((await env.DB.prepare("SELECT winner, COUNT(*) AS n FROM game_rooms WHERE period = ?1 AND state = 'done' AND winner <> '' GROUP BY winner").bind(period).all()).results) || [];
+  for (const { winner: id, n } of rooms) {
+    const user = record.users[id];
+    if (!user || user.role !== "student" || banned.has(id)) continue;
+    const t = total.get(id) || { account: id, name: user.name || id, wins: 0, losses: 0 };
+    t.wins += n;
+    total.set(id, t);
+  }
   return [...total.values()].sort((x, y) => y.wins - x.wins || x.losses - y.losses);
 }
 
-// /api/data?game=ranks , ?game=invites (GET) , ?game=pvp_join·pvp_tick·pvp_leave (POST) , , ?game=start , ?game=submit , ?game=remove (관리자) (POST)
+// /api/data?game=ranks , ?game=invites (GET) , ?game=pvp_join·pvp_tick·pvp_leave , ?game=room_join·room_tick·room_start·room_leave (POST) , , ?game=start , ?game=submit , ?game=remove (관리자) (POST)
 async function handleGame(request, env, mode, viewer) {
   if (!hasD1(env)) return json({ error: "게임 랭킹은 D1 저장소에서만 쓸 수 있어요." }, 400);
   if (!viewer) return json({ error: LOGIN_FAIL_MESSAGE, needLogin: true }, 401);
@@ -1237,7 +1406,8 @@ async function handleGame(request, env, mode, viewer) {
   }
   if (mode === "invites" && request.method === "GET") {
     const rows = ((await env.DB.prepare("SELECT id, a FROM game_matches WHERE state = 'wait' AND target = ?1 AND a_at > ?2 ORDER BY created_at").bind(viewer.account, now - PVP_FRESH_MS).all()).results) || [];
-    return json({ invites: rows.map((r) => ({ id: r.id, account: r.a, name: (record.users[r.a] || {}).name || r.a })) });
+    const open = (await openRooms(env, now))[0];
+    return json({ room: open ? { id: open.id, count: open.n } : null, invites: rows.map((r) => ({ id: r.id, account: r.a, name: (record.users[r.a] || {}).name || r.a })) });
   }
   if (request.method !== "POST") return json({ error: "지원하지 않는 요청이에요." }, 405);
   let payload;
@@ -1258,6 +1428,7 @@ async function handleGame(request, env, mode, viewer) {
   if (me.role !== "student") return json({ error: "학생만 랭킹에 참여할 수 있어요.", practice: true }, 403);
   if (hasOverdueLoan(record, viewer.account, now)) return json({ error: "대출 상환 기한이 지나서 게임을 할 수 없어요. 먼저 대출을 갚아 주세요." }, 403);
 
+  if (mode.startsWith("room_")) return handleRoom(env, mode, payload, viewer.account, record, now, period);
   if (mode.startsWith("pvp_")) return handlePvp(env, mode, payload, viewer.account, record, now, period);
 
   if (mode === "start") {

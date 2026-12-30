@@ -665,7 +665,7 @@
         .stairs-info b { display: block; font-size: 20px; }
         .stairs-info small { color: #8D6E63; }
         .stairs-info button { flex: none; margin: 0; }
-        .stairs-menu { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 14px 14px; }
+        .stairs-menu { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 0 14px 14px; }
         .stairs-menu button, .stairs-menu button:hover { margin: 0; padding: 11px 4px; background: #FFF3E0; color: #E65100; border: 1px solid #FFCC80; box-shadow: none; font-size: 14px; }
         .menu-card[data-tile="games"] { order: 0 !important; }
         #duelInvites { position: fixed; z-index: 95; top: 12px; left: 12px; right: 12px; max-width: 480px; margin: 0 auto; }
@@ -677,9 +677,20 @@
         .invite span { flex: 1; font-size: 14px; }
         .invite button, .invite button:hover { margin: 0; flex: none; background: #fff; color: #E65100; box-shadow: none; padding: 8px 14px; }
         .versus { display: flex; align-items: center; justify-content: center; gap: 18px; }
-        .versus canvas { display: block; width: 84px; height: 84px; }
+        .game-panel .versus canvas { display: block; width: 84px; height: 84px; }
         .versus b { font-size: 14px; }
         .versus i { font-style: normal; font-weight: 700; font-size: 20px; color: #FF5A36; }
+        .crew { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: 100%; }
+        .crew div { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 4px 2px 6px; border-radius: 14px; }
+        .crew .me { background: #FFE0B2; }
+        .game-panel .crew canvas { width: 54px; height: 54px; }
+        .crew b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; }
+        .rank-list.podium { width: 100%; min-height: 0; overflow-y: auto; touch-action: pan-y; }
+        .rank-list.podium li { padding: 1px 8px; font-size: 13px; }
+        .game-panel h4, .game-panel button { flex: none; }
+        .game-panel .podium canvas { width: 34px; height: 34px; flex: none; }
+        .podium .rank-name { text-align: left; }
+        .podium .rank-no { background: #FFF3E0 !important; }
         .duel-spin { width: 46px; height: 46px; border-radius: 50%; border: 5px solid #FFE0B2; border-top-color: #FB8C00; animation: duelSpin .9s linear infinite; }
         @keyframes duelSpin { to { transform: rotate(360deg); } }
         .skin-list, .rival-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
@@ -787,7 +798,7 @@
             <div class="menu-grid">
                 <button class="menu-card" data-tile="notices" onclick="openStudentSection('notices')"><span class="menu-icon"><svg><use href="#i-bell"/></svg></span><span class="menu-text"><b>알림</b><small>새 소식</small></span><span class="badge-count" id="noticeBadge"></span></button>
                 <button class="menu-card" data-tile="shop" onclick="openStudentSection('shop')"><span class="menu-icon"><svg><use href="#i-gift"/></svg></span><span class="menu-text"><b>쿠폰 상점</b><small>쿠폰을 사서 혜택 누리기</small></span></button>
-                <button class="menu-card" data-tile="games" onclick="openStudentSection('games')"><span class="menu-icon"><svg><use href="#i-game"/></svg></span><span class="menu-text"><b>계단 오르기</b><small>1:1 대결 · 스킨 · 3일마다 랭킹 상금</small></span></button>
+                <button class="menu-card" data-tile="games" onclick="openStudentSection('games')"><span class="menu-icon"><svg><use href="#i-game"/></svg></span><span class="menu-text"><b>계단 오르기</b><small>최대 8명 대결 · 스킨 · 3일마다 랭킹 상금</small></span></button>
                 <button class="menu-card" data-tile="lotto" onclick="openStudentSection('lotto')"><span class="menu-icon"><svg><use href="#i-dice"/></svg></span><span class="menu-text"><b>로또</b><small>번호를 맞혀 상금</small></span></button>
                 <button class="menu-card" data-tile="randombox" onclick="openStudentSection('randombox')"><span class="menu-icon"><svg><use href="#i-chest"/></svg></span><span class="menu-text"><b>랜덤상자</b><small>두근두근 뽑기</small></span></button>
                 <button class="menu-card" data-tile="bank" onclick="openStudentSection('bank')"><span class="menu-icon"><svg><use href="#i-bank"/></svg></span><span class="menu-text"><b>은행</b><small>대출 · 적금 · 송금</small></span></button>
@@ -1970,7 +1981,7 @@
     // 저장할 때마다 '누가·언제·어떤 버전으로' 저장했는지 남김.
     // 되돌린 내용이 또 사라졌을 때, 예전 코드를 쓰는 기기가 덮어썼는지 바로 알 수 있음
     // (예전 코드는 이 값을 남기지 않으므로, lastSave 가 없거나 시각이 뒤로 가면 예전 기기가 범인)
-    const APP_VERSION = '2026-12-30-stairs-duel';
+    const APP_VERSION = '2026-12-30-stairs-room';
     // 서버가 이 번호로 예전 화면을 가려낸다. functions/api/data.js 의 MIN_CLIENT_BUILD 와 맞춰야 함
     const APP_BUILD = 35;
 
@@ -6750,7 +6761,7 @@
     }
     loadPublicNotice();
 </script>
-<script src="games.js?v=5"></script>
+<script src="games.js?v=6"></script>
 <script>
 // 화면 효과 (보기 좋으라고 넣은 것. 데이터에는 손대지 않는다)
 (function () {

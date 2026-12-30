@@ -90,14 +90,14 @@
         const xs = [0];
         let dir = 1, pos = 0, face = 1, energy = 1, camX = 0, camY = 0, hop = 0, fall = 0;
         const grow = () => {
-            while (xs.length < Math.max(pos, g.rival ? g.rival.score : 0) + 30) {
+            while (xs.length < Math.max(pos, ...g.rivals.map(r => r.score)) + 30) {
                 if (xs.length > 4 && rnd() < 0.38) dir = -dir;
                 xs.push(xs[xs.length - 1] + dir);
             }
         };
         const GRACE = 0.05;
         const late = [];
-        let ghost = 0;   // 상대를 그리는 자리. 1초마다 오는 점수를 부드럽게 따라간다
+        const ghosts = {};   // 상대를 그리는 자리. 가끔 오는 점수를 부드럽게 따라간다
         const step = side => {
             const to = side === 0 ? -face : face;
             if (xs[pos + 1] - xs[pos] !== to) return false;
@@ -119,7 +119,7 @@
         const g = {
             score: 0, over: false,
             buttons: ['방향 바꾸기', '오르기'],
-            rival: null,   // 대결 상대 { name, skin, score, done }
+            rivals: [],   // 대결 상대들 { account, name, skin, score, done }
             // 맞는 쪽을 스스로 골라 한 칸 오른다 (첫 화면의 움직이는 그림)
             auto() {
                 const side = xs[pos + 1] - xs[pos] === face ? 1 : 0;
@@ -149,7 +149,11 @@
                 const k = Math.min(1, dt * 12);
                 camX += (xs[pos] * SX - camX) * k;
                 camY += (pos * SY - camY) * k;
-                if (g.rival) { grow(); ghost += Math.max(-1, Math.min(g.rival.score - ghost, dt * Math.max(6, (g.rival.score - ghost) * 1.5))); }
+                if (g.rivals.length) grow();
+                g.rivals.forEach(r => {
+                    const at = ghosts[r.account] || 0;
+                    ghosts[r.account] = at + Math.max(-1, Math.min(r.score - at, dt * Math.max(6, (r.score - at) * 1.5)));
+                });
             },
             draw(c) {
                 sky(c, '#FFB74D', '#FFE9CF');
@@ -163,18 +167,20 @@
                     box(c, px(i) - 25, py(i), 50, 16, 6, i % 10 === 0 ? COLOR.gold : '#8D5B3E');
                     box(c, px(i) - 25, py(i), 50, 6, 5, i % 10 === 0 ? '#FFF3C4' : '#FFCC80');
                 }
-                if (g.rival && ghost > pos - 12 && ghost < pos + 16) {
-                    const i = Math.floor(ghost), f = ghost - i, gx = px(i) + (px(i + 1) - px(i)) * f, gy = py(i) - SY * f - Math.sin(f * Math.PI) * 8;
+                g.rivals.forEach((rival, n) => {
+                    const ghost = ghosts[rival.account] || 0;
+                    if (rival.left || ghost < pos - 12 || ghost > pos + 16) return;
+                    const i = Math.floor(ghost), f = ghost - i, gx = px(i) + (px(i + 1) - px(i)) * f + (g.rivals.length > 1 ? (n % 3 - 1) * 9 : 0), gy = py(i) - SY * f - Math.sin(f * Math.PI) * 8;
                     c.save();
-                    c.globalAlpha = g.rival.done ? 0.35 : 0.65;
-                    hero(c, gx, gy, xs[i + 1] > xs[i] ? 1 : -1, 0, 0, g.rival.skin || 'basic');
+                    c.globalAlpha = rival.done ? 0.35 : 0.65;
+                    hero(c, gx, gy, xs[i + 1] > xs[i] ? 1 : -1, 0, 0, rival.skin || 'basic');
                     c.globalAlpha = 1;
                     c.fillStyle = COLOR.ink;
                     c.textAlign = 'center';
                     c.font = '700 12px "Noto Sans KR", sans-serif';
-                    c.fillText(g.rival.name, gx, gy - 54);
+                    c.fillText(rival.name, gx, gy - 54);
                     c.restore();
-                }
+                });
                 const x = fall && g.missX !== undefined ? W / 2 + g.missX * SX - camX : px(pos);
                 hero(c, x, py(pos) - hop * 10 + fall * fall * 900, face, 0, fall * 5 * face);
                 box(c, 60, 66, W - 120, 12, 6, 'rgba(78,52,46,.35)');
@@ -562,7 +568,7 @@
     }
 
     const GAMES = [
-        { id: 'stairs', name: '계단 오르기', unit: '계단', make: stairsGame, how: '다음 계단이 보는 쪽이면 [오르기],\n반대쪽이면 [방향 바꾸기]를 누르세요.\n막대가 다 줄어들면 끝나요.' },
+        { id: 'stairs', name: '계단 오르기', unit: '계단', make: stairsGame, how: '다음 계단이 보는 쪽이면 [오르기],\n반대쪽이면 [방향 바꾸기]를 누르세요.\n막대가 다 줄어들면 끝나요.\n화면 왼쪽·오른쪽 아무 데나 눌러도 돼요.' },
         { id: 'stack', name: '블록 쌓기', unit: '층', make: stackGame, how: '움직이는 블록이 딱 맞을 때 누르세요.\n어긋난 만큼 잘려 나가요.' },
         { id: 'runner', name: '점프 달리기', unit: '점', make: runnerGame, how: '눌러서 장애물을 뛰어넘으세요.\n공중에서 한 번 더 뛸 수 있어요.' },
         { id: 'memory', name: '순서 기억하기', unit: '단계', make: memoryGame, how: '불이 켜지는 순서를 기억했다가\n그대로 누르세요. 갈수록 길어져요.' },
@@ -725,6 +731,8 @@
         c.scale(dpr, dpr);
         return { root, canvas, c, panel: root.querySelector('.game-panel'), scoreEl: root.querySelector('.game-score') };
     }
+    // 게임 입력은 그림 위뿐 아니라 화면 전체에서 받는다 (버튼 위쪽이나 바깥을 눌러도 되게). 진짜 버튼만 빼고
+    const onControl = e => !!e.target.closest('button, .game-panel');
     function drawButtons(c, game) {
         (game.buttons || []).forEach((label, i) => {
             box(c, 12 + i * 172, 506, 164, 82, 20, i ? COLOR.deep : COLOR.orange);
@@ -826,9 +834,9 @@
             if (down.delete(codeOf(e)) && game.key) game.key(heading());
         }
 
-        canvas.addEventListener('pointerdown', e => {
+        root.addEventListener('pointerdown', e => {
+            if (state !== 'play' || onControl(e)) return;
             e.preventDefault();
-            if (state !== 'play') return;
             const [x, y] = spot(e);
             if (game.pointer) game.pointer(x);
             game.input(x < W / 2 ? 0 : 1, x, y);
@@ -837,8 +845,8 @@
             const r = canvas.getBoundingClientRect();
             return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H];
         };
-        canvas.addEventListener('pointermove', e => { if (state === 'play' && game.pointer && e.buttons) game.pointer(spot(e)[0]); });
-        ['pointerup', 'pointercancel'].forEach(type => canvas.addEventListener(type, () => { if (game.pointer) game.pointer(null); }));
+        root.addEventListener('pointermove', e => { if (state === 'play' && game.pointer && e.buttons) game.pointer(spot(e)[0]); });
+        ['pointerup', 'pointercancel'].forEach(type => root.addEventListener(type, () => { if (game.pointer) game.pointer(null); }));
         root.addEventListener('click', e => {
             const act = e.target.closest('[data-act]');
             if (!act) return;
@@ -867,19 +875,22 @@
     }
 
     /* ---------- 1:1 대결 (계단 오르기) ----------
-       둘이 같은 계단을 오른다. 1초마다 내 점수를 보내고 상대 점수를 받는다. 승패는 서버가 정한다 */
+       모두 같은 계단을 오른다. 가끔 내 점수를 보내고 상대 점수를 받는다. 승패는 서버가 정한다.
+       간격을 줄이면 상대가 더 매끄럽게 보이지만, 반 전체가 하면 하루 서버 요청 한도에 금방 닿는다 */
+    const DUEL_TICK_MS = 1200, ROOM_TICK_MS = 2000;
     const DUEL_WAIT_SEC = 90;
 
-    // opts: {} 아무나, { target } 그 친구에게 신청, { id } 받은 신청 수락
+    // opts: {} 아무나, { target } 그 친구에게 신청, { id } 받은 신청 수락, { room: true } 여럿이
     function openDuel(opts) {
         if (playing) return;
-        const user = currentUser;
+        const user = currentUser, room = !!opts.room, kind = room ? 'room' : 'pvp';
         const { root, canvas, panel, scoreEl, c } = makeStage('계단 오르기 대결');
         const keys = loadKeys(), down = new Set();
         let game = stairsGame(), state = 'join', view = null, startAt = 0, endAt = 0, last = 0, frame = 0, timer = 0, fails = 0, waitedFrom = 0, closed = false;
         const showPanel = html => { panel.innerHTML = html; panel.hidden = false; };
         const face = skin => `<canvas width="120" height="120" data-skin="${esc(skin)}"></canvas>`;
         const versus = v => `<div class="versus"><div>${face(mySkin())}<b>나</b></div><i>VS</i><div>${face(v.rival.skin)}<b>${esc(v.rival.name)}</b></div></div>`;
+        const crew = v => `<div class="crew">${v.players.map(p => `<div class="${p.account === user ? 'me' : ''}">${face(p.account === user ? mySkin() : p.skin)}<b>${esc(p.name)}</b></div>`).join('')}</div>`;
         const show = html => { showPanel(html); panel.querySelectorAll('canvas[data-skin]').forEach(paintSkin); };
 
         function begin(v) {
@@ -887,11 +898,12 @@
             endAt = startAt + (v.endAt - v.startAt);
             game = stairsGame(false, v.seed);
             state = 'count';
-            show(`${versus(v)}<div class="final" data-count></div><p>같은 계단이에요. 60초 동안 더 높이!</p>`);
+            show(`${room ? crew(v) : versus(v)}<div class="final" data-count></div><p>같은 계단이에요. 60초 동안 더 높이!</p>`);
         }
         function apply(v) {
             view = v;
             if (v.state === 'gone') { stop(opts.target ? '상대가 지금은 할 수 없대요.' : '대결이 끝났어요.'); return; }
+            if (v.state === 'wait' && room) { lobby(v); return; }
             if (v.state === 'wait') {
                 if (state !== 'wait') {
                     state = 'wait';
@@ -901,14 +913,40 @@
                 return;
             }
             if (state === 'join' || state === 'wait') begin(v);
-            game.rival = v.rival;
+            game.rivals = room ? v.players.filter(p => p.account !== user) : [v.rival];
             if (v.state === 'done') finish(v);
+        }
+        // 방에서 기다리는 화면. 바뀐 것이 있을 때만 다시 그린다
+        let lobbyKey = '', autoAt = 0;
+        function lobby(v) {
+            if (state !== 'wait' || v.players.length > 1) waitedFrom = performance.now();
+            state = 'wait';
+            autoAt = v.autoAt ? performance.now() + (v.autoAt - v.now) : 0;
+            const key = v.host + v.players.map(p => p.account + p.skin).join();
+            if (key === lobbyKey) return;
+            lobbyKey = key;
+            const host = v.players.find(p => p.account === v.host), many = v.players.length > 1;
+            show(`<h4>${v.players.length}명 모였어요</h4>${crew(v)}<p data-auto>${many ? '' : '친구를 기다리는 중이에요. 최대 ' + v.max + '명까지 함께해요.'}</p>
+                ${many ? (v.host === user ? '<button type="button" data-act="go">지금 시작</button>' : `<p>${esc(host.name)}이(가) 시작할 수 있어요.</p>`) : '<div class="duel-spin"></div>'}<button type="button" class="small-btn" data-act="close">나가기</button>`);
+        }
+        async function go() {
+            try { await api('room_start', { id: view.id }); } catch (error) { /* 다음 차례에 상태를 다시 받는다 */ }
+            if (!closed && state === 'wait') tick();
+        }
+        function podium(v) {
+            state = 'done';
+            const mine = v.players.find(p => p.account === user);
+            const shared = v.players.filter(p => p.place === mine.place).length > 1;
+            show(`<h4>${shared ? '공동 ' : ''}${mine.place}등!</h4><ol class="rank-list podium">${v.players.map(p => `<li class="${p.account === user ? 'me' : ''}"><span class="rank-no">${p.place}</span>${face(p.account === user ? mySkin() : p.skin)}<span class="rank-name">${esc(p.name)}</span><span class="rank-score">${p.left ? '나감' : p.score}</span></li>`).join('')}</ol><button type="button" data-act="again">다시 모이기</button><button type="button" class="small-btn" data-act="close">닫기</button>`);
+            scoreEl.textContent = mine.score;
+            if (mine.place === 1 && mine.score > 0) party();
         }
         function stop(message) {
             state = 'done';
             showPanel(`<h4>대결을 할 수 없어요</h4><p>${esc(message)}</p><button type="button" data-act="close">닫기</button>`);
         }
         function finish(v) {
+            if (room) { podium(v); return; }
             state = 'done';
             const text = { win: '이겼어요!', lose: '아쉽게 졌어요', draw: '비겼어요!' }[v.result];
             // 화면이 앞서 보여준 점수와 결과가 어긋나 보이지 않게, 서버가 인정한 점수를 보여준다
@@ -921,20 +959,21 @@
             clearTimeout(timer);
             if (closed || state === 'done') return;
             if (state === 'wait' && performance.now() - waitedFrom > DUEL_WAIT_SEC * 1000) {
-                api('pvp_leave', { id: view.id }).catch(() => {});
+                api(kind + '_leave', { id: view.id }).catch(() => {});
                 stop('아직 상대가 없어요. 잠시 뒤에 다시 해 보세요.');
                 return;
             }
             try {
-                const v = view ? await api('pvp_tick', { id: view.id, score: game.score, done: state === 'watch' }) : await api('pvp_join', opts);
+                const v = view ? await api(kind + '_tick', { id: view.id, score: game.score, done: state === 'watch' }) : await api(kind + '_join', opts);
                 fails = 0;
-                if (closed) { if (v.id) api('pvp_leave', { id: v.id }).catch(() => {}); return; }
+                if (closed) { if (v.id) api(kind + '_leave', { id: v.id }).catch(() => {}); return; }
                 apply(v);
             } catch (error) {
                 if (closed) return;
                 if (!view || ++fails >= 6) { stop(error.message); return; }
             }
-            timer = setTimeout(tick, 1000);
+            clearTimeout(timer);
+            timer = setTimeout(tick, room ? ROOM_TICK_MS : DUEL_TICK_MS);
         }
         function over() {
             state = 'watch';
@@ -944,14 +983,14 @@
         function press(side) { if (state === 'play') game.input(side); }
 
         function close() {
-            if (state === 'play' && !confirm('지금 나가면 진 것으로 돼요. 나갈까요?')) return;
+            if (state === 'play' && !confirm(room ? '지금 나가면 꼴찌가 돼요. 나갈까요?' : '지금 나가면 진 것으로 돼요. 나갈까요?')) return;
             closed = true;
             clearTimeout(timer);
             cancelAnimationFrame(frame);
             document.removeEventListener('keydown', onKey);
             document.removeEventListener('keyup', onKeyUp);
             document.body.style.overflow = '';
-            if (view && view.id && state !== 'done') api('pvp_leave', { id: view.id }).catch(() => {});
+            if (view && view.id && state !== 'done') api(kind + '_leave', { id: view.id }).catch(() => {});
             root.remove();
             playing = null;
             if (currentUser === user) refreshRanks();
@@ -965,7 +1004,8 @@
             down.add(code);
         }
         function onKeyUp(e) { down.delete(codeOf(e)); }
-        canvas.addEventListener('pointerdown', e => {
+        root.addEventListener('pointerdown', e => {
+            if (state !== 'play' || onControl(e)) return;
             e.preventDefault();
             const r = canvas.getBoundingClientRect();
             press(e.clientX - r.left < r.width / 2 ? 0 : 1);
@@ -973,8 +1013,9 @@
         root.addEventListener('click', e => {
             const act = e.target.closest('[data-act]');
             if (!act) return;
-            const again = act.dataset.act === 'again' && view && view.rival;
-            const next = again && (opts.target || opts.id) ? { target: view.rival.account } : {};
+            if (act.dataset.act === 'go') { act.disabled = true; go(); return; }
+            const again = act.dataset.act === 'again' && view && (room || view.rival);
+            const next = room ? { room: true } : again && (opts.target || opts.id) ? { target: view.rival.account } : {};
             close();
             if (again) openDuel(next);
         });
@@ -990,6 +1031,10 @@
                 if (el) el.textContent = left > 3 ? '준비' : left;
                 if (now >= startAt) { state = 'play'; panel.hidden = true; }
             }
+            if (state === 'wait' && autoAt) {
+                const el = panel.querySelector('[data-auto]');
+                if (el) el.textContent = `${Math.max(0, Math.ceil((autoAt - now) / 1000))}초 뒤 저절로 시작해요`;
+            }
             if (state === 'play') {
                 game.update(dt);
                 if (game.over || now >= endAt) over();
@@ -997,13 +1042,15 @@
             c.save();
             game.draw(c);
             c.restore();
-            if (game.rival && state !== 'done') {
-                scoreEl.textContent = `${game.score} : ${game.rival.score}`;
+            if (game.rivals.length && state !== 'done') {
+                const alive = game.rivals.filter(r => !r.done).length;
+                scoreEl.textContent = room ? game.score : `${game.score} : ${game.rivals[0].score}`;
                 c.fillStyle = COLOR.ink;
                 c.textAlign = 'center';
                 c.font = '700 14px "Noto Sans KR", sans-serif';
                 const left = Math.max(0, Math.ceil((endAt - now) / 1000));
-                c.fillText(state === 'watch' ? '상대가 끝나기를 기다려요' : `남은 시간 ${Math.min(60, left)}초${game.rival.done ? ' · 상대가 떨어졌어요!' : ''}`, W / 2, 98);
+                c.fillText(state === 'watch' ? (room ? `${alive}명이 아직 오르고 있어요` : '상대가 끝나기를 기다려요') : `남은 시간 ${Math.min(60, left)}초${alive ? '' : room ? ' · 모두 떨어졌어요!' : ' · 상대가 떨어졌어요!'}`, W / 2, 98);
+                if (room && state !== 'count') board(c, [...game.rivals, { account: user, name: '나', score: game.score, done: state === 'watch' }]);
             }
             drawButtons(c, game);
             frame = requestAnimationFrame(loop);
@@ -1012,6 +1059,23 @@
         showPanel('<p>준비 중…</p>');
         frame = requestAnimationFrame(loop);
         tick();
+    }
+
+    // 대결 중에 왼쪽 위에 보이는 순위 (4등까지, 내가 그 밖이면 마지막 줄에 나)
+    function board(c, list) {
+        const all = list.filter(p => !p.left).sort((a, b) => b.score - a.score);
+        const rows = all.slice(0, 4), me = all.find(p => p.name === '나');
+        if (me && !rows.includes(me)) rows[3] = me;
+        box(c, 10, 110, 128, rows.length * 20 + 10, 12, 'rgba(255,255,255,.72)');
+        c.font = '700 12px "Noto Sans KR", sans-serif';
+        rows.forEach((p, i) => {
+            const y = 129 + i * 20;
+            c.fillStyle = p === me ? COLOR.deep : p.done ? '#A1887F' : COLOR.ink;
+            c.textAlign = 'left';
+            c.fillText(`${1 + all.filter(o => o.score > p.score).length}  ${p.name.slice(0, 7)}`, 20, y);
+            c.textAlign = 'right';
+            c.fillText(p.score, 128, y);
+        });
     }
 
     // 대결할 친구 고르기
@@ -1092,7 +1156,7 @@
     }
 
     /* ---------- 받은 대결 신청 ---------- */
-    let invites = [];
+    let invites = [], openRoom = null, hiddenRoom = '';
     const watching = () => {
         const el = document.getElementById(target);
         return target === 'gamesContent' && !!el && !!el.offsetParent && !!currentUser && !playing;
@@ -1105,6 +1169,8 @@
             slot.id = 'duelInvites';
             slot.setAttribute('role', 'status');
             slot.addEventListener('click', e => {
+                if (e.target.closest('[data-enter]')) { openRoom = null; openDuel({ room: true }); paintInvites(); return; }
+                if (e.target.closest('[data-hide]')) { hiddenRoom = openRoom ? openRoom.id : ''; openRoom = null; paintInvites(); return; }
                 const b = e.target.closest('button'), id = b && (b.dataset.accept || b.dataset.refuse);
                 if (!id) return;
                 invites = invites.filter(v => v.id !== id);
@@ -1113,24 +1179,25 @@
             });
             document.body.appendChild(slot);
         }
-        if (!watching()) invites = [];
-        slot.innerHTML = invites.map(v => `<div class="invite"><span><b>${esc(v.name)}</b>이(가) 대결을 신청했어요!</span><button type="button" data-accept="${esc(v.id)}">받기</button><button type="button" class="small-btn" data-refuse="${esc(v.id)}">거절</button></div>`).join('');
+        if (!watching()) { invites = []; openRoom = null; }
+        slot.innerHTML = (openRoom ? `<div class="invite"><span>친구 <b>${Number(openRoom.count)}명</b>이 여럿이 대결을 기다려요!</span><button type="button" data-enter>들어가기</button><button type="button" class="small-btn" data-hide>닫기</button></div>` : '') + invites.map(v => `<div class="invite"><span><b>${esc(v.name)}</b>이(가) 대결을 신청했어요!</span><button type="button" data-accept="${esc(v.id)}">받기</button><button type="button" class="small-btn" data-refuse="${esc(v.id)}">거절</button></div>`).join('');
     }
     // 게임 화면을 보고 있는 학생만 확인한다 (서버 요청을 아끼려고)
     async function checkInvites() {
-        if (!watching()) { if (invites.length) paintInvites(); return; }
+        if (!watching()) { if (invites.length || openRoom) paintInvites(); return; }
         if (document.visibilityState !== 'visible') return;
         const who = currentUser;
         try {
-            const fresh = (await api('invites')).invites;
+            const fresh = await api('invites');
             if (who !== currentUser) return;
-            invites = fresh;
+            invites = fresh.invites;
+            openRoom = fresh.room && fresh.room.id !== hiddenRoom ? fresh.room : null;
             paintInvites();
         } catch (error) { /* 다음 차례에 다시 */ }
     }
     if (document.body) {
-        setInterval(checkInvites, 5000);
-        document.addEventListener('click', () => setTimeout(() => { if (invites.length && !watching()) paintInvites(); }, 0));
+        setInterval(checkInvites, 7000);
+        document.addEventListener('click', () => setTimeout(() => { if ((invites.length || openRoom) && !watching()) paintInvites(); }, 0));
     }
 
     /* ---------- 맨 위의 움직이는 계단 ---------- */
@@ -1186,7 +1253,7 @@
                 <canvas width="720" height="420" data-hero></canvas>
                 <div class="stairs-info"><div><b>계단 오르기</b><small>${best ? `내 최고 ${best.score}계단 · ${best.rank}등` : staff ? '연습해 보기' : '첫 기록을 세워 보세요'}</small></div>
                 <button type="button" data-play="stairs">혼자 오르기</button></div>
-                ${staff ? '' : `<div class="stairs-menu"><button type="button" data-duel>바로 대결</button><button type="button" data-pick>친구와 대결</button><button type="button" data-skins>스킨</button></div>`}
+                ${staff ? '' : `<div class="stairs-menu"><button type="button" data-duel>1:1 바로 대결</button><button type="button" data-pick>친구와 대결</button><button type="button" data-room>여럿이 대결</button><button type="button" data-skins>스킨</button></div>`}
             </div>
             <div class="game-prizes">${data.prizes.map((p, i) => `<div>${i + 1}등<b>${p}π</b></div>`).join('')}</div>
             <p class="game-left">랭킹 초기화까지 <b>${leftText(data.endsAt - Date.now())}</b> · 상금은 종합 랭킹으로 줘요</p>
@@ -1199,7 +1266,7 @@
                 <div class="tab-bar">${[GAMES[0], { id: 'pvp', name: '대결' }, { id: 'all', name: '종합' }, ...GAMES.slice(1)].map(g => `<button type="button" class="tab-btn ${tab === g.id ? 'active' : ''}" data-rank="${g.id}">${g.name}</button>`).join('')}</div>
                 ${rankRows(rows, duel ? r => `${r.wins}승 ${r.losses}패` : info ? r => `${r.score}${info.unit}` : r => `${r.points}점`, staff && !!info)}
                 ${mine && !inTop ? `<p class="muted">나는 지금 ${mine.rank}등이에요.</p>` : ''}
-                ${duel ? '<p class="muted">이번 회차에 많이 이긴 순서예요. 대결에는 파이가 걸려 있지 않아요.</p>' : info ? '' : '<p class="muted">게임마다 1등 10점, 2등 8점, 3등 6점, 4등 5점… 순으로 점수를 받아 모두 더해요. 여러 게임을 골고루 잘하면 유리해요.</p>'}
+                ${duel ? '<p class="muted">이번 회차에 많이 이긴 순서예요. 여럿이 대결은 1등이 1승이에요. 대결에는 파이가 걸려 있지 않아요.</p>' : info ? '' : '<p class="muted">게임마다 1등 10점, 2등 8점, 3등 6점, 4등 5점… 순으로 점수를 받아 모두 더해요. 여러 게임을 골고루 잘하면 유리해요.</p>'}
             </div>
             ${data.last && data.last.winners.length ? `<div class="card"><h4>지난 랭킹 수상자</h4>${rankRows(data.last.winners, r => `+${r.prize}π`)}</div>` : ''}`;
         el.querySelectorAll('canvas[data-preview]').forEach(preview);
@@ -1248,6 +1315,7 @@
                 else if ('keys' in b.dataset) openKeySettings();
                 else if ('duel' in b.dataset) openDuel({});
                 else if ('pick' in b.dataset) pickRival();
+                else if ('room' in b.dataset) openDuel({ room: true });
                 else if ('skins' in b.dataset) openSkins();
                 else if (b.dataset.rank) { tab = b.dataset.rank; paintRanks(); }
                 else if (b.dataset.remove && confirm('이 기록을 지울까요?')) {

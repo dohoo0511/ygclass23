@@ -273,6 +273,70 @@ const check = (name, ok) => results.push([name, !!ok]);
     r = await call('GET', '?game=ranks', null, '2');
     check('대결 전적: 이긴 횟수대로', r.body.pvp[0].account === '2' && r.body.pvp[0].wins === 4 && r.body.pvp[1].wins === 1 && r.body.myPvp.rank === 1);
 
+    /* 여럿이 대결 */
+    const room = async (id, mode, body = {}) => (await call('POST', '?game=room_' + mode, body, id)).body;
+    let r1 = await room('1', 'join'), r2 = await room('2', 'join'), r3 = await room('3', 'join');
+    check('여럿: 같은 방에 모임', r1.id === r2.id && r2.id === r3.id && r3.players.length === 3 && r3.host === '1');
+    check('여럿: 게임 화면에 있는 친구에게 방이 보임', (await call('GET', '?game=invites', null, '4')).body.room.count === 3);
+    check('여럿: 먼저 온 사람만 시작할 수 있음', (await call('POST', '?game=room_start', { id: r1.id }, '2')).status === 403);
+    r1 = await room('1', 'start', { id: r1.id });
+    r2 = await room('2', 'tick', { id: r1.id });
+    check('여럿: 모두 같은 계단, 같은 시각에 시작', r1.state === 'play' && r2.seed === r1.seed && r2.startAt === r1.startAt && r1.startAt > now + 3000);
+    check('여럿: 시작한 방에는 못 들어감', (await room('4', 'join')).id !== r1.id);
+    await room('4', 'leave', { id: (await room('4', 'join')).id });
+    const rid = r1.id;
+    now = r1.startAt + 9000;
+    await room('2', 'tick', { id: rid, score: 30 }); await room('3', 'tick', { id: rid, score: 10, done: true });
+    r1 = await room('1', 'tick', { id: rid, score: 20 });
+    check('여럿: 한 명이 떨어져도 계속', r1.state === 'play' && r1.players.map(p => p.account).join() === '2,1,3');
+    r1 = await room('1', 'tick', { id: rid, score: 9999, done: true });
+    check('여럿: 나올 수 없는 점수는 깎임', r1.players.find(p => p.account === '1').score === 104 && r1.state === 'play');
+    r2 = await room('2', 'tick', { id: rid, score: 31, done: true });
+    check('여럿: 모두 끝나면 등수가 나옴', r2.state === 'done' && r2.players.map(p => p.account + p.place).join() === '11,22,33');
+    check('여럿: 남의 방은 못 봄', (await room('4', 'tick', { id: rid })).state === 'gone');
+    const start3 = async () => { const q = await room('1', 'join'); await room('2', 'join'); await room('3', 'join'); const v = await room('1', 'start', { id: q.id }); now = v.startAt + 9000; return q.id; };
+    let q = await start3();
+    await room('1', 'tick', { id: q, score: 20, done: true }); await room('2', 'tick', { id: q, score: 15, done: true });
+    r3 = await room('3', 'tick', { id: q, score: 19 });
+    const still = r3.state;
+    r3 = await room('3', 'tick', { id: q, score: 21 });
+    check('여럿: 혼자 남아 넘어서면 바로 1등', still === 'play' && r3.state === 'done' && r3.players[0].account === '3');
+    q = await start3();
+    await room('1', 'tick', { id: q, score: 50 }); await room('1', 'leave', { id: q });
+    await room('2', 'tick', { id: q, score: 5, done: true }); r3 = await room('3', 'tick', { id: q, score: 5, done: true });
+    check('여럿: 하다가 나가면 꼴찌, 점수가 같으면 공동 1등', r3.players.map(p => p.account + p.place + p.left).join() === '21false,31false,13true');
+    q = await start3();
+    await room('2', 'tick', { id: q, score: 5 }); await room('1', 'tick', { id: q, score: 9 });
+    now += 9000; await room('1', 'tick', { id: q, score: 9 }); now += 3000;
+    check('여럿: 연결이 끊긴 사람을 끝없이 기다리지 않음', (await room('1', 'tick', { id: q, score: 9 })).state === 'done');
+
+    r1 = await room('1', 'join'); await room('2', 'join');
+    r1 = await room('1', 'tick', { id: r1.id });
+    check('여럿: 둘이 모이면 저절로 시작할 시각이 정해짐', r1.state === 'wait' && r1.autoAt === now + 20000);
+    for (let k = 0; k < 4; k++) { now += 5000; await room('2', 'tick', { id: r1.id }); r1 = await room('1', 'tick', { id: r1.id }); }
+    check('여럿: 20초 뒤 저절로 시작', r1.state === 'play');
+    r1 = await room('1', 'join'); await room('2', 'join'); await room('1', 'tick', { id: r1.id });
+    now += 5000; await room('1', 'tick', { id: r1.id }); now += 5000; r1 = await room('1', 'tick', { id: r1.id });
+    check('여럿: 기다리다 사라진 사람은 빠지고 시작도 취소', r1.players.length === 1 && r1.autoAt === 0 && r1.state === 'wait');
+    check('여럿: 혼자서는 시작 안 됨', (await room('1', 'start', { id: r1.id })).state === 'wait');
+    await room('1', 'leave', { id: r1.id });
+
+    // 학생을 늘려 동시에 몰려들게 한다
+    const more = (await call('GET', '', null, 'admin')).body.record;
+    for (let i = 11; i <= 20; i++) more.users[i] = student(i);
+    more.lastSave = { build: BUILD };
+    await call('PUT', '', { baseRev: more.rev, record: more }, 'admin');
+    const ids = Array.from({ length: 10 }, (_, i) => String(11 + i));
+    let vs = await Promise.all(ids.map(x => room(x, 'join')));
+    for (let k = 0; k < 4; k++) vs = await Promise.all(ids.map((x, i) => room(x, 'tick', { id: vs[i].id })));
+    const sizes = {};
+    vs.forEach(v => { sizes[v.id] = v.players.length; });
+    check('여럿: 열 명이 동시에 눌러도 한 방에 8명까지, 모두 어딘가에 있음', Object.values(sizes).every(n => n <= 8) && Object.values(sizes).reduce((a, n) => a + n, 0) === 10 && vs.every((v, i) => v.players.some(p => p.account === ids[i])));
+    check('여럿: 꽉 찬 방은 바로 시작', vs.filter(v => v.players.length === 8).every(v => v.state === 'play') && Object.values(sizes).includes(8));
+    check('여럿: 관리자·연체 학생은 못 함', (await call('POST', '?game=room_join', {}, 'admin')).status === 403 && (await call('POST', '?game=room_join', {}, '5')).status === 403);
+    r = await call('GET', '?game=ranks', null, '3');
+    check('여럿: 단독 1등만 1승으로 셈', r.body.pvp.find(x => x.account === '3').wins === 1 && r.body.pvp.find(x => x.account === '1').wins === 3);
+
     // 아무도 게임을 안 한 회차, 오래 비운 뒤
     await play('2', 'stairs', 40, 20);
     now += 12 * DAY;
